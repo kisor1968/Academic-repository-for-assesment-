@@ -104,6 +104,17 @@ DEFAULT_LIBRARY_SETTINGS = {
     "currency": "₹",
     "accession_prefix": "",       # empty → use department slug upper, e.g. PHY-
 }
+
+LIBRARY_DOC_TYPES = [
+    "Accession Register",
+    "Issue / Return Register",
+    "Fine Register",
+    "Stock Verification",
+    "Book Plate / Label Photo",
+    "Other",
+]
+LIBRARY_DOC_EXTS = ["pdf", "png", "jpg", "jpeg", "webp"]
+MAX_LIBRARY_DOC_MB = 25
 # Tests, timing, student login, backups
 TIMEZONE = "Asia/Kolkata"                         # all dates/times are shown and compared in this zone
 LATE_GRACE_SECONDS = 120                          # a submission this long after the deadline is still "on time"
@@ -863,6 +874,39 @@ BN = {
     "Notes": "মন্তব্য",
     "Show withdrawn": "প্রত্যাহার করা দেখান",
     "Student loans (sign in with roll + PIN to see yours)": "শিক্ষার্থীর ধার (নিজের ধার দেখতে রোল + পিন দিয়ে লগইন করুন)",
+    "📄 Scanned registers": "📄 স্ক্যান করা রেজিস্টার",
+    "🔗 Google Drive / external link": "🔗 Google Drive / বাহ্যিক লিংক",
+    "Add material by Google Drive link": "Google Drive লিংক দিয়ে সামগ্রী যোগ করুন",
+    "Paste a shareable Google Drive (or any) link. The file stays on Drive — only the link is stored here (saves Supabase space).": "শেয়ারযোগ্য Google Drive (বা অন্য) লিংক পেস্ট করুন। ফাইল Drive-এই থাকে — এখানে শুধু লিংক সংরক্ষিত হয় (Supabase জায়গা বাঁচে)।",
+    "Shareable link (Google Drive, OneDrive, etc.)": "শেয়ারযোগ্য লিংক (Google Drive, OneDrive ইত্যাদি)",
+    "https://drive.google.com/file/d/...": "https://drive.google.com/file/d/...",
+    "Add link": "লিংক যোগ করুন",
+    "Link saved. Students will open it on Google Drive.": "লিংক সংরক্ষিত। শিক্ষার্থীরা Google Drive-এ খুলবে।",
+    "Please paste a valid http(s) link.": "একটি বৈধ http(s) লিংক পেস্ট করুন।",
+    "Open on Google Drive / external site": "Google Drive / বাহ্যিক সাইটে খুলুন",
+    "This item is stored on Google Drive (or another external site). Nothing large is kept in the college portal database.": "এই আইটেম Google Drive (বা অন্য বাহ্যিক সাইটে) রাখা আছে। কলেজ পোর্টালের ডাটাবেসে বড় ফাইল নেই।",
+    "External link": "বাহ্যিক লিংক",
+    "File upload (uses Supabase space — keep small)": "ফাইল আপলোড (Supabase জায়গা ব্যবহার করে — ছোট রাখুন)",
+    "Add scanned register by Google Drive link": "Google Drive লিংক দিয়ে স্ক্যান রেজিস্টার যোগ করুন",
+    "Link materials use almost no Supabase storage. Prefer Drive links for books, large PYQs and scanned registers.": "লিংক-সামগ্রী প্রায় কোনো Supabase জায়গা নেয় না। বই, বড় PYQ ও স্ক্যান রেজিস্টারের জন্য Drive লিংক ব্যবহার করুন।",
+    "Historical paper registers (accession, issue, fines) — upload photos or PDFs": "পুরনো কাগজের রেজিস্টার (অ্যাকসেশন, ইস্যু, জরিমানা) — ছবি বা PDF আপলোড করুন",
+    "Upload scanned register or photo": "স্ক্যান করা রেজিস্টার বা ছবি আপলোড করুন",
+    "Document type": "নথির ধরন",
+    "Title / description": "শিরোনাম / বিবরণ",
+    "e.g. Accession Register 2018–2022, pages 1–40": "যেমন অ্যাকসেশন রেজিস্টার ২০১৮–২০২২, পৃষ্ঠা ১–৪০",
+    "Related accession no. (optional)": "সম্পর্কিত অ্যাকসেশন নং (ঐচ্ছিক)",
+    "Upload document": "নথি আপলোড করুন",
+    "Document uploaded.": "নথি আপলোড হয়েছে।",
+    "No scanned registers uploaded yet.": "এখনও কোনো স্ক্যান করা রেজিস্টার আপলোড হয়নি।",
+    "View / download": "দেখুন / ডাউনলোড",
+    "Delete document": "নথি মুছুন",
+    "Document deleted.": "নথি মুছে ফেলা হয়েছে।",
+    "Scanned departmental registers and photos of old paper records. Faculty upload; everyone can view.": "বিভাগের স্ক্যান করা রেজিস্টার ও পুরনো কাগজের রেকর্ডের ছবি। শিক্ষক আপলোড করেন; সবাই দেখতে পারেন।",
+    "Allowed: PDF, PNG, JPG · max {0} MB per file": "অনুমোদিত: PDF, PNG, JPG · প্রতি ফাইল সর্বোচ্চ {0} MB",
+    "Uploaded by": "আপলোড করেছেন",
+    "Open file": "ফাইল খুলুন",
+    "Filter by type": "ধরন অনুযায়ী ফিল্টার",
+    "All types": "সব ধরন",
     "How does the departmental library work?": "বিভাগীয় গ্রন্থাগার কীভাবে কাজ করে?",
     "Faculty add books (accession), issue them to students or staff, record returns and collect fines. Students can browse the catalogue and see their own loans after signing in with roll number and PIN.": "শিক্ষক বই যোগ করেন (অ্যাকসেশন), শিক্ষার্থী বা কর্মীকে ইস্যু করেন, ফেরত নেন এবং জরিমানা আদায় করেন। শিক্ষার্থীরা ক্যাটালগ দেখতে পারে এবং রোল নম্বর ও পিন দিয়ে লগইন করে নিজের ধার দেখতে পারে।",
     "Where are library records stored?": "গ্রন্থাগারের রেকর্ড কোথায় থাকে?",
@@ -1466,6 +1510,28 @@ class DeptStore:
             self.b.put(self._mprefix + mid, doc)
             return mid
 
+    def add_material_link(self, meta, url, user_name=""):
+        """Register an external (Google Drive etc.) link only — no file bytes in Supabase Storage."""
+        url = (url or "").strip()
+        if not url.startswith("http://") and not url.startswith("https://"):
+            raise ValueError("invalid url")
+        with _LOCK:
+            seq = max([int(k.rsplit("-", 1)[-1]) for k in self.b.keys(self._mprefix)], default=0) + 1
+            mid = f"MAT-{seq:04d}"
+            doc = {
+                **meta,
+                "id": mid,
+                "filename": "",
+                "path": "",
+                "external_url": url,
+                "storage": "external",
+                "size": 0,
+                "uploaded_at": now_str(),
+                "uploaded_by": user_name or meta.get("uploaded_by") or "",
+            }
+            self.b.put(self._mprefix + mid, doc)
+            return mid
+
     def update_material(self, mid, updates):
         with _LOCK:
             m = self.get_material(mid)
@@ -1815,6 +1881,101 @@ class DeptStore:
             and i.get("member_type") == member_type
             and str(i.get("member_id", "")).strip().upper() == mid
         ]
+
+
+    # ---------------- library scanned documents (old paper registers) ----------------
+    def _lib_doc_prefix(self):
+        return f"departments/{self.slug}/library/docs/"
+
+    def library_documents(self):
+        items = [d for _, d in self.b.docs(self._lib_doc_prefix())]
+        return sorted(items, key=lambda m: m.get("uploaded_at") or "", reverse=True)
+
+    def get_library_document(self, did):
+        return self.b.get(self._lib_doc_prefix() + did, None)
+
+    def add_library_document(self, meta, filename, data, user_name=""):
+        """Store a scanned register / photo under departments/<dept>/library/files/ and register metadata."""
+        with _LOCK:
+            keys = self.b.keys(self._lib_doc_prefix())
+            seq = 1
+            for k in keys:
+                tail = k.rsplit("/", 1)[-1]
+                if tail.startswith("DOC-"):
+                    try:
+                        seq = max(seq, int(tail.split("-", 1)[1]) + 1)
+                    except ValueError:
+                        pass
+            did = f"DOC-{seq:04d}"
+            safe = re.sub(r"[^A-Za-z0-9._-]", "_", Path(filename).name)[-90:]
+            rel = f"library/files/{did}_{safe}"
+            self.b.put_file(self._fprefix + rel, data, mimetypes.guess_type(safe)[0] or "application/octet-stream")
+            doc = {
+                **meta,
+                "id": did,
+                "filename": Path(filename).name,
+                "path": rel,
+                "size": len(data),
+                "uploaded_at": now_str(),
+                "uploaded_by": user_name or "",
+            }
+            self.b.put(self._lib_doc_prefix() + did, doc)
+            return did
+
+    def add_library_document_link(self, meta, url, user_name=""):
+        """Register external Drive link for a scanned register — no file in Supabase Storage."""
+        url = (url or "").strip()
+        if not url.startswith("http://") and not url.startswith("https://"):
+            raise ValueError("invalid url")
+        with _LOCK:
+            keys = self.b.keys(self._lib_doc_prefix())
+            seq = 1
+            for k in keys:
+                tail = k.rsplit("/", 1)[-1]
+                if tail.startswith("DOC-"):
+                    try:
+                        seq = max(seq, int(tail.split("-", 1)[1]) + 1)
+                    except ValueError:
+                        pass
+            did = f"DOC-{seq:04d}"
+            doc = {
+                **meta,
+                "id": did,
+                "filename": "",
+                "path": "",
+                "external_url": url,
+                "storage": "external",
+                "size": 0,
+                "uploaded_at": now_str(),
+                "uploaded_by": user_name or "",
+            }
+            self.b.put(self._lib_doc_prefix() + did, doc)
+            return did
+
+    def delete_library_document(self, did):
+        with _LOCK:
+            m = self.get_library_document(did)
+            if m is None:
+                return
+            if m.get("path", "").startswith("library/files/") and ".." not in m["path"]:
+                self.b.delete_file(self._fprefix + m["path"])
+            self.b.delete(self._lib_doc_prefix() + did)
+
+    def read_library_document(self, did):
+        m = self.get_library_document(did)
+        if not m or not m.get("path", "").startswith("library/files/") or ".." in m["path"]:
+            return None
+        return self.b.get_file(self._fprefix + m["path"])
+
+    def library_document_link(self, did, expires=3600):
+        m = self.get_library_document(did)
+        if not m or not m.get("path", "").startswith("library/files/") or ".." in m["path"]:
+            return None
+        make = getattr(self.b, "signed_url", None)
+        try:
+            return make(self._fprefix + m["path"], expires) if make else None
+        except Exception:
+            return None
 
     # ---------------- attempts (start time of a timed test, so a refresh cannot restart the clock) ----------------
     def _akey(self, tid, roll):
@@ -3846,13 +4007,18 @@ def render_study_materials(store):
         st.markdown(trf("**Subject / Paper:** {0}", m["subject"]))
     if m.get("description"):
         st.info(m["description"])
-    st.caption(trf("Uploaded by {0} on {1} · {2}", m.get("uploaded_by", "-"), m["uploaded_at"], _fmt_size(m["size"])))
-    data = _material_bytes(store.dept, mid, m["uploaded_at"])
-    if data is None:
-        st.warning(tr("File is missing in storage."))
+    st.caption(trf("Uploaded by {0} on {1} · {2}", m.get("uploaded_by", "-"), m["uploaded_at"],
+                   tr("External link") if m.get("external_url") or m.get("storage") == "external" else _fmt_size(m["size"])))
+    if m.get("external_url") or m.get("storage") == "external":
+        st.info(tr("This item is stored on Google Drive (or another external site). Nothing large is kept in the college portal database."))
+        st.link_button(tr("Open on Google Drive / external site"), m.get("external_url") or "#", **STRETCH)
     else:
-        with st.expander(tr("🔍 Preview Material"), expanded=True):
-            _preview(store, m, mid, data)
+        data = _material_bytes(store.dept, mid, m["uploaded_at"])
+        if data is None:
+            st.warning(tr("File is missing in storage."))
+        else:
+            with st.expander(tr("🔍 Preview Material"), expanded=True):
+                _preview(store, m, mid, data)
         st.download_button(trf("⬇️ Download {0}", m["filename"]), data, file_name=m["filename"],
                            key=f"dlm_file_{mid}_{m.get('path', '')}", **STRETCH)
 
@@ -3866,19 +4032,24 @@ def render_materials_manager(store, user):
         st.success(trf("Uploaded {0} file(s) to the “{1}” folder.", n, _cat_label(cat)))
     if "mat_msg" in ss:
         st.success(tr(ss.pop("mat_msg")))
-    t_up, t_manage = st.tabs([tr("📤 Upload"), tr("🗂️ Manage uploaded files")])
+    t_up, t_link, t_manage = st.tabs([
+        tr("File upload (uses Supabase space — keep small)"),
+        tr("🔗 Google Drive / external link"),
+        tr("🗂️ Manage uploaded files"),
+    ])
+    st.caption(tr("Link materials use almost no Supabase storage. Prefer Drive links for books, large PYQs and scanned registers."))
 
     with t_up:
         st.caption(trf("Files are saved only in the {0} department's own folders — other departments never see them.", store.dept))
         ver = ss.setdefault("mat_ver", 0)
         with st.form(f"mat_upload_{ver}"):
             cat = st.selectbox(tr("Folder (category)"), list(MATERIAL_CATEGORIES),
-                               format_func=lambda c: "📁 " + _cat_label(c))
-            title = st.text_input(tr("Title (optional if you upload several files)"))
+                               format_func=lambda c: "📁 " + _cat_label(c), key="mat_up_cat")
+            title = st.text_input(tr("Title (optional if you upload several files)"), key="mat_up_title")
             c1, c2 = st.columns(2)
-            subject = c1.text_input(tr("Subject / Paper (optional)"), placeholder=tr("e.g. Mechanics · PHYS-101"))
-            sem = c2.selectbox(tr("Semester"), SEMESTERS, format_func=_sem_label)
-            desc = st.text_area(tr("Description (optional)"))
+            subject = c1.text_input(tr("Subject / Paper (optional)"), placeholder=tr("e.g. Mechanics · PHYS-101"), key="mat_up_subj")
+            sem = c2.selectbox(tr("Semester"), SEMESTERS, format_func=_sem_label, key="mat_up_sem")
+            desc = st.text_area(tr("Description (optional)"), key="mat_up_desc")
             files = st.file_uploader(tr("Choose file(s) to upload"), type=MATERIAL_EXTS, accept_multiple_files=True)
             go = st.form_submit_button(tr("⬆️ Upload"), **STRETCH)
         st.caption(trf("Allowed: PDF, Word, PowerPoint, Excel, text, images, ZIP · max {0} MB per file", MAX_MATERIAL_MB))
@@ -3905,6 +4076,43 @@ def render_materials_manager(store, user):
                     ss["mat_ok"] = (done, cat)
                     ss["mat_ver"] = ver + 1
                     st.rerun()
+
+    with t_link:
+        st.markdown(tr("Add material by Google Drive link"))
+        st.caption(tr("Paste a shareable Google Drive (or any) link. The file stays on Drive — only the link is stored here (saves Supabase space)."))
+        with st.form("mat_link_form"):
+            cat = st.selectbox(tr("Folder (category)"), list(MATERIAL_CATEGORIES),
+                               format_func=lambda c: "📁 " + _cat_label(c), key="mat_link_cat")
+            title = st.text_input(tr("Title"), key="mat_link_title")
+            c1, c2 = st.columns(2)
+            subject = c1.text_input(tr("Subject / Paper (optional)"), key="mat_link_subj")
+            sem = c2.selectbox(tr("Semester"), SEMESTERS, format_func=_sem_label, key="mat_link_sem")
+            desc = st.text_area(tr("Description (optional)"), key="mat_link_desc")
+            url = st.text_input(tr("Shareable link (Google Drive, OneDrive, etc.)"),
+                                placeholder=tr("https://drive.google.com/file/d/..."), key="mat_link_url")
+            go_link = st.form_submit_button(tr("Add link"), type="primary", **STRETCH)
+        if go_link:
+            url = (url or "").strip()
+            if not title.strip():
+                st.error(tr("Title") + " — required")
+            elif not (url.startswith("http://") or url.startswith("https://")):
+                st.error(tr("Please paste a valid http(s) link."))
+            else:
+                mid = store.add_material_link(
+                    {
+                        "title": title.strip(),
+                        "category": cat,
+                        "subject": (subject or "").strip(),
+                        "semester": sem,
+                        "description": (desc or "").strip(),
+                        "uploaded_by": user.get("username", ""),
+                    },
+                    url,
+                    user_name=user.get("username", ""),
+                )
+                audit("material_link_added", user["username"], f"{store.dept}/{mid}")
+                ss["mat_msg"] = "Link saved. Students will open it on Google Drive."
+                st.rerun()
 
     with t_manage:
         mats = store.materials()
@@ -4690,7 +4898,7 @@ def _math_input_help():
 def _math_preview(label, value, key):
     if value and value.strip():
         with st.expander(label, expanded=False):
-            st.markdown(value, help=None)
+            _render_question_markdown(value)
 
 
 def _add_section(store):
@@ -4833,64 +5041,84 @@ def _edit_section(store, qs):
 def _normalise_ocr_math(text):
     """Conservative OCR clean-up: retain text while repairing common OCR math glyphs."""
     replacements = {
-        "\u2212": "-", "\u2013": "-", "\u2014": "-", "\u00d7": r"\\times ",
-        "\u00f7": r"\\div ", "\u2264": r"\\leq ", "\u2265": r"\\geq ",
-        "\u2260": r"\\ne ", "\u03c0": r"\\pi ", "\u03b1": r"\\alpha ",
-        "\u03b2": r"\\beta ", "\u03b8": r"\\theta ", "\u221e": r"\\infty ",
-        "\u221a": r"\\sqrt{}", "\u222b": r"\\int ",
-        "\u222b": r"\\int ", "\u2202": r"\\partial ",
+        "\u2212": "-", "\u2013": "-", "\u2014": "-", "\u00d7": r"\times ",
+        "\u00f7": r"\div ", "\u2264": r"\leq ", "\u2265": r"\geq ",
+        "\u2260": r"\ne ", "\u03c0": r"\pi ", "\u03b1": r"\alpha ",
+        "\u03b2": r"\beta ", "\u03b8": r"\theta ", "\u221e": r"\infty ",
+        "\u221a": r"\sqrt", "\u222b": r"\int ", "\u2202": r"\partial ",
+        "\u210f": r"\hbar ", "\u0127": r"\hbar ", "ℏ": r"\hbar ",
+        "\u00b2": "^2", "\u00b3": "^3",
     }
     for old, new in replacements.items():
         text = text.replace(old, new)
-    # Tesseract commonly reads superscript digits as ordinary digits after a variable.
-    # Apply only to common single-letter mathematical variables.
-    text = re.sub(r"\b([A-Za-z])\s*([²³])", lambda m: m.group(1) + "^" + ("2" if m.group(2) == "²" else "3"), text)
+    text = re.sub(r"\b([A-Za-z])\s*([²³23])\b", lambda m: m.group(1) + "^" + ("2" if m.group(2) in "²2" else "3"), text)
     return text
 
 
+def _pil_to_png_bytes(image):
+    from io import BytesIO
+    buf = BytesIO()
+    image.convert("RGB").save(buf, format="PNG", optimize=True)
+    return buf.getvalue()
+
+
 def _ocr_image(image, pytesseract):
-    """Upscale and enhance a scanned page before OCR."""
+    """Upscale and enhance a scanned page before OCR. Returns plain text only."""
     from PIL import ImageOps, ImageEnhance, ImageFilter
-    image = ImageOps.exif_transpose(image).convert("L")
-    image = ImageOps.autocontrast(image)
-    if image.width < 2200:
-        scale = min(3.0, 2200 / max(1, image.width))
-        image = image.resize((int(image.width * scale), int(image.height * scale)))
-    image = ImageEnhance.Contrast(image).enhance(1.6)
-    image = image.filter(ImageFilter.SHARPEN)
-    # Preserve layout/newlines: they are used to identify numbered questions and subparts.
-    return pytesseract.image_to_string(image, config="--oem 3 --psm 6")
+    work = ImageOps.exif_transpose(image).convert("L")
+    work = ImageOps.autocontrast(work)
+    if work.width < 2400:
+        scale = min(3.0, 2400 / max(1, work.width))
+        work = work.resize((int(work.width * scale), int(work.height * scale)))
+    work = ImageEnhance.Contrast(work).enhance(1.7)
+    work = ImageEnhance.Sharpness(work).enhance(1.4)
+    work = work.filter(ImageFilter.SHARPEN)
+    # psm 4 = single column of text; better for exam papers than uniform block (psm 6)
+    try:
+        return pytesseract.image_to_string(work, config="--oem 3 --psm 4 -l eng")
+    except Exception:
+        return pytesseract.image_to_string(work, config="--oem 3 --psm 6")
 
 
 def _extract_question_paper(data, filename):
-    """Extract selectable PDF text when available; otherwise OCR each rendered page."""
+    """Extract text and page images from a PDF or image.
+
+    Returns (text, page_png_list). page_png_list is a list of PNG byte-strings so the
+    import UI can show the *original* scan — OCR alone cannot reproduce exam mathematics.
+    """
     import pytesseract
     from PIL import Image
     from io import BytesIO
 
-    pages = []
+    texts, images = [], []
+
+    def add_page(img, ocr_text=None):
+        images.append(_pil_to_png_bytes(img))
+        texts.append(ocr_text if ocr_text is not None else _ocr_image(img, pytesseract))
+
     if filename.lower().endswith(".pdf"):
-        # PyMuPDF renders scanned PDFs without requiring a separately installed Poppler binary.
         try:
             import fitz
             pdf = fitz.open(stream=data, filetype="pdf")
             for page in pdf:
+                # Always render a high-resolution preview of the printed page
+                pix = page.get_pixmap(matrix=fitz.Matrix(2.5, 2.5), alpha=False)
+                image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
                 native = (page.get_text("text") or "").strip()
-                # A scanned page can contain a tiny header/footer text layer but no questions.
-                if len(re.sub(r"\s", "", native)) >= 35:
-                    pages.append(native)
+                # Prefer native text only when it is substantial *and* not mostly footer noise
+                if len(re.sub(r"\s", "", native)) >= 80:
+                    images.append(_pil_to_png_bytes(image))
+                    texts.append(native)
                 else:
-                    pix = page.get_pixmap(matrix=fitz.Matrix(3, 3), alpha=False)
-                    image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                    pages.append(_ocr_image(image, pytesseract))
-            return "\n\n".join(pages)
+                    add_page(image)
+            return "\n\n".join(texts), images
         except ImportError:
             pass
-
-        # Portable fallback for installations using pdf2image + Poppler.
         try:
             from pdf2image import convert_from_bytes
-            return "\n\n".join(_ocr_image(img, pytesseract) for img in convert_from_bytes(data, dpi=300))
+            for img in convert_from_bytes(data, dpi=300):
+                add_page(img)
+            return "\n\n".join(texts), images
         except Exception as exc:
             raise RuntimeError(
                 "PDF rendering requires PyMuPDF (recommended: add `pymupdf` to requirements.txt) "
@@ -4898,7 +5126,17 @@ def _extract_question_paper(data, filename):
             ) from exc
     else:
         image = Image.open(BytesIO(data))
-        return _ocr_image(image, pytesseract)
+        image = image.convert("RGB")
+        add_page(image)
+        return "\n\n".join(texts), images
+
+
+def _render_question_markdown(body):
+    """Render question text with Streamlit markdown so $...$ / $$...$$ LaTeX is shown as math."""
+    if not body or not str(body).strip():
+        return
+    # Streamlit markdown renders KaTeX for $...$ and $$...$$
+    st.markdown(body)
 
 
 def _split_ocr_questions(text):
@@ -4952,29 +5190,31 @@ def _import_section(store):
     st.markdown(tr("#### 📄 Smart PDF / Scanned Image Importer"))
     st.caption(
         "Upload a text-based or scanned PDF, JPG or JPEG. Scanned pages are rendered at high resolution "
-        "and OCR-processed. Mathematical OCR is not perfectly reliable, so you can correct the extracted "
-        "LaTeX/text before importing."
+        "and OCR-processed. Mathematical OCR is not perfectly reliable, so the original page image is "
+        "always shown for faithful preview — correct the text/LaTeX before importing."
     )
     up = st.file_uploader(tr("Upload Question Paper"), type=["pdf", "png", "jpg", "jpeg"], key="import_file")
     c1, c2 = st.columns(2)
     default_marks = c1.number_input(tr("Marks per imported question"), 0.5, 100.0, 5.0, 0.5)
     itype = c2.selectbox(tr("Import as type"), ["long", "short", "code"], format_func=lambda c: tr(QUESTION_TYPES[c]))
-    if up is None:
+    if up is None and not ss.get("import_extracted_text") and not ss.get("import_extracted_pages"):
         return
 
-    if st.button(tr("🚀 Process & Import Questions"), **STRETCH):
+    if up is not None and st.button(tr("🚀 Process & Import Questions"), **STRETCH):
         try:
-            with st.spinner(tr("Extracting and structuring text…")):
-                extracted = _extract_question_paper(up.getvalue(), up.name)
-            if not extracted.strip():
+            with st.spinner(tr("Reading the paper…")):
+                extracted, page_images = _extract_question_paper(up.getvalue(), up.name)
+            if not (extracted or "").strip() and not page_images:
                 st.error(tr("OCR could not extract readable text."))
                 return
             ss.pop("import_review_text", None)
             ss.pop("import_preview_items", None)
-            ss["import_extracted_text"] = extracted
+            ss["import_extracted_text"] = extracted or ""
+            ss["import_extracted_pages"] = page_images
             ss["import_extracted_name"] = up.name
             ss["import_extracted_type"] = itype
             ss["import_extracted_marks"] = float(default_marks)
+            st.rerun()
         except ImportError as e:
             st.error(trf("Importer needs extra packages: {0}. See requirements.txt.", e))
             return
@@ -4983,33 +5223,62 @@ def _import_section(store):
             return
 
     extracted = ss.get("import_extracted_text")
-    if not extracted:
+    page_images = ss.get("import_extracted_pages") or []
+    if not extracted and not page_images:
         return
 
     st.markdown("**Review and correct the extracted text before creating questions.**")
-    st.caption(
-        r"Use LaTeX for unclear formulae, for example `$\sin^2 x$`, `$\frac{x^3}{3!}$`, "
-        r"`$\frac{ds}{dt}=e^{-t}$`, `$\begin{bmatrix}1&2\\3&4\end{bmatrix}$`."
+    st.info(
+        "Mathematical formulae in scans are often imperfect after OCR. "
+        "**Use the original page image below as the authoritative view.** "
+        "Edit the text and write important equations in LaTeX "
+        r"(e.g. `$\psi(x)$`, `$$-\cot z=\sqrt{(z_0/z)^2-1}$$`)."
     )
+    st.caption(
+        r"LaTeX examples: `$\sin^2 x$`, `$\frac{x^3}{3!}$`, "
+        r"`$\frac{ds}{dt}=e^{-t}$`, `$\begin{bmatrix}1&2\\3&4\end{bmatrix}$`, "
+        r"`$$V(x)=\begin{cases}-V_0 & |x|\le a\\ 0 & |x|>a\end{cases}$$`."
+    )
+
+    if page_images:
+        st.markdown("##### Original uploaded page(s) — authoritative preview")
+        tabs = st.tabs([f"Page {i + 1}" for i in range(len(page_images))])
+        for i, (tab, png) in enumerate(zip(tabs, page_images)):
+            with tab:
+                st.image(png, use_container_width=True, caption=f"Original page {i + 1}")
+
     reviewed = st.text_area(
         "Extracted question paper text (editable)",
-        value=extracted,
+        value=extracted or "",
         height=360,
         key="import_review_text",
     )
     if st.button("Preview questions detected", key="preview_import_questions"):
-        parsed = _split_ocr_questions(reviewed)
-        ss["import_preview_items"] = parsed
+        ss["import_preview_items"] = _split_ocr_questions(reviewed)
+
     parsed = ss.get("import_preview_items", [])
     if parsed:
         st.write(f"Detected **{len(parsed)}** question/subquestion(s).")
         for qno, body in parsed:
-            with st.expander(f"Question {qno}", expanded=False):
-                st.markdown(body)
+            with st.expander(f"Question {qno}", expanded=True):
+                if page_images:
+                    c_img, c_txt = st.columns([1.1, 1])
+                    with c_img:
+                        st.caption("Original scan")
+                        st.image(page_images[0], use_container_width=True)
+                    with c_txt:
+                        st.caption("Text / LaTeX preview (edit above if needed)")
+                        _render_question_markdown(body)
+                else:
+                    _render_question_markdown(body)
+
     if st.button("Import reviewed questions into Question Bank", type="primary", key="confirm_import_questions"):
         parsed = _split_ocr_questions(reviewed)
         if not parsed:
-            st.warning("No numbered questions were detected. Add question numbers (e.g. 8. or 8(a)) and preview again.")
+            st.warning(
+                "No numbered questions were detected. "
+                "Add question numbers (e.g. 8. or 8(a)) and preview again."
+            )
             return
         added, skipped = 0, []
         for qno, body in parsed:
@@ -5018,14 +5287,20 @@ def _import_section(store):
                 skipped.append(number)
                 continue
             store.add_question({
-                "number": number, "identifier": "Imported — review mathematical notation",
+                "number": number,
+                "identifier": "Imported — review mathematical notation",
                 "type": ss.get("import_extracted_type", itype),
-                "question": body, "options": [],
-                "answer": "Faculty review required. Verify mathematical symbols and notation against the original paper.",
+                "question": body,
+                "options": [],
+                "answer": (
+                    "Faculty review required. "
+                    "Verify mathematical symbols and notation against the original paper."
+                ),
                 "max_marks": float(ss.get("import_extracted_marks", default_marks)),
             })
             added += 1
         ss.pop("import_extracted_text", None)
+        ss.pop("import_extracted_pages", None)
         ss.pop("import_preview_items", None)
         ss.pop("import_review_text", None)
         ss["form_success"] = (
@@ -5248,6 +5523,7 @@ def render_library(store, user):
             tr("➕ Add / Accession"),
             tr("🔄 Issue & Return"),
             tr("💰 Fines"),
+            tr("📄 Scanned registers"),
             tr("📊 Library Reports"),
             tr("⚙️ Library Settings"),
         ])
@@ -5260,16 +5536,20 @@ def render_library(store, user):
         with tabs[3]:
             _lib_fines(store, settings, currency)
         with tabs[4]:
-            _lib_reports(store, settings, currency)
+            _lib_scanned_docs(store, user, can_edit=True)
         with tabs[5]:
+            _lib_reports(store, settings, currency)
+        with tabs[6]:
             _lib_settings(store, settings)
     else:
         st.info(tr("Browse the departmental catalogue. Faculty manage issue, return and fines."))
-        t1, t2 = st.tabs([tr("📚 Catalogue"), tr("My Loans")])
+        t1, t2, t3 = st.tabs([tr("📚 Catalogue"), tr("My Loans"), tr("📄 Scanned registers")])
         with t1:
             _lib_catalogue_view(store, can_edit=False)
         with t2:
             _lib_student_loans(store)
+        with t3:
+            _lib_scanned_docs(store, user, can_edit=False)
 
 
 def _lib_catalogue_view(store, can_edit=False):
@@ -5664,6 +5944,120 @@ def _lib_settings(store, settings):
             })
             st.success(tr("Settings saved."))
             st.rerun()
+
+
+
+def _lib_scanned_docs(store, user, can_edit=False):
+    """Upload and view photos/PDFs of old paper accession, issue and fine registers."""
+    st.caption(tr("Scanned departmental registers and photos of old paper records. Faculty upload; everyone can view."))
+    st.caption(tr("Link materials use almost no Supabase storage. Prefer Drive links for books, large PYQs and scanned registers."))
+    if can_edit:
+        u1, u2 = st.tabs([tr("File upload (uses Supabase space — keep small)"), tr("🔗 Google Drive / external link")])
+        with u1:
+            st.markdown(tr("Upload scanned register or photo"))
+            with st.form("lib_doc_upload"):
+                dtype = st.selectbox(tr("Document type"), LIBRARY_DOC_TYPES, key="lib_up_type")
+                title = st.text_input(tr("Title / description"),
+                                      placeholder=tr("e.g. Accession Register 2018–2022, pages 1–40"), key="lib_up_title")
+                acc = st.text_input(tr("Related accession no. (optional)"), key="lib_up_acc")
+                up = st.file_uploader(tr("Upload document"), type=LIBRARY_DOC_EXTS)
+                st.caption(trf("Allowed: PDF, PNG, JPG · max {0} MB per file", MAX_LIBRARY_DOC_MB))
+                if st.form_submit_button(tr("Upload document"), type="primary"):
+                    if not up:
+                        st.error("Choose a file.")
+                    elif up.size > MAX_LIBRARY_DOC_MB * 1024 * 1024:
+                        st.error(trf("'{0}' is larger than {1} MB and was skipped.", up.name, MAX_LIBRARY_DOC_MB))
+                    else:
+                        data = up.getvalue()
+                        did = store.add_library_document(
+                            {
+                                "doc_type": dtype,
+                                "title": (title or up.name).strip(),
+                                "accession_no": (acc or "").strip(),
+                            },
+                            up.name,
+                            data,
+                            user_name=user.get("username") if user else "",
+                        )
+                        audit("library_doc_upload", user["username"] if user else "-", f"{store.dept}/{did}")
+                        st.success(tr("Document uploaded."))
+                        st.rerun()
+        with u2:
+            st.markdown(tr("Add scanned register by Google Drive link"))
+            st.caption(tr("Paste a shareable Google Drive (or any) link. The file stays on Drive — only the link is stored here (saves Supabase space)."))
+            with st.form("lib_doc_link"):
+                dtype = st.selectbox(tr("Document type"), LIBRARY_DOC_TYPES, key="lib_link_type")
+                title = st.text_input(tr("Title / description"), key="lib_link_title")
+                acc = st.text_input(tr("Related accession no. (optional)"), key="lib_link_acc")
+                url = st.text_input(tr("Shareable link (Google Drive, OneDrive, etc.)"),
+                                    placeholder=tr("https://drive.google.com/file/d/..."), key="lib_link_url")
+                if st.form_submit_button(tr("Add link"), type="primary"):
+                    url = (url or "").strip()
+                    if not (title or "").strip():
+                        st.error(tr("Title / description") + " — required")
+                    elif not (url.startswith("http://") or url.startswith("https://")):
+                        st.error(tr("Please paste a valid http(s) link."))
+                    else:
+                        did = store.add_library_document_link(
+                            {
+                                "doc_type": dtype,
+                                "title": title.strip(),
+                                "accession_no": (acc or "").strip(),
+                            },
+                            url,
+                            user_name=user.get("username") if user else "",
+                        )
+                        audit("library_doc_link", user["username"] if user else "-", f"{store.dept}/{did}")
+                        st.success(tr("Link saved. Students will open it on Google Drive."))
+                        st.rerun()
+
+    docs = store.library_documents()
+    if not docs:
+        st.info(tr("No scanned registers uploaded yet."))
+        return
+
+    types = [tr("All types")] + sorted({d.get("doc_type") or "Other" for d in docs})
+    filt = st.selectbox(tr("Filter by type"), types, key="lib_doc_filt")
+    for d in docs:
+        if filt != tr("All types") and (d.get("doc_type") or "Other") != filt:
+            continue
+        label = f"{d.get('doc_type') or 'Other'} — {d.get('title') or d.get('filename')}"
+        if d.get("accession_no"):
+            label += f" · {d.get('accession_no')}"
+        with st.expander(label):
+            st.caption(
+                f"{tr('Uploaded by')}: {d.get('uploaded_by') or '—'} · "
+                f"{str(d.get('uploaded_at') or '')[:16]} · "
+                f"{d.get('filename')} ({(d.get('size') or 0) // 1024} KB)"
+            )
+            if d.get("external_url") or d.get("storage") == "external":
+                st.info(tr("This item is stored on Google Drive (or another external site). Nothing large is kept in the college portal database."))
+                st.link_button(tr("Open on Google Drive / external site"), d.get("external_url") or "#")
+            else:
+                link = store.library_document_link(d["id"])
+                data = None
+                if link:
+                    st.markdown(f"[{tr('Open file')}]({link})")
+                else:
+                    data = store.read_library_document(d["id"])
+                    if data:
+                        mime = mimetypes.guess_type(d.get("filename") or "")[0] or "application/octet-stream"
+                        st.download_button(
+                            tr("View / download"),
+                            data,
+                            file_name=d.get("filename") or f"{d['id']}.bin",
+                            mime=mime,
+                            key=f"lib_doc_dl_{d['id']}",
+                        )
+                        ext = (Path(d.get("filename") or "").suffix or "").lower()
+                        if ext in (".png", ".jpg", ".jpeg", ".webp"):
+                            st.image(data, use_container_width=True)
+            if can_edit:
+                if st.button(tr("Delete document"), key=f"lib_doc_del_{d['id']}"):
+                    store.delete_library_document(d["id"])
+                    audit("library_doc_delete", user["username"] if user else "-", f"{store.dept}/{d['id']}")
+                    st.success(tr("Document deleted."))
+                    st.rerun()
 
 
 def _lib_student_loans(store):
