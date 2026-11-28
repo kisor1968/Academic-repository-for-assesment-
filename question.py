@@ -3190,7 +3190,7 @@ def render_home():
   )
   st.markdown("---")
 
-    st.markdown(tr("<div class='dept-card'><h3 style='margin:0'>🏛️ Select Your Department</h3>"
+  st.markdown(tr("<div class='dept-card'><h3 style='margin:0'>🏛️ Select Your Department</h3>"
                 "<div style='margin-top:6px'>Pick the department whose assessments and resources you need.</div></div>"),
                 unsafe_allow_html=True)
     current = st.session_state.get("dept")
