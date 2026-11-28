@@ -91,6 +91,13 @@ MATERIAL_CATEGORIES = {
 MATERIAL_EXTS = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "png", "jpg", "jpeg", "zip"]
 MAX_MATERIAL_MB = 25
 
+# Chapter search & Free-Tier Gemini study guide settings
+GEMINI_DEFAULT_MODEL = "gemini-3.8-flash"
+GEMINI_FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
+MAX_PAGE_INDEX_CHARS = 8000
+MAX_SECTION_CHARS = 24000
+GUIDE_COOLDOWN_SEC = 15
+
 # Departmental library (accession, circulation, fines)
 LIBRARY_CATEGORIES = [
     "Textbook", "Reference", "Journal", "Magazine", "Thesis / Dissertation",
@@ -194,7 +201,7 @@ BN = {
     "How do I let a student retake a test?": "কোনো শিক্ষার্থীকে কীভাবে আবার পরীক্ষা দিতে দেব?",
     "Open **Evaluation**, choose the student's submission and use **Delete submission** in the danger zone. The student's attempt is cleared too, so they can start again.": "**মূল্যায়ন** খুলে শিক্ষার্থীর জমা বেছে নিন এবং বিপজ্জনক অংশের **জমা মুছুন** ব্যবহার করুন। শিক্ষার্থীর প্রচেষ্টাও মুছে যায়, তাই সে আবার শুরু করতে পারবে।",
     "How do I switch student login on or off?": "শিক্ষার্থী লগইন কীভাবে চালু বা বন্ধ করব?",
-    "Import a class list in **Students** to switch roll-number + PIN login on. Removing the whole roster switches back to anonymous mode, where students type their own name and roll.": "**শিক্ষার্থী** পাতায় ক্লাসের তালিকা আমদানি করলে রোল নম্বর + পিন লগইন চালু হয়। পুরো তালিকা সরালে আবার বেনামি মোডে ফেরে, যেখানে শিক্ষার্থীরা নিজেরাই নাম ও রোল লেখে।",
+    "Import a class list in **Students** to switch roll-number + PIN login on. Removing the whole roster switches back to anonymous mode, where students type their own name and roll.": "**শিক্ষার্থী** পাতায় ক্লাসের তালিকা আমদানি করলে রোল নম্বর + পিন লগইন চালু হয়। পুরো তালিকা সরালে আবার বেনামি মোডে ফেরে, যেখানে শিক্ষার্থীরা নিজেরাই নাম ও রোল লিখবে।",
     "Does the time limit work without a class list?": "ক্লাসের তালিকা ছাড়া কি সময়সীমা কাজ করে?",
     "Not reliably: without a class list the clock starts in the student's browser and a refresh can restart it. Import a class list to enforce time limits.": "নির্ভরযোগ্যভাবে নয়: তালিকা ছাড়া ঘড়ি শিক্ষার্থীর ব্রাউজারে শুরু হয় এবং রিফ্রেশ করলে আবার শুরু হতে পারে। সময়সীমা কার্যকর করতে ক্লাসের তালিকা আমদানি করুন।",
     "What happens to submissions if I edit or delete a question or test?": "কোনো প্রশ্ন বা পরীক্ষা বদলালে বা মুছলে জমাগুলোর কী হয়?",
@@ -430,7 +437,7 @@ BN = {
     "Files in this department": "এই বিভাগের ফাইল",
     "Select material": "সামগ্রী বেছে নিন",
     "To move a file to another folder, delete it and upload it again.": "অন্য ফোল্ডারে সরাতে ফাইলটি মুছে আবার আপলোড করুন।",
-    "💾 Save changes": "💾 পরিবর্তন সংরক্ষণ করুন",
+    "💾 Save changes": "💾 পরিবর্তন সংরক্ষিত করুন",
     "Title cannot be empty.": "শিরোনাম ফাঁকা রাখা যাবে না।",
     "Updated.": "হালনাগাদ হয়েছে।",
     "Deleted.": "মুছে ফেলা হয়েছে।",
@@ -442,6 +449,34 @@ BN = {
     "Preview not available for this image.": "এই ছবির প্রিভিউ দেখানো যাচ্ছে না।",
     "Showing the text only (pictures and formatting are not shown).": "শুধু লেখা দেখানো হচ্ছে (ছবি ও ফরম্যাটিং দেখানো হয় না)।",
     "Direct preview is not available for this file type.": "এই ধরনের ফাইলের সরাসরি প্রিভিউ পাওয়া যায় না।",
+    # ---- Chapter search & AI study guide ----
+    "🔎 Find a Chapter or Topic Inside Books & Materials": "🔎 বই ও অধ্যয়ন সামগ্রীর ভেতরে অধ্যায় বা বিষয় খুঁজুন",
+    "Type a topic, keyword, or concept (e.g. Gauss law, recursion, photosynthesis)": "একটি বিষয় বা মূল শব্দ লিখুন (যেমন: Gauss law, recursion, সালোকসংশ্লেষ)",
+    "Search across all folders": "সব ফোল্ডারে খুঁজুন",
+    "🔎 Search inside books": "🔎 বইয়ের ভেতরে খুঁজুন",
+    "No indexed content matches that topic yet. Try simpler keywords or index unindexed books below.": "এই বিষয়ের সঙ্গে কোনো সূচিবদ্ধ অংশ মেলেনি। সহজ শব্দ দিয়ে খুঁজুন বা নিচে বইটি সূচিবদ্ধ করুন।",
+    "📖 Open & Jump to Page {0}": "📖 খুলুন ও পাতা {0}-এ যান",
+    "✨ Study Guide & Chapter Assistant": "✨ অধ্যায় সহায়ক ও স্টাডি গাইড",
+    "📑 Chapters & Topic Search": "📑 অধ্যায় ও বিষয় অনুসন্ধান",
+    "✨ Summarise, Illustrate & Examples": "✨ সারসংক্ষেপ, চিত্র ও উদাহরণ",
+    "📇 Index this material for chapter search": "📇 অধ্যায় খোঁজার জন্য সামগ্রীটি সূচিবদ্ধ করুন",
+    "Search inside this material": "এই সামগ্রীর ভেতরে খুঁজুন",
+    "Choose chapter or section": "অধ্যায় বা অংশ বেছে নিন",
+    "Custom page range": "নিজস্ব পাতার পরিসর",
+    "Start page": "শুরুর পাতা",
+    "End page": "শেষের পাতা",
+    "✨ Generate Summary, Illustration & Guide": "✨ সারসংক্ষেপ, চিত্র ও উদাহরণ তৈরি করুন",
+    "Generating summary, illustration and worked examples…": "সারসংক্ষেপ, চিত্র ও উদাহরণসহ নির্দেশিকা তৈরি হচ্ছে…",
+    "📝 Section Summary": "📝 অধ্যায়ের সারসংক্ষেপ",
+    "🎨 Conceptual Illustration": "🎨 ধারণাগত চিত্র (ডায়াগ্রাম)",
+    "📘 Study Guide & Worked Examples": "📘 উদাহরণসহ স্টাডি গাইড",
+    "📥 Download Study Guide (.md)": "📥 স্টাডি গাইড ডাউনলোড করুন (.md)",
+    "Chapter / Topic Outline (optional — helps students search Drive books)": "অধ্যায় / বিষয়ের তালিকা (ঐচ্ছিক — Drive বই খুঁজতে সাহায্য করে)",
+    "One per line, e.g. Ch 1 (pp. 1-24): Electrostatics, Gauss Law": "প্রতি লাইনে একটি, যেমন Ch 1 (pp. 1-24): Electrostatics, Gauss Law",
+    "Try auto-indexing public Drive/web file (under {0} MB)": "পাবলিক Drive/ওয়েব ফাইল স্বয়ংক্রিয়ভাবে সূচিবদ্ধ করার চেষ্টা করুন ({0} MB-এর নিচে)",
+    "Link to Digital Book / Study Material (optional)": "ডিজিটাল বই / অধ্যয়ন সামগ্রীর লিংক (ঐচ্ছিক)",
+    "None": "কিছুই নয়",
+    "🔎 Search Chapters & Summarise": "🔎 অধ্যায় খুঁজুন ও সারসংক্ষেপ দেখুন",
     "🔤 Bengali writing helper — type in English letters, get Bengali": "🔤 বাংলা লেখার সহায়ক — ইংরেজি অক্ষরে টাইপ করুন, বাংলা পান",
     "Added. Check the field in the form below.": "যোগ হয়েছে। নিচের ফর্মের ঘরটি দেখুন।",
     "⌨️ Phonetic typing": "⌨️ ফোনেটিক টাইপিং",
@@ -540,7 +575,7 @@ BN = {
     "Everyone has passed 🎉": "সবাই পাস করেছে 🎉",
     "🌐 All Departments": "🌐 সব বিভাগ",
     "#### ➕ Add New Question": "#### ➕ নতুন প্রশ্ন যোগ করুন",
-    "Question Type": "প্রশ্নের ধরন",
+    "Question Type": "প্রশ্নার ধরন",
     "Question No.": "প্রশ্ন নং",
     "Identifier / Topic tag (optional)": "শনাক্তকারী / বিষয়ের ট্যাগ (ঐচ্ছিক)",
     "Max Marks": "পূর্ণমান",
@@ -583,7 +618,7 @@ BN = {
     "Number and prompt are required.": "প্রশ্ন নং ও প্রশ্ন আবশ্যক।",
     "Tick **Confirm deletion** first.": "আগে **মুছে ফেলা নিশ্চিত করুন** টিক দিন।",
     "🚀 Process & Import Questions": "🚀 প্রক্রিয়া করে প্রশ্ন আমদানি করুন",
-    "Importer needs extra packages: {0}. See requirements.txt.": "আমদানির জন্য অতিরিক্ত প্যাকেজ দরকার: {0}। requirements.txt দেখুন।",
+    "Importer needs extra packages: {0}. See requirements.txt.": "আমদানির জন্য অতিরিক্ত প্যাজ দরকার: {0}। requirements.txt দেখুন।",
     "Expected logic, test cases, rubric…": "প্রত্যাশিত যুক্তি, টেস্ট কেস, নির্দেশিকা…",
     "Please give the question a number / identifier.": "প্রশ্নটির একটি নম্বর / শনাক্তকারী দিন।",
     "That question number is already used.": "এই প্রশ্ন নম্বরটি আগেই ব্যবহার করা হয়েছে।",
@@ -916,15 +951,15 @@ BN = {
 }
 
 BN_PATTERNS = [
-    (re.compile(r"Password must be at least (\\d+) characters\\."), "পাসওয়ার্ড কমপক্ষে \\1টি অক্ষরের হতে হবে।"),
-    (re.compile(r"Too many failed attempts\\. Try again in (\\d+) minute\\(s\\)\\."), "অনেকবার ভুল হয়েছে। \\1 মিনিট পরে আবার চেষ্টা করুন।"),
-    (re.compile(r"Q(.+): '(.+)' is larger than (\\d+) MB and was ignored\\."), "প্রশ্ন \\1: '\\2' ফাইলটি \\3 MB-এর চেয়ে বড়, তাই বাদ দেওয়া হয়েছে।"),
-    (re.compile(r"Saved Question (.+) \\((.+) marks\\)\\."), "প্রশ্ন \\1 সংরক্ষিত হয়েছে (\\2 নম্বর)।"),
-    (re.compile(r"Updated Question (.+)\\."), "প্রশ্ন \\1 হালনাগাদ হয়েছে।"),
-    (re.compile(r"Deleted Question (.+)\\."), "প্রশ্ন \\1 মুছে ফেলা হয়েছে।"),
-    (re.compile(r"Imported (\\d+) questions \\((.+) marks each\\) — review their numbers and marks below\\."), "\\1টি প্রশ্ন আমদানি হয়েছে (প্রতিটি \\2 নম্বর) — নিচে তাদের নম্বর-ক্রম ও মান দেখে নিন।"),
-    (re.compile(r"✅ Finalised (.+) — report card generated\\."), "✅ \\1 চূড়ান্ত হয়েছে — রিপোর্ট কার্ড তৈরি হয়েছে।"),
-    (re.compile(r"Progress saved for (.+)\\."), "\\1-এর অগ্রগতি সংরক্ষিত হয়েছে।"),
+    (re.compile(r"Password must be at least (\d+) characters\."), "পাসওয়ার্ড কমপক্ষে \\1টি অক্ষরের হতে হবে।"),
+    (re.compile(r"Too many failed attempts\. Try again in (\d+) minute\(s\)\."), "অনেকবার ভুল হয়েছে। \\1 মিনিট পরে আবার চেষ্টা করুন।"),
+    (re.compile(r"Q(.+): '(.+)' is larger than (\d+) MB and was ignored\."), "প্রশ্ন \\1: '\\2' ফাইলটি \\3 MB-এর চেয়ে বড়, তাই বাদ দেওয়া হয়েছে।"),
+    (re.compile(r"Saved Question (.+) \((.+) marks\)\."), "প্রশ্ন \\1 সংরক্ষিত হয়েছে (\\2 নম্বর)।"),
+    (re.compile(r"Updated Question (.+)\."), "প্রশ্ন \\1 হালনাগাদ হয়েছে।"),
+    (re.compile(r"Deleted Question (.+)\."), "প্রশ্ন \\1 মুছে ফেলা হয়েছে।"),
+    (re.compile(r"Imported (\d+) questions \((.+) marks each\) — review their numbers and marks below\."), "\\1টি প্রশ্ন আমদানি হয়েছে (প্রতিটি \\2 নম্বর) — নিচে তাদের নম্বর-ক্রম ও মান দেখে নিন।"),
+    (re.compile(r"✅ Finalised (.+) — report card generated\."), "✅ \\1 চূড়ান্ত হয়েছে — রিপোর্ট কার্ড তৈরি হয়েছে।"),
+    (re.compile(r"Progress saved for (.+)\."), "\\1-এর অগ্রগতি সংরক্ষিত হয়েছে।"),
 ]
 
 DEPT_BN = {
@@ -1378,6 +1413,8 @@ class DeptStore:
         self._sprefix = f"departments/{self.slug}/submissions/"
         self._fprefix = f"departments/{self.slug}/"
         self._mprefix = f"departments/{self.slug}/materials/"
+        self._miprefix = f"departments/{self.slug}/material_indexes/"
+        self._mgprefix = f"departments/{self.slug}/material_guides/"
         self._tprefix = f"departments/{self.slug}/tests/"
         self._aprefix = f"departments/{self.slug}/attempts/"
         self._rkey = f"departments/{self.slug}/roster"
@@ -1549,6 +1586,8 @@ class DeptStore:
             if m.get("path", "").startswith("materials/") and ".." not in m["path"]:
                 self.b.delete_file(self._fprefix + m["path"])
             self.b.delete(self._mprefix + mid)
+            self.delete_material_index(mid)
+            self.delete_material_guides(mid)
 
     def read_material(self, mid):
         """File bytes of a material (None if missing or the stored path is unsafe)."""
@@ -1568,6 +1607,35 @@ class DeptStore:
         except Exception:
             return None
 
+    # ---------------- material search indexes & cached AI study guides ----------------
+    def material_index(self, mid):
+        return self.b.get(self._miprefix + mid, None)
+
+    def all_material_indexes(self):
+        out = {}
+        for k, doc in self.b.docs(self._miprefix):
+            mid = k.rsplit("/", 1)[-1]
+            if doc:
+                out[mid] = doc
+        return out
+
+    def save_material_index(self, mid, index_doc):
+        self.b.put(self._miprefix + mid, index_doc)
+
+    def delete_material_index(self, mid):
+        self.b.delete(self._miprefix + mid)
+
+    def study_guide(self, mid, guide_key):
+        return self.b.get(f"{self._mgprefix}{mid}__{guide_key}", None)
+
+    def save_study_guide(self, mid, guide_key, guide_doc):
+        self.b.put(f"{self._mgprefix}{mid}__{guide_key}", guide_doc)
+
+    def delete_material_guides(self, mid):
+        prefix = f"{self._mgprefix}{mid}__"
+        for k in self.b.keys(self._mgprefix):
+            if k.startswith(prefix):
+                self.b.delete(k)
 
     # ---------------- tests (named assessments with a window, timer and question selection) ----------------
     def tests(self):
@@ -1705,6 +1773,7 @@ class DeptStore:
                 "copies_total": copies,
                 "copies_available": copies,
                 "location": (book.get("location") or "").strip(),
+                "linked_material_id": (book.get("linked_material_id") or "").strip(),
                 "status": "available",
                 "added_at": now_str(),
                 "added_by": user_name or "",
@@ -1726,7 +1795,7 @@ class DeptStore:
                     new_total = int(updates.get("copies_total", old_total) or old_total)
                     new_total = max(on_loan, new_total)
                     b = dict(b)
-                    for k in ("title", "author", "publisher", "year", "isbn", "category", "location", "status"):
+                    for k in ("title", "author", "publisher", "year", "isbn", "category", "location", "status", "linked_material_id"):
                         if k in updates:
                             b[k] = updates[k]
                     b["copies_total"] = new_total
@@ -2791,7 +2860,6 @@ hr{border:none !important;height:2px !important;
 .stTabs [data-baseweb="tab-highlight"],.stTabs [data-baseweb="tab-border"]{display:none;}
 
 /* ---------- Inputs (glass) ---------- */
-/* wrappers must be dark too, otherwise white text sits on a white box */
 [data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"],
 .stTextInput>div>div,.stTextArea>div>div,.stNumberInput>div>div{
   background:#1b0a3d !important;border-radius:12px !important;}
@@ -2817,7 +2885,6 @@ hr{border:none !important;height:2px !important;
 [data-testid="stFileUploader"] section:hover{border-color:var(--c1);box-shadow:0 0 25px rgba(255,46,151,.5);
   transform:perspective(600px) rotateX(3deg) scale(1.01);}
 [data-testid="stFileUploader"] section *{color:#e9e4ff !important;}
-/* Upload / Browse button inside the uploader */
 [data-testid="stFileUploader"] button,
 [data-testid="stFileUploaderDropzone"] button{
   background:linear-gradient(135deg,#ff2e97,#7b2ff7) !important;
@@ -2829,7 +2896,6 @@ hr{border:none !important;height:2px !important;
 [data-testid="stFileUploader"] button:hover,
 [data-testid="stFileUploaderDropzone"] button:hover{
   transform:translateY(-3px);box-shadow:0 8px 0 #4a1a8f,0 14px 26px rgba(255,46,151,.6) !important;}
-/* uploaded file name rows + delete (x) button */
 [data-testid="stFileUploaderFile"],[data-testid="stFileChip"]{
   background:rgba(27,10,61,.9) !important;border-radius:12px;border:1px solid rgba(0,229,255,.4);}
 [data-testid="stFileUploaderFile"] *,[data-testid="stFileChip"] *{color:#ffffff !important;}
@@ -2872,7 +2938,6 @@ hr{border:none !important;height:2px !important;
   animation:slideIn .6s ease both;}
 @keyframes slideIn{from{opacity:0;transform:translateX(-40px) rotateY(25deg)}to{opacity:1;transform:none}}
 [data-testid="stAlert"] *{color:#fff !important;}
-/* dark tinted alert boxes so white text is readable */
 [data-testid="stAlert"],[data-testid="stAlert"]>div,[data-testid="stAlert"] [data-baseweb="notification"]{
   background:rgba(27,10,61,.92) !important;border:1px solid rgba(0,229,255,.55) !important;
   border-left:6px solid #00e5ff !important;box-shadow:0 0 20px rgba(0,229,255,.3);}
@@ -2974,7 +3039,6 @@ input::placeholder,textarea::placeholder{color:#94a3b8 !important;-webkit-text-f
 .stApp [data-baseweb="select"] div{background-color:#121629 !important;}
 .stApp [data-baseweb="select"] [data-baseweb="tag"],.stApp [data-baseweb="select"] [data-baseweb="tag"] div{background-color:#7b2ff7 !important;}
 .stApp [data-baseweb="select"] svg{fill:#ffffff !important;}
-/* drop-down lists and calendars open in a layer outside .stApp, so they need their own rules */
 [data-baseweb="popover"] [data-baseweb="menu"],[data-baseweb="popover"] ul,[role="listbox"]{background-color:#121629 !important;}
 [data-baseweb="menu"] li,[data-baseweb="menu"] li *,[role="option"],[role="option"] *{color:#ffffff !important;-webkit-text-fill-color:#ffffff !important;}
 [data-baseweb="menu"] li:hover,[role="option"]:hover,[role="option"][aria-selected="true"]{background-color:#2b335c !important;}
@@ -3045,7 +3109,6 @@ ring.rotation.x=Math.PI/2.4;scene.add(ring);
 const ring2=ring.clone();ring2.material=new THREE.MeshBasicMaterial({color:0x7b2ff7});
 ring2.rotation.x=-Math.PI/3;ring2.rotation.y=.6;scene.add(ring2);
 
-// orbiting colourful spheres
 const orbs=[];const cols=[0x00ff9d,0xffd400,0x00e5ff,0xff2e97,0x7b2ff7];
 cols.forEach((c,i)=>{
   const m=new THREE.Mesh(new THREE.SphereGeometry(.22,24,24),
@@ -3053,7 +3116,6 @@ cols.forEach((c,i)=>{
   m.userData={r:3+i*.25,s:.6+i*.15,o:i*1.3};scene.add(m);orbs.push(m);
 });
 
-// particles
 const N=900,pos=new Float32Array(N*3),col=new Float32Array(N*3);
 for(let i=0;i<N;i++){
   pos[i*3]=(Math.random()-.5)*26;pos[i*3+1]=(Math.random()-.5)*14;pos[i*3+2]=(Math.random()-.5)*14;
@@ -3535,7 +3597,6 @@ def _timer(deadline):
 
 # ------------------------------------------------------------------ step 1: answer
 def _question_header(q):
-    # Do not pass the question body through str.format: LaTeX uses braces extensively.
     st.markdown(f"#### Q{html_escape(str(q['number']))}.")
     st.markdown(q["question"])
     tag = f" · _{q['identifier']}_" if q.get("identifier") else ""
@@ -3597,7 +3658,7 @@ def _preview_files(a):
         if name.endswith((".png", ".jpg", ".jpeg")):
             try:
                 st.image(f["bytes"], width=380)
-            except Exception:  # corrupt / unreadable image
+            except Exception:
                 st.warning(tr("Preview not available for this file (it will still be submitted)."))
         elif name.endswith((".py", ".txt")):
             st.code(f["bytes"].decode("utf-8", errors="replace")[:5000], language="python")
@@ -3662,7 +3723,7 @@ def _final_submit(store, t, questions, auto=False):
         if q["type"] == "mcq":
             if not a["choice"]:
                 marks[str(q["id"])] = 0.0
-            else:                                   # right answer = full marks, wrong answer = 0
+            else:
                 marks[str(q["id"])] = q["max_marks"] if a["choice"] == q["answer"] else 0.0
     sid = store.add_submission({
         "department": store.dept, "student_name": name, "roll_no": roll, "timestamp": now_str(),
@@ -3670,7 +3731,7 @@ def _final_submit(store, t, questions, auto=False):
         "pin": hash_secret(pin, iterations=200_000) if pin else None, "paper": paper, "answers": answers,
         "marks": marks, "remarks": {}, "overall_feedback": "", "status": "submitted",
     })
-    for q in questions:  # persist uploads only now, under sanitised unique names
+    for q in questions:
         for slot, f in d["answers"].get(str(q["id"]), {}).get("files", {}).items():
             rel = store.save_upload(sid, q["id"], slot, f["name"], f["bytes"])
             answers[str(q["id"])]["files"][slot] = {"name": f["name"], "path": rel}
@@ -3725,7 +3786,7 @@ def render_assessment(store):
         _render_done()
     elif step in ("answer", "review"):
         t, questions, deadline = _test_context(store)
-        if deadline and now() > deadline:              # time is up -> submit whatever the student has typed
+        if deadline and now() > deadline:
             if step == "answer":
                 _collect(questions)
             _final_submit(store, t, questions, auto=True)
@@ -3831,7 +3892,7 @@ def render_report_card(store):
 
 
 # ======================================================================
-# VIEWS/MATERIALS — Syllabus & study materials: students browse/download, teachers upload/manage (per-department folders).
+# VIEWS/MATERIALS — Syllabus & study materials + chapter search + Free-Tier Gemini study guide.
 # ======================================================================
 def _fmt_size(n):
     return f"{n / 1024:.0f} KB" if n < 1024 * 1024 else f"{n / 1024 / 1024:.1f} MB"
@@ -3897,6 +3958,451 @@ def _office_text(data, kind):
         return ""
 
 
+# ------------------------------------------------------------------ chapter indexing & topic search (zero API cost)
+_CHAPTER_HEADING_RX = re.compile(
+    r"^(?:chapter|unit|module|part|lesson|section|অধ্যায়|একক)\s+[\dIVXLCDM]+(?:[:.\-\s]+.{1,80})?$",
+    re.I,
+)
+_NUM_HEADING_RX = re.compile(r"^\d{1,2}(?:\.\d{1,2})?\s+[A-Z][A-Za-z0-9 ,\-:&/()]{3,70}$")
+
+
+def _extract_pdf_pages_and_toc(data):
+    """Return (pages_text_list, toc_list) using PyMuPDF first, then pypdfium2/pypdf."""
+    pages_text, toc_list = [], []
+    try:
+        import fitz
+        doc = fitz.open(stream=data, filetype="pdf")
+        for item in doc.get_toc(simple=True) or []:
+            lvl, title, pno = item[0], str(item[1] or "").strip(), int(item[2] or 1)
+            if title and lvl <= 2 and 1 <= pno <= len(doc):
+                toc_list.append((title, pno))
+        for page in doc:
+            pages_text.append((page.get_text("text") or "").strip())
+        return pages_text, toc_list
+    except ImportError:
+        pass
+    try:
+        import pypdfium2 as pdfium
+        pdf = pdfium.PdfDocument(data)
+        for i in range(len(pdf)):
+            tp = pdf[i].get_textpage()
+            pages_text.append((tp.get_text_range() or "").strip())
+        return pages_text, []
+    except Exception:
+        pass
+    try:
+        from pypdf import PdfReader
+        reader = PdfReader(io.BytesIO(data))
+        for page in reader.pages:
+            pages_text.append((page.extract_text() or "").strip())
+        return pages_text, []
+    except Exception:
+        return [], []
+
+
+def _detect_chapters(pages_text, toc_list=None):
+    """Build chapter ranges [{title, start_page, end_page}] and per-page records."""
+    n = len(pages_text)
+    if n == 0:
+        return [], []
+    raw_hits = list(toc_list or [])
+    if not raw_hits:
+        for idx, txt in enumerate(pages_text, 1):
+            for line in txt.splitlines()[:18]:
+                s = re.sub(r"\s+", " ", line).strip()
+                if 4 <= len(s) <= 95 and (_CHAPTER_HEADING_RX.match(s) or _NUM_HEADING_RX.match(s)):
+                    raw_hits.append((s, idx))
+                    break
+    # Deduplicate by start_page keeping the earliest meaningful title
+    seen_pages, cleaned = set(), []
+    for title, pno in sorted(raw_hits, key=lambda x: x[1]):
+        pno = max(1, min(n, int(pno)))
+        if pno not in seen_pages:
+            seen_pages.add(pno)
+            cleaned.append((title[:100], pno))
+    if not cleaned:
+        if n <= 10:
+            cleaned = [(f"Full Document (Pages 1–{n})" if n > 1 else "Page 1", 1)]
+        else:
+            cleaned = [(f"Section {i // 10 + 1} (Pages {i + 1}–{min(n, i + 10)})", i + 1) for i in range(0, n, 10)]
+
+    chapters = []
+    for i, (title, start) in enumerate(cleaned[:60]):
+        end = (cleaned[i + 1][1] - 1) if i + 1 < len(cleaned[:60]) else n
+        end = max(start, min(n, end))
+        chapters.append({"title": title, "start_page": start, "end_page": end})
+
+    def chapter_for(pno):
+        for ch in chapters:
+            if ch["start_page"] <= pno <= ch["end_page"]:
+                return ch["title"]
+        return chapters[0]["title"]
+
+    pages = [
+        {
+            "page": idx,
+            "chapter": chapter_for(idx),
+            "text": re.sub(r"[ \t]+", " ", txt).strip()[:MAX_PAGE_INDEX_CHARS],
+        }
+        for idx, txt in enumerate(pages_text, 1)
+    ]
+    return chapters, pages
+
+
+def _chunk_text_pages(text, chunk_chars=2200):
+    """Split plain text into page-sized chunks on paragraph boundaries."""
+    paras = [p.strip() for p in re.split(r"\n{2,}", text or "") if p.strip()]
+    if not paras:
+        return []
+    pages, cur, cur_len = [], [], 0
+    for p in paras:
+        if cur and cur_len + len(p) > chunk_chars:
+            pages.append("\n\n".join(cur))
+            cur, cur_len = [], 0
+        cur.append(p)
+        cur_len += len(p) + 2
+    if cur:
+        pages.append("\n\n".join(cur))
+    return pages
+
+
+def _build_material_index(data, filename, title=""):
+    """Extract searchable page text and chapters from PDF, DOCX, PPTX, or text files."""
+    ext = Path(filename or "").suffix.lower().lstrip(".")
+    pages_text, toc_list = [], []
+    if ext == "pdf":
+        pages_text, toc_list = _extract_pdf_pages_and_toc(data)
+    elif ext in ("docx", "pptx"):
+        txt = _office_text(data, ext)
+        if ext == "pptx" and txt:
+            pages_text = [blk.strip() for blk in txt.split("\n\n") if blk.strip()]
+            toc_list = [(blk.splitlines()[0][:80], i) for i, blk in enumerate(pages_text, 1)]
+        elif txt:
+            pages_text = _chunk_text_pages(txt)
+    elif ext in ("txt", "md", "csv", "py"):
+        txt = data.decode("utf-8", errors="replace")
+        pages_text = _chunk_text_pages(txt)
+    else:
+        return None
+
+    if not any(p.strip() for p in pages_text):
+        return None
+    chapters, pages = _detect_chapters(pages_text, toc_list)
+    return {
+        "source": "auto",
+        "title": title or filename,
+        "indexed_at": now_str(),
+        "total_pages": len(pages),
+        "chapters": chapters,
+        "pages": pages,
+    }
+
+
+def _parse_manual_toc_index(outline_text, title=""):
+    """Turn a teacher-pasted chapter/topic outline into a searchable index (ideal for Drive/scanned books)."""
+    lines = [ln.strip() for ln in (outline_text or "").splitlines() if ln.strip()]
+    if not lines:
+        return None
+    chapters, pages = [], []
+    for idx, ln in enumerate(lines, 1):
+        m = re.search(r"(?:pp?\.?|pages?)\s*(\d+)\s*[-–]\s*(\d+)", ln, re.I)
+        if m:
+            sp, ep = int(m.group(1)), max(int(m.group(1)), int(m.group(2)))
+        else:
+            m_single = re.search(r"(?:p\.?|page)\s*(\d+)", ln, re.I)
+            sp = ep = int(m_single.group(1)) if m_single else idx
+        ch_title = ln.split(":", 1)[0].strip()[:90]
+        chapters.append({"title": ch_title, "start_page": sp, "end_page": ep})
+        pages.append({"page": sp, "chapter": ch_title, "text": ln})
+    total_pages = max([c["end_page"] for c in chapters], default=len(pages))
+    return {
+        "source": "manual_outline",
+        "title": title,
+        "indexed_at": now_str(),
+        "total_pages": total_pages,
+        "chapters": chapters,
+        "pages": pages,
+    }
+
+
+def _drive_download_url(url):
+    """Convert a public Google Drive view/open URL into a direct download URL."""
+    m = re.search(r"drive\.google\.com/file/d/([A-Za-z0-9_-]+)", url)
+    if not m:
+        m = re.search(r"drive\.google\.com/open\?id=([A-Za-z0-9_-]+)", url)
+    if m:
+        return f"https://drive.google.com/uc?export=download&id={m.group(1)}", "pdf"
+    return url, Path(url.split("?")[0]).suffix.lower().lstrip(".") or "pdf"
+
+
+def _try_fetch_external_material(url, max_bytes=MAX_MATERIAL_MB * 1024 * 1024):
+    """Best-effort download of a public external PDF/doc under max_bytes for one-time indexing."""
+    dl_url, guess_ext = _drive_download_url(url.strip())
+    try:
+        r = requests.get(dl_url, timeout=20, stream=True)
+        r.raise_for_status()
+        ctype = (r.headers.get("Content-Type") or "").lower()
+        if "text/html" in ctype:
+            return None, "Link points to an HTML/login page rather than a direct downloadable file."
+        if "pdf" in ctype:
+            guess_ext = "pdf"
+        elif "wordprocessingml" in ctype:
+            guess_ext = "docx"
+        elif "presentationml" in ctype:
+            guess_ext = "pptx"
+        buf = io.BytesIO()
+        total = 0
+        for chunk in r.iter_content(chunk_size=65536):
+            total += len(chunk)
+            if total > max_bytes:
+                return None, f"External file exceeds {MAX_MATERIAL_MB} MB auto-index cap."
+            buf.write(chunk)
+        return buf.getvalue(), guess_ext
+    except Exception as exc:
+        return None, str(exc)
+
+
+_STOPWORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "for", "from", "how", "in", "is", "it",
+    "of", "on", "or", "that", "the", "this", "to", "what", "where", "which", "with",
+}
+
+
+def _snippet_for(text, terms, width=240):
+    low = text.lower()
+    pos = -1
+    for t in terms:
+        pos = low.find(t)
+        if pos != -1:
+            break
+    if pos == -1:
+        return text[:width].strip() + ("…" if len(text) > width else "")
+    start = max(0, pos - 70)
+    end = min(len(text), start + width)
+    prefix = "…" if start > 0 else ""
+    suffix = "…" if end < len(text) else ""
+    return prefix + text[start:end].replace("\n", " ").strip() + suffix
+
+
+def _search_material_index(index_doc, query, max_hits=8):
+    """Score indexed pages for a topic query. Returns [{chapter, page, score, snippet}]."""
+    if not index_doc or not query.strip():
+        return []
+    q_low = query.strip().lower()
+    raw_terms = [t for t in re.findall(r"[A-Za-z0-9\u0980-\u09FF]+", q_low) if t not in _STOPWORDS and (len(t) > 1 or t.isalnum())]
+    terms = raw_terms or [q_low]
+    hits = []
+    for p in index_doc.get("pages", []):
+        txt = p.get("text") or ""
+        ch = p.get("chapter") or ""
+        txt_low = txt.lower()
+        ch_low = ch.lower()
+        score = 0.0
+        if q_low in ch_low:
+            score += 12.0
+        if q_low in txt_low:
+            score += 10.0
+        matched = 0
+        for t in terms:
+            in_ch = ch_low.count(t)
+            in_txt = txt_low.count(t)
+            if in_ch or in_txt:
+                matched += 1
+                score += min(in_ch, 3) * 4.0 + min(in_txt, 8) * 1.5
+        if score > 0 and (matched == len(terms) or len(terms) == 1 or score >= 6.0):
+            hits.append({
+                "chapter": ch,
+                "page": int(p.get("page") or 1),
+                "score": round(score, 2),
+                "snippet": _snippet_for(txt or ch, [q_low] + terms),
+            })
+    hits.sort(key=lambda h: (-h["score"], h["page"]))
+    # Keep best hits without flooding from consecutive pages of the same chapter unless distinct
+    out, ch_counts = [], {}
+    for h in hits:
+        c = h["chapter"]
+        if ch_counts.get(c, 0) < 2:
+            out.append(h)
+            ch_counts[c] = ch_counts.get(c, 0) + 1
+        if len(out) >= max_hits:
+            break
+    return out
+
+
+def _get_section_text(index_doc, start_page, end_page):
+    """Extract indexed text across [start_page, end_page], capped to MAX_SECTION_CHARS."""
+    parts, total = [], 0
+    for p in index_doc.get("pages", []):
+        pno = int(p.get("page") or 0)
+        if start_page <= pno <= end_page:
+            txt = (p.get("text") or "").strip()
+            if not txt:
+                continue
+            block = f"[Page {pno}]\n{txt}"
+            if total + len(block) > MAX_SECTION_CHARS:
+                remain = MAX_SECTION_CHARS - total
+                if remain > 200:
+                    parts.append(block[:remain] + "…")
+                break
+            parts.append(block)
+            total += len(block) + 2
+    return "\n\n".join(parts)
+
+
+# ------------------------------------------------------------------ Free-Tier Gemini study guide + Mermaid diagram
+def _parse_json_response(raw_text):
+    txt = (raw_text or "").strip()
+    if txt.startswith("```"):
+        txt = re.sub(r"^```(?:json)?\s*", "", txt)
+        txt = re.sub(r"\s*```$", "", txt)
+    try:
+        return json.loads(txt)
+    except json.JSONDecodeError:
+        m = re.search(r"\{.*\}", txt, re.S)
+        if m:
+            return json.loads(m.group(0))
+        raise
+
+
+def _call_gemini_study_guide(material_title, section_title, section_text, out_lang="en"):
+    """Call Gemini Free Tier REST API to produce a summary, Mermaid diagram, and worked-example guide."""
+    api_key = _secret("GEMINI_API_KEY")
+    if not api_key:
+        raise RuntimeError("GEMINI_API_KEY_MISSING")
+
+    lang_instr = (
+        "Write all explanations, headings, and example prose in clear Bengali (বাংলা), keeping technical terms and LaTeX math standard."
+        if out_lang == "bn"
+        else "Write in clear, student-friendly English."
+    )
+    prompt = f"""You are a helpful college professor creating a study guide from a textbook/material section.
+{lang_instr}
+
+Book / Material: {material_title}
+Section: {section_title}
+
+Return ONLY valid JSON with these exact 4 string keys:
+1. "summary_markdown": Concise bullet-point summary of the section, including key definitions and formulas in LaTeX ($...$ or $$...$$).
+2. "illustration_title": A short title for a conceptual diagram illustrating this section.
+3. "mermaid_diagram": Valid Mermaid syntax (flowchart TD or flowchart LR or sequenceDiagram) visualizing the core concepts, workflow, or relationships in this section. Always quote node labels like A["Step 1 (Formula)"] and avoid HTML tags so it renders cleanly.
+4. "study_guide_markdown": A structured guide containing:
+   - Intuitive explanation ("Big Picture")
+   - 2 or 3 worked examples with step-by-step solutions (basic to exam level)
+   - 2 quick self-check practice questions with brief answers at the bottom.
+
+Section text:
+{section_text}
+"""
+    configured = _secret("GEMINI_MODEL")
+    models = ([str(configured)] if configured else []) + [
+        m for m in GEMINI_FALLBACK_MODELS if m != str(configured)
+    ]
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.3, "responseMimeType": "application/json"},
+    }
+    last_err = None
+    for model in models:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            r = requests.post(
+                url,
+                headers={"Content-Type": "application/json", "x-goog-api-key": str(api_key)},
+                json=payload,
+                timeout=45,
+            )
+        except requests.RequestException as exc:
+            last_err = f"Network error: {exc}"
+            continue
+        if r.status_code == 404:
+            last_err = f"Model {model} unavailable"
+            continue
+        if r.status_code == 429:
+            raise RuntimeError("Gemini Free Tier rate limit reached (HTTP 429). Please wait a minute and try again.")
+        if r.status_code >= 400:
+            raise RuntimeError(f"Gemini API error {r.status_code}: {r.text[:250]}")
+        data = r.json()
+        text = "".join(
+            p.get("text", "")
+            for p in data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+        )
+        parsed = _parse_json_response(text)
+        return {
+            "model": model,
+            "summary_markdown": str(parsed.get("summary_markdown") or "").strip(),
+            "illustration_title": str(parsed.get("illustration_title") or section_title).strip(),
+            "mermaid_diagram": str(parsed.get("mermaid_diagram") or "").strip(),
+            "study_guide_markdown": str(parsed.get("study_guide_markdown") or "").strip(),
+            "created_at": now_str(),
+        }
+    raise RuntimeError(last_err or "Could not reach any Gemini model.")
+
+
+def _render_mermaid(mermaid_code, height=380):
+    """Render a Mermaid diagram safely in an iframe using dark neon-friendly styling."""
+    if not mermaid_code or not mermaid_code.strip():
+        return
+    code_json = json.dumps(mermaid_code.strip())
+    html = f"""<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>
+  html,body{{margin:0;padding:8px;background:#120628;color:#e9e4ff;font-family:sans-serif;overflow:auto;}}
+  #box{{display:flex;justify-content:center;align-items:center;min-height:180px;}}
+  svg{{max-width:100%;height:auto;}}
+</style>
+</head><body>
+<div id="box"><div id="m" class="mermaid"></div></div>
+<script type="module">
+  import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';
+  const el = document.getElementById('m');
+  el.textContent = {code_json};
+  mermaid.initialize({{ startOnLoad: false, theme: 'dark', securityLevel: 'strict' }});
+  try {{
+    await mermaid.run({{ nodes: [el] }});
+  }} catch (e) {{
+    el.innerHTML = '<pre style="color:#ffd400;white-space:pre-wrap;"></pre>';
+    el.firstChild.textContent = {code_json};
+  }}
+</script></body></html>"""
+    render_html(html, height)
+
+
+def _local_extractive_summary(section_text, section_title):
+    """Zero-API fallback preview when GEMINI_API_KEY is not configured."""
+    lines = [re.sub(r"\s+", " ", ln).strip() for ln in section_text.splitlines() if ln.strip() and not ln.startswith("[Page ")]
+    kept = []
+    for ln in lines:
+        if len(ln) >= 35 and ln not in kept:
+            kept.append(ln)
+        if len(kept) >= 8:
+            break
+    bullets = "\n".join(f"- {ln}" for ln in kept) if kept else section_text[:600]
+    return f"### {section_title}\n\n{bullets}"
+
+
+def _guide_markdown_export(material_title, section_title, pages_label, guide):
+    parts = [
+        f"# {material_title}",
+        f"## {section_title} ({pages_label})",
+        "",
+        "### Summary",
+        guide.get("summary_markdown", ""),
+    ]
+    if guide.get("mermaid_diagram"):
+        parts += ["", f"### Illustration: {guide.get('illustration_title', '')}", "```mermaid", guide["mermaid_diagram"], "```"]
+    parts += ["", "### Study Guide & Worked Examples", guide.get("study_guide_markdown", "")]
+    return "\n".join(parts)
+
+
+def _jump_to_material_page(mid, page_num, chapter_title="", lcode="en"):
+    ss[f"mat_cat_{lcode}"] = "all"
+    ss[f"mat_sem_{lcode}"] = "all"
+    ss["mat_q"] = ""
+    ss[f"mat_choice_{lcode}"] = mid
+    ss[f"pv_pg_{mid}_{lcode}"] = max(1, int(page_num))
+    if chapter_title:
+        ss[f"guide_prefill_{mid}"] = chapter_title
+
+
 def _preview(store, m, mid, data):
     name = m["filename"].lower()
     ext = name.rsplit(".", 1)[-1] if "." in name else ""
@@ -3912,7 +4418,6 @@ def _preview(store, m, mid, data):
             png, _ = _pdf_page(store.dept, mid, m["uploaded_at"], int(page) - 1)
             st.image(png, caption=trf("Page {0}", int(page)))
 
-            # Let readers save one page or a selection of pages as image snapshots.
             with st.expander(tr("📸 Save page screenshot(s)"), expanded=False):
                 selected_pages = st.multiselect(
                     tr("Choose page(s) to save"),
@@ -3968,7 +4473,149 @@ def _preview(store, m, mid, data):
         st.info(tr("Direct preview is not available for this file type."))
 
 
-# ------------------------------------------------------------------ students (and everyone): browse + download
+def _ensure_index_ui(store, m, mid, data):
+    """Return existing index or let the user trigger local indexing on demand."""
+    idx = store.material_index(mid)
+    if idx is not None:
+        return idx
+    is_ext = bool(m.get("external_url") or m.get("storage") == "external")
+    if is_ext:
+        st.info("This external Drive/web item has not been indexed yet. A teacher can add a chapter outline or auto-index a public link under Upload Materials → Manage.")
+        return None
+    if data is not None and st.button(tr("📇 Index this material for chapter search"), key=f"idx_btn_{mid}", **STRETCH):
+        with st.spinner("Indexing chapters and pages…"):
+            idx = _build_material_index(data, m.get("filename") or "", m.get("title") or "")
+        if idx:
+            store.save_material_index(mid, idx)
+            st.success(f"Indexed {idx['total_pages']} page(s) and {len(idx['chapters'])} chapter(s)/section(s).")
+            st.rerun()
+        else:
+            st.warning("Could not extract text from this file (it may be a scanned image PDF or an unsupported format).")
+    return None
+
+
+def _render_study_assistant(store, m, mid, idx):
+    """Chapter finder + Free-Tier Gemini section summary, Mermaid illustration & worked-example guide."""
+    st.markdown("---")
+    st.markdown(f"### {tr('✨ Study Guide & Chapter Assistant')}")
+    chapters = idx.get("chapters", [])
+    total_pages = max(1, int(idx.get("total_pages") or 1))
+    is_ext = bool(m.get("external_url") or m.get("storage") == "external")
+
+    t_find, t_guide = st.tabs([tr("📑 Chapters & Topic Search"), tr("✨ Summarise, Illustrate & Examples")])
+
+    with t_find:
+        if chapters:
+            with st.expander(f"📚 Chapters / Sections ({len(chapters)})", expanded=False):
+                for ch in chapters:
+                    c1, c2 = st.columns([3.5, 1.3])
+                    c1.markdown(f"**{ch['title']}** · Pages {ch['start_page']}–{ch['end_page']}")
+                    if not is_ext:
+                        c2.button(
+                            trf("📖 Open & Jump to Page {0}", ch["start_page"]),
+                            key=f"ch_jmp_{mid}_{ch['start_page']}",
+                            on_click=_jump_to_material_page,
+                            args=(mid, ch["start_page"], ch["title"], lang()),
+                            **STRETCH,
+                        )
+        q_in = st.text_input(
+            tr("Search inside this material"),
+            placeholder=tr("Type a topic, keyword, or concept (e.g. Gauss law, recursion, photosynthesis)"),
+            key=f"mat_in_q_{mid}",
+        ).strip()
+        if q_in:
+            hits = _search_material_index(idx, q_in)
+            if not hits:
+                st.warning(tr("No indexed content matches that topic yet. Try simpler keywords or index unindexed books below."))
+            else:
+                for i, h in enumerate(hits):
+                    with st.container(border=True):
+                        st.markdown(f"**{h['chapter']}** · Page {h['page']}")
+                        st.caption(h["snippet"])
+                        if not is_ext:
+                            st.button(
+                                trf("📖 Open & Jump to Page {0}", h["page"]),
+                                key=f"in_jmp_{mid}_{i}_{h['page']}",
+                                on_click=_jump_to_material_page,
+                                args=(mid, h["page"], h["chapter"], lang()),
+                            )
+
+    with t_guide:
+        mode = "chapter"
+        if chapters:
+            ch_labels = [f"{c['title']} (pp. {c['start_page']}–{c['end_page']})" for c in chapters]
+            prefill = ss.get(f"guide_prefill_{mid}")
+            def_idx = next((i for i, c in enumerate(chapters) if c["title"] == prefill), 0)
+            pick_mode = st.radio("Select by", [tr("Choose chapter or section"), tr("Custom page range")],
+                                 horizontal=True, key=f"sg_mode_{mid}_{lang()}")
+            if pick_mode == tr("Choose chapter or section"):
+                sel_label = st.selectbox(tr("Choose chapter or section"), ch_labels, index=def_idx, key=f"sg_ch_{mid}_{lang()}")
+                ch = chapters[ch_labels.index(sel_label)]
+                sp, ep, sec_title = ch["start_page"], ch["end_page"], ch["title"]
+            else:
+                mode = "range"
+        if not chapters or mode == "range":
+            c1, c2 = st.columns(2)
+            sp = int(c1.number_input(tr("Start page"), 1, total_pages, 1, key=f"sg_sp_{mid}"))
+            ep = int(c2.number_input(tr("End page"), sp, total_pages, min(total_pages, sp + 9), key=f"sg_ep_{mid}"))
+            sec_title = f"Pages {sp}–{ep}"
+
+        guide_key = hashlib.sha1(f"{sec_title}|{sp}|{ep}|{lang()}".encode("utf-8")).hexdigest()[:16]
+        cached = store.study_guide(mid, guide_key)
+        section_text = _get_section_text(idx, sp, ep)
+
+        if not section_text.strip():
+            st.warning("No readable text is indexed for this page range.")
+            return
+
+        if cached:
+            st.caption(f"Loaded saved study guide ({cached.get('created_at', '')[:16]} · {cached.get('model', 'cached')} — 0 API calls used)")
+        elif not _secret("GEMINI_API_KEY"):
+            st.info(
+                "To unlock AI summaries, Mermaid diagrams, and worked examples using Google's **Free Tier**, "
+                "get a free key from Google AI Studio (`aistudio.google.com`) and add `GEMINI_API_KEY` to Streamlit Secrets. "
+                "Showing a local extractive preview below in the meantime."
+            )
+            st.markdown(_local_extractive_summary(section_text, sec_title))
+
+        btn_label = "🔄 Regenerate Study Guide" if cached else tr("✨ Generate Summary, Illustration & Guide")
+        if _secret("GEMINI_API_KEY") and st.button(btn_label, type="primary", key=f"sg_go_{mid}_{guide_key}", **STRETCH):
+            wait = GUIDE_COOLDOWN_SEC - (time.time() - ss.get("sg_last_call", 0))
+            if wait > 0:
+                st.warning(f"Please wait {int(wait) + 1}s before generating another uncached guide (protects the Free Tier quota).")
+            else:
+                try:
+                    with st.spinner(tr("Generating summary, illustration and worked examples…")):
+                        guide = _call_gemini_study_guide(m["title"], sec_title, section_text, out_lang=lang())
+                    store.save_study_guide(mid, guide_key, guide)
+                    ss["sg_last_call"] = time.time()
+                    cached = guide
+                    st.rerun()
+                except Exception as exc:
+                    st.error(str(exc))
+
+        if cached:
+            st.markdown(f"#### {tr('📝 Section Summary')}")
+            st.markdown(cached.get("summary_markdown") or "")
+            if cached.get("mermaid_diagram"):
+                st.markdown(f"#### {tr('🎨 Conceptual Illustration')}: {cached.get('illustration_title', sec_title)}")
+                _render_mermaid(cached["mermaid_diagram"], height=390)
+                with st.expander("View diagram code (Mermaid)", expanded=False):
+                    st.code(cached["mermaid_diagram"], language="mermaid")
+            st.markdown(f"#### {tr('📘 Study Guide & Worked Examples')}")
+            st.markdown(cached.get("study_guide_markdown") or "")
+            md_blob = _guide_markdown_export(m["title"], sec_title, f"Pages {sp}–{ep}", cached)
+            st.download_button(
+                tr("📥 Download Study Guide (.md)"),
+                md_blob.encode("utf-8"),
+                file_name=f"{slugify(m['title'])}_{slugify(sec_title)[:30]}_guide.md",
+                mime="text/markdown",
+                key=f"sg_dl_{mid}_{guide_key}",
+                **STRETCH,
+            )
+
+
+# ------------------------------------------------------------------ students (and everyone): browse + search + download
 def render_study_materials(store):
     banner(tr("📚 Study Materials & Syllabus"),
            trf("Department of {0} — pick a folder, choose a material and download", store.dept))
@@ -3988,6 +4635,40 @@ def render_study_materials(store):
              if (cat == "all" or m["category"] == cat) and (sem == "all" or m["semester"] == sem)
              and (not q or q in m["title"].lower() or q in m.get("subject", "").lower())]
     st.caption(trf("{0} material(s) found", len(shown)))
+
+    # Global inside-book chapter & topic search
+    with st.expander(tr("🔎 Find a Chapter or Topic Inside Books & Materials"), expanded=False):
+        s_col1, s_col2 = st.columns([3, 1.5])
+        topic_q = s_col1.text_input(
+            tr("Type a topic, keyword, or concept (e.g. Gauss law, recursion, photosynthesis)"),
+            key="mat_global_topic_q",
+        ).strip()
+        all_folders = s_col2.checkbox(tr("Search across all folders"), value=True, key="mat_global_all_folders")
+        if topic_q:
+            pool = mats if all_folders else shown
+            indexes = store.all_material_indexes()
+            global_hits = []
+            for item in pool:
+                idx_doc = indexes.get(item["id"])
+                if not idx_doc:
+                    continue
+                for h in _search_material_index(idx_doc, topic_q, max_hits=3):
+                    global_hits.append((item, h))
+            global_hits.sort(key=lambda pair: -pair[1]["score"])
+            if not global_hits:
+                st.info(tr("No indexed content matches that topic yet. Try simpler keywords or index unindexed books below."))
+            else:
+                for k_i, (item, h) in enumerate(global_hits[:12]):
+                    with st.container(border=True):
+                        st.markdown(f"**{item['title']}** ({_cat_label(item['category'])}) › **{h['chapter']}** · Page {h['page']}")
+                        st.caption(h["snippet"])
+                        st.button(
+                            trf("📖 Open & Jump to Page {0}", h["page"]),
+                            key=f"g_jmp_{item['id']}_{k_i}_{h['page']}",
+                            on_click=_jump_to_material_page,
+                            args=(item["id"], h["page"], h["chapter"], lang()),
+                        )
+
     if not shown:
         st.warning(tr("Nothing matches your filters."))
         return
@@ -3998,7 +4679,11 @@ def render_study_materials(store):
     } for m in shown]))
 
     by_id = {m["id"]: m for m in shown}
-    mid = st.selectbox(tr("Choose a material to download"), list(by_id), key=f"mat_choice_{lang()}",
+    # Ensure programmatic jump (e.g. from Search All Folders or Library) stays valid in selectbox
+    sel_key = f"mat_choice_{lang()}"
+    if ss.get(sel_key) not in by_id:
+        ss[sel_key] = next(iter(by_id))
+    mid = st.selectbox(tr("Choose a material to download"), list(by_id), key=sel_key,
                        format_func=lambda i: f"{by_id[i]['title']}  ·  {_cat_label(by_id[i]['category'])}")
     m = by_id[mid]
     st.markdown("### " + m["title"])
@@ -4009,6 +4694,8 @@ def render_study_materials(store):
         st.info(m["description"])
     st.caption(trf("Uploaded by {0} on {1} · {2}", m.get("uploaded_by", "-"), m["uploaded_at"],
                    tr("External link") if m.get("external_url") or m.get("storage") == "external" else _fmt_size(m["size"])))
+
+    data = None
     if m.get("external_url") or m.get("storage") == "external":
         st.info(tr("This item is stored on Google Drive (or another external site). Nothing large is kept in the college portal database."))
         st.link_button(tr("Open on Google Drive / external site"), m.get("external_url") or "#", **STRETCH)
@@ -4021,6 +4708,10 @@ def render_study_materials(store):
                 _preview(store, m, mid, data)
         st.download_button(trf("⬇️ Download {0}", m["filename"]), data, file_name=m["filename"],
                            key=f"dlm_file_{mid}_{m.get('path', '')}", **STRETCH)
+
+    idx_doc = _ensure_index_ui(store, m, mid, data)
+    if idx_doc:
+        _render_study_assistant(store, m, mid, idx_doc)
 
 
 # ------------------------------------------------------------------ teachers / admin: upload + manage
@@ -4068,9 +4759,16 @@ def render_materials_manager(store, user):
                         stem = Path(f.name).stem
                         name = (title.strip() if title.strip() and len(files) == 1
                                 else f"{title.strip()} – {stem}" if title.strip() else stem)
-                        store.add_material({"title": name, "category": cat, "subject": subject.strip(),
-                                            "semester": sem, "description": desc.strip(),
-                                            "uploaded_by": user["username"]}, f.name, f.getvalue())
+                        raw_bytes = f.getvalue()
+                        mid = store.add_material({"title": name, "category": cat, "subject": subject.strip(),
+                                                  "semester": sem, "description": desc.strip(),
+                                                  "uploaded_by": user["username"]}, f.name, raw_bytes)
+                        try:
+                            idx_doc = _build_material_index(raw_bytes, f.name, name)
+                            if idx_doc:
+                                store.save_material_index(mid, idx_doc)
+                        except Exception:
+                            pass
                         done += 1
                 if done:
                     ss["mat_ok"] = (done, cat)
@@ -4090,6 +4788,17 @@ def render_materials_manager(store, user):
             desc = st.text_area(tr("Description (optional)"), key="mat_link_desc")
             url = st.text_input(tr("Shareable link (Google Drive, OneDrive, etc.)"),
                                 placeholder=tr("https://drive.google.com/file/d/..."), key="mat_link_url")
+            outline = st.text_area(
+                tr("Chapter / Topic Outline (optional — helps students search Drive books)"),
+                placeholder=tr("One per line, e.g. Ch 1 (pp. 1-24): Electrostatics, Gauss Law"),
+                height=100,
+                key="mat_link_outline",
+            )
+            auto_idx = st.checkbox(
+                trf("Try auto-indexing public Drive/web file (under {0} MB)", MAX_MATERIAL_MB),
+                value=True,
+                key="mat_link_autoidx",
+            )
             go_link = st.form_submit_button(tr("Add link"), type="primary", **STRETCH)
         if go_link:
             url = (url or "").strip()
@@ -4110,6 +4819,15 @@ def render_materials_manager(store, user):
                     url,
                     user_name=user.get("username", ""),
                 )
+                idx_doc = None
+                if auto_idx:
+                    raw_bytes, ext = _try_fetch_external_material(url)
+                    if raw_bytes:
+                        idx_doc = _build_material_index(raw_bytes, f"{title.strip()}.{ext}", title.strip())
+                if idx_doc is None and outline.strip():
+                    idx_doc = _parse_manual_toc_index(outline, title.strip())
+                if idx_doc:
+                    store.save_material_index(mid, idx_doc)
                 audit("material_link_added", user["username"], f"{store.dept}/{mid}")
                 ss["mat_msg"] = "Link saved. Students will open it on Google Drive."
                 st.rerun()
@@ -4119,10 +4837,14 @@ def render_materials_manager(store, user):
         if not mats:
             st.info(tr("No materials uploaded yet."))
             return
+        indexes = store.all_material_indexes()
         st.metric(tr("Files in this department"), len(mats))
         show_df(pd.DataFrame([{
             "ID": m["id"], "Title": m["title"], "Folder": _cat_label(m["category"]),
-            "Semester": _sem_label(m["semester"]), "Size": _fmt_size(m["size"]), "Uploaded": m["uploaded_at"][:10],
+            "Semester": _sem_label(m["semester"]), "Size": _fmt_size(m["size"]),
+            "Indexed": (f"{indexes[m['id']]['total_pages']}p / {len(indexes[m['id']]['chapters'])}ch"
+                        if m["id"] in indexes else "No"),
+            "Uploaded": m["uploaded_at"][:10],
         } for m in mats]))
         by_id = {m["id"]: m for m in mats}
         mid = st.selectbox(tr("Select material"), list(by_id), key="mat_edit_sel",
@@ -4154,6 +4876,41 @@ def render_materials_manager(store, user):
                 st.rerun()
             else:
                 st.warning(tr("Tick **Confirm deletion** first."))
+
+        with st.expander("📇 Search Index & AI Study Guide Cache", expanded=False):
+            c_idx1, c_idx2 = st.columns(2)
+            if c_idx1.button("🔄 Rebuild Search Index", key=f"reidx_{mid}", **STRETCH):
+                idx_doc = None
+                if m.get("external_url") or m.get("storage") == "external":
+                    raw_bytes, ext = _try_fetch_external_material(m.get("external_url") or "")
+                    if raw_bytes:
+                        idx_doc = _build_material_index(raw_bytes, f"{m['title']}.{ext}", m["title"])
+                else:
+                    raw_bytes = store.read_material(mid)
+                    if raw_bytes:
+                        idx_doc = _build_material_index(raw_bytes, m.get("filename") or "", m["title"])
+                if idx_doc:
+                    store.save_material_index(mid, idx_doc)
+                    st.success(f"Indexed {idx_doc['total_pages']} page(s) and {len(idx_doc['chapters'])} chapter(s).")
+                    st.rerun()
+                else:
+                    st.warning("Automatic text extraction returned nothing. Paste a chapter outline below instead.")
+            if c_idx2.button("🧹 Clear Cached AI Study Guides", key=f"clrgd_{mid}", **STRETCH):
+                store.delete_material_guides(mid)
+                st.success("Cleared cached AI guides for this material.")
+            manual_outline = st.text_area(
+                tr("Chapter / Topic Outline (optional — helps students search Drive books)"),
+                placeholder=tr("One per line, e.g. Ch 1 (pp. 1-24): Electrostatics, Gauss Law"),
+                key=f"man_out_{mid}",
+            )
+            if st.button("💾 Save Manual Chapter Outline", key=f"sav_out_{mid}"):
+                idx_doc = _parse_manual_toc_index(manual_outline, m["title"])
+                if idx_doc:
+                    store.save_material_index(mid, idx_doc)
+                    st.success(f"Saved {len(idx_doc['chapters'])} chapter(s) to search index.")
+                    st.rerun()
+                else:
+                    st.warning("Enter at least one chapter line.")
 
 
 # ======================================================================
@@ -4406,7 +5163,6 @@ def render_roster_manager(store, user):
 # ======================================================================
 # VIEWS/GUIDE — Help content: step-by-step guide (sidebar), FAQ page and the public reviews page.
 # ======================================================================
-# ---------------------------------------------------------------------------- step-by-step guide
 GUIDE = {
     "student": [
         "Choose your language — English or বাংলা — at the top of this panel.",
@@ -4450,7 +5206,6 @@ def sidebar_guide(user, dept):
         st.caption(tr("More answers are in ❓ FAQ."))
 
 
-# ---------------------------------------------------------------------------- FAQ
 FAQ = [
     ("🎓 Students", [
         ("I forgot my PIN. What should I do?",
@@ -4515,9 +5270,8 @@ def render_faq():
     st.caption(tr("Still stuck? Please ask your department teacher, or write a review with your question."))
 
 
-# ---------------------------------------------------------------------------- reviews
 REVIEW_ROLES = {"student": "Student", "teacher": "Teacher", "other": "Parent / Other"}
-REVIEW_COOLDOWN = 600       # seconds between two reviews from the same browser session
+REVIEW_COOLDOWN = 600
 _MD_SPECIAL = re.compile(r"([\\`*_\[\]()#!|~$<>&])")
 
 
@@ -4600,7 +5354,6 @@ def render_reviews(user):
 # ======================================================================
 # VIEWS/BENGALI — Bengali writing helper for teachers: phonetic typing (English letters -> Bengali script) and optional online translation.
 # ======================================================================
-# Capital letters are different sounds: T/D/N = retroflex ট/ড/ণ, O = ও/ো, I = ঈ, U = ঊ, S... see the cheat sheet below.
 CONSONANTS = {
     "k": "ক", "kh": "খ", "g": "গ", "gh": "ঘ", "Ng": "ঙ", "c": "চ", "ch": "ছ", "chh": "ছ", "j": "জ", "jh": "ঝ", "NG": "ঞ",
     "T": "ট", "Th": "ঠ", "D": "ড", "Dh": "ঢ", "N": "ণ", "t": "ত", "th": "থ", "d": "দ", "dh": "ধ", "n": "ন",
@@ -4608,11 +5361,11 @@ CONSONANTS = {
     "sh": "শ", "Sh": "ষ", "s": "স", "h": "হ", "R": "ড়", "Rh": "ঢ়",
     "q": "ক", "kSh": "ক্ষ", "kkh": "ক্ষ", "GY": "জ্ঞ", "x": "ক্স",
 }
-SIGNS = {"ng": "ং", ":": "ঃ", "^": "ঁ", "``": "ৎ"}          # never join into a conjunct
-VOWELS = {                                                     # token: (independent letter, vowel sign after a consonant)
+SIGNS = {"ng": "ং", ":": "ঃ", "^": "ঁ", "``": "ৎ"}
+VOWELS = {
     "a": ("আ", "া"), "i": ("ই", "ি"), "I": ("ঈ", "ী"), "u": ("উ", "ু"), "U": ("ঊ", "ূ"),
     "rri": ("ঋ", "ৃ"), "e": ("এ", "ে"), "oi": ("ঐ", "ৈ"), "OI": ("ঐ", "ৈ"), "O": ("ও", "ো"),
-    "ou": ("ঔ", "ৌ"), "OU": ("ঔ", "ৌ"), "o": ("অ", ""),     # plain "o" is the inherent vowel: no sign after a consonant
+    "ou": ("ঔ", "ৌ"), "OU": ("ঔ", "ৌ"), "o": ("অ", ""),
 }
 DIGITS = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
 _TOKENS = sorted(set(CONSONANTS) | set(SIGNS) | set(VOWELS), key=len, reverse=True)
@@ -4624,7 +5377,7 @@ def to_bengali(text, digits=False, danda=True):
     out, i, n, after_consonant = [], 0, len(text), False
     while i < n:
         ch = text[i]
-        if ch == "{":                                   # literal English segment
+        if ch == "{":
             j = text.find("}", i + 1)
             if j == -1:
                 j = n
@@ -4632,7 +5385,7 @@ def to_bengali(text, digits=False, danda=True):
             after_consonant, i = False, j + 1
             continue
         tok = next((t for t in _TOKENS if text.startswith(t, i)), None)
-        if tok is None and ch.isascii() and ch.isupper():   # capital with no special meaning (B, K, P, A ...): treat as lower case
+        if tok is None and ch.isascii() and ch.isupper():
             text = text[:i] + ch.lower() + text[i + 1:]
             continue
         if tok is None:
@@ -4648,11 +5401,11 @@ def to_bengali(text, digits=False, danda=True):
         elif tok in VOWELS:
             indep, sign = VOWELS[tok]
             out.append(sign if after_consonant else indep); after_consonant = False
-        else:                                           # consonant
+        else:
             letter = CONSONANTS[tok]
             if after_consonant:
                 out.append(_HASANTA)
-                if tok == "y":                          # য-ফলা inside a conjunct: দ্য, ব্য ...
+                if tok == "y":
                     letter = "য"
             out.append(letter); after_consonant = True
     return "".join(out)
@@ -4673,7 +5426,6 @@ CHEAT_SHEET = """
 EXAMPLES = "ami bhalObasi → আমি ভালোবাসি · bangla → বাংলা · proshno → প্রশ্ন · bidyaloy → বিদ্যালয় · uttor → উত্তর · tOmar nam ki? → তোমার নাম কি?"
 
 
-# ---------------------------------------------------------------------------- online translation (optional)
 def parse_translation(payload):
     """Joins the sentence pieces of a Google-Translate style response."""
     return "".join(seg[0] for seg in payload[0] if seg and seg[0]).strip()
@@ -4687,16 +5439,14 @@ def translate_en_bn(text):
     return parse_translation(r.json())
 
 
-# ---------------------------------------------------------------------------- word-by-word chooser (Google Input Tools + our own conversion)
-GOOGLE_INPUT_URL = "https://inputtools.google.com/request"   # the service behind Google's Bengali typing
-GOOGLE_INPUT_ITC = "bn-t-i0-und"                             # Bengali transliteration
-BN_MAX_CHOOSER_WORDS = 200                                   # more words than this fall back to our own conversion
+GOOGLE_INPUT_URL = "https://inputtools.google.com/request"
+GOOGLE_INPUT_ITC = "bn-t-i0-und"
+BN_MAX_CHOOSER_WORDS = 200
 _G_CACHE, _G_LOCK = {}, threading.Lock()
 _WORD_TOKEN_RX = re.compile(r"\{[^}]*\}?|[A-Za-z][A-Za-z:^`]*|\s+|\d+|.", re.S)
 
 
 def _google_fetch(word):
-    """Bengali candidates for one Roman word, best first. Raises if the service cannot be reached (so failures are never cached)."""
     with _G_LOCK:
         if word in _G_CACHE:
             return _G_CACHE[word]
@@ -4713,11 +5463,10 @@ def _google_fetch(word):
 
 
 def google_suggest_many(words):
-    """{word: tuple of candidates} for all words (looked up in parallel), plus True if any lookup failed."""
     def one(w):
         try:
             return w, _google_fetch(w)
-        except Exception:                      # offline, blocked, rate limit, format change ...
+        except Exception:
             return w, None
     found, failed = {}, False
     if words:
@@ -4731,7 +5480,6 @@ def google_suggest_many(words):
 
 
 def tokenize_for_chooser(text):
-    """Splits typed text into ('word' | 'lit' | 'num' | 'space' | 'punct', text). {curly} segments are literal."""
     toks = []
     for m in _WORD_TOKEN_RX.finditer(text):
         t = m.group(0)
@@ -4749,7 +5497,6 @@ def tokenize_for_chooser(text):
 
 
 def word_candidates(word, google=()):
-    """Dropdown options for one word: Google's suggestions first, then our phonetic conversion, then the word as typed."""
     options = []
     for c in list(google or ()) + [to_bengali(word, danda=False), word]:
         if c and c not in options:
@@ -4758,7 +5505,6 @@ def word_candidates(word, google=()):
 
 
 def assemble_chosen(toks, picks, digits=False, danda=True):
-    """Joins the chosen Bengali words with the original spaces, numbers, punctuation and {literal} text."""
     out = []
     for i, (kind, t) in enumerate(toks):
         if kind == "word":
@@ -4781,7 +5527,6 @@ def _forget_choices():
 
 
 def word_chooser(src, digits=False, danda=True, use_google=True):
-    """Draws one dropdown per typed word and returns the Bengali text built from the teacher's choices."""
     toks = tokenize_for_chooser(src)
     words = [(i, t) for i, (k, t) in enumerate(toks) if k == "word"][:BN_MAX_CHOOSER_WORDS]
     google, failed = {}, False
@@ -4793,7 +5538,7 @@ def word_chooser(src, digits=False, danda=True, use_google=True):
         st.warning(tr("Google suggestions could not be reached - showing our own conversion and the typed word only."))
     if len([1 for k, _ in toks if k == "word"]) > len(words):
         st.info(trf("Only the first {0} words get a chooser; the rest use our own conversion.", BN_MAX_CHOOSER_WORDS))
-    pref = ss.setdefault("bn_pref", {})            # remembers the choice made for a typed word during this session
+    pref = ss.setdefault("bn_pref", {})
     picks = {}
     if words:
         st.markdown(tr("**Choose the Bengali word for each typed word** (the first option is selected by default):"))
@@ -4811,7 +5556,6 @@ def word_chooser(src, digits=False, danda=True, use_google=True):
     return assemble_chosen(toks, picks, digits=digits, danda=danda)
 
 
-# ---------------------------------------------------------------------------- the helper panel
 def _insert(target_key, text):
     cur = ss.get(target_key, "") or ""
     ss[target_key] = (cur + (" " if cur and not cur.endswith((" ", "\n")) else "") + text).strip()
@@ -4819,7 +5563,6 @@ def _insert(target_key, text):
 
 
 def _use_buttons(prefix, text, targets):
-    """Choose a field of the 'Add question' form and append the Bengali text to it."""
     c1, c2 = st.columns([2, 1])
     key = c1.selectbox(tr("Put the Bengali text into"), list(targets), key=f"{prefix}_target_{lang()}_{'_'.join(targets)}",
                        format_func=lambda k: tr(targets[k]))
@@ -4827,7 +5570,6 @@ def _use_buttons(prefix, text, targets):
 
 
 def render_bengali_helper(targets):
-    """targets: {session_state key of a form field: label}. Shown inside the Question Creator."""
     with st.expander(tr("🔤 Bengali writing helper — type in English letters, get Bengali")):
         if ss.pop("bn_added", False):
             st.success(tr("Added. Check the field in the form below."))
@@ -4858,7 +5600,7 @@ def render_bengali_helper(targets):
                 else:
                     try:
                         ss["bn_translated"] = translate_en_bn(eng.strip())
-                    except Exception:  # network blocked, service changed, rate limit ...
+                    except Exception:
                         ss.pop("bn_translated", None)
                         st.error(tr("The translation service could not be reached. Please use phonetic typing instead."))
             if ss.get("bn_translated"):
@@ -4867,7 +5609,6 @@ def render_bengali_helper(targets):
 
 
 def _bengali_helper_panel():
-    """Builds the list of 'Add New Question' fields the helper may fill, matching the question type chosen below."""
     ver = ss.setdefault("new_q_ver", 0)
     qtype = ss.get(f"ntype_{ver}_{lang()}", "mcq")
     targets = {f"nprompt_{ver}": "Question Prompt", f"nid_{ver}": "Identifier / Topic tag (optional)"}
@@ -5073,7 +5814,6 @@ def _ocr_image(image, pytesseract):
     work = ImageEnhance.Contrast(work).enhance(1.7)
     work = ImageEnhance.Sharpness(work).enhance(1.4)
     work = work.filter(ImageFilter.SHARPEN)
-    # psm 4 = single column of text; better for exam papers than uniform block (psm 6)
     try:
         return pytesseract.image_to_string(work, config="--oem 3 --psm 4 -l eng")
     except Exception:
@@ -5081,11 +5821,6 @@ def _ocr_image(image, pytesseract):
 
 
 def _extract_question_paper(data, filename):
-    """Extract text and page images from a PDF or image.
-
-    Returns (text, page_png_list). page_png_list is a list of PNG byte-strings so the
-    import UI can show the *original* scan — OCR alone cannot reproduce exam mathematics.
-    """
     import pytesseract
     from PIL import Image
     from io import BytesIO
@@ -5101,11 +5836,9 @@ def _extract_question_paper(data, filename):
             import fitz
             pdf = fitz.open(stream=data, filetype="pdf")
             for page in pdf:
-                # Always render a high-resolution preview of the printed page
                 pix = page.get_pixmap(matrix=fitz.Matrix(2.5, 2.5), alpha=False)
                 image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
                 native = (page.get_text("text") or "").strip()
-                # Prefer native text only when it is substantial *and* not mostly footer noise
                 if len(re.sub(r"\s", "", native)) >= 80:
                     images.append(_pil_to_png_bytes(image))
                     texts.append(native)
@@ -5132,15 +5865,12 @@ def _extract_question_paper(data, filename):
 
 
 def _render_question_markdown(body):
-    """Render question text with Streamlit markdown so $...$ / $$...$$ LaTeX is shown as math."""
     if not body or not str(body).strip():
         return
-    # Streamlit markdown renders KaTeX for $...$ and $$...$$
     st.markdown(body)
 
 
 def _split_ocr_questions(text):
-    """Split numbered questions and (a)/(b) subquestions while keeping equation lines."""
     text = _normalise_ocr_math(text.replace("\r", "\n"))
     lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines()]
     lines = [line for line in lines if line]
@@ -5341,7 +6071,7 @@ def _show_files(store, sub, qid, files):
         if low.endswith((".png", ".jpg", ".jpeg")):
             try:
                 st.image(data, width=520)
-            except Exception:  # corrupt / unreadable image
+            except Exception:
                 st.warning(tr("Preview not available — use the download button."))
         elif low.endswith((".py", ".txt")):
             st.code(data.decode("utf-8", errors="replace")[:20000], language="python")
@@ -5507,10 +6237,14 @@ def _report_download(store, sub):
         st.error(tr("Install reportlab to generate PDFs: pip install reportlab"))
 
 
-
 # ======================================================================
 # VIEWS/LIBRARY — Departmental library: catalogue, circulation, fines.
 # ======================================================================
+def _open_linked_material(mid, lcode):
+    ss[f"mat_choice_{lcode}"] = mid
+    goto(P_MATERIALS)
+
+
 def render_library(store, user):
     banner(tr("📖 Department Library"), tr("Catalogue, issue & return, fines and library reports for this department"))
     can_edit = bool(user and can_manage(user, store.dept))
@@ -5579,10 +6313,12 @@ def _lib_catalogue_view(store, can_edit=False):
                 return False
         return True
 
-    rows = []
+    mats = {m["id"]: m for m in store.materials()}
+    rows, matched_books = [], []
     for b in books:
         if not match(b):
             continue
+        matched_books.append(b)
         rows.append({
             "ID": b.get("id"),
             tr("Accession No."): b.get("accession_no"),
@@ -5592,12 +6328,28 @@ def _lib_catalogue_view(store, can_edit=False):
             tr("Copies"): f"{b.get('copies_available', 0)} / {b.get('copies_total', 0)}",
             tr("Location"): b.get("location") or "—",
             tr("Status"): tr(b.get("status") or "available"),
+            "Digital Copy": "Yes" if b.get("linked_material_id") in mats else "—",
         })
     if not rows:
         st.info(tr("No books in the catalogue yet."))
         return
     df = pd.DataFrame(rows)
     st.dataframe(df.drop(columns=["ID"], errors="ignore"), hide_index=True, use_container_width=True)
+
+    linked_books = [b for b in matched_books if b.get("linked_material_id") in mats]
+    if linked_books:
+        st.markdown("#### 📖 Digital Books Linked for Chapter Search & Study Guides")
+        for b in linked_books:
+            mid = b["linked_material_id"]
+            c_info, c_btn = st.columns([3, 1.5])
+            c_info.markdown(f"**{b.get('title')}** (`{b.get('accession_no')}`)")
+            c_btn.button(
+                tr("🔎 Search Chapters & Summarise"),
+                key=f"lib_open_mat_{b.get('id')}",
+                on_click=_open_linked_material,
+                args=(mid, lang()),
+                **STRETCH,
+            )
 
     st.download_button(
         tr("Download catalogue (CSV)"),
@@ -5614,6 +6366,8 @@ def _lib_catalogue_view(store, can_edit=False):
         sel = st.selectbox(tr("Select book"), list(options), key="lib_edit_sel")
         bid = options[sel]
         book = next(b for b in books if b.get("id") == bid)
+        mat_opts = [""] + list(mats)
+        cur_mid = book.get("linked_material_id") if book.get("linked_material_id") in mats else ""
         with st.form(f"lib_edit_{bid}"):
             t = st.text_input(tr("Title"), value=book.get("title") or "")
             a = st.text_input(tr("Author"), value=book.get("author") or "")
@@ -5627,10 +6381,17 @@ def _lib_catalogue_view(store, can_edit=False):
             )
             copies = st.number_input(tr("Number of copies"), min_value=1, value=int(book.get("copies_total") or 1))
             loc = st.text_input(tr("Shelf / Location"), value=book.get("location") or "")
+            linked_mid = st.selectbox(
+                tr("Link to Digital Book / Study Material (optional)"),
+                mat_opts,
+                index=mat_opts.index(cur_mid),
+                format_func=lambda x: tr("None") if not x else f"{x} · {mats[x]['title']}",
+            )
             if st.form_submit_button(tr("💾 Save Progress"), type="primary"):
                 store.update_book(bid, {
                     "title": t, "author": a, "publisher": pub, "year": yr, "isbn": isbn,
                     "category": cat_e, "copies_total": copies, "location": loc,
+                    "linked_material_id": linked_mid,
                 })
                 st.success(tr("Book updated."))
                 st.rerun()
@@ -5643,6 +6404,8 @@ def _lib_catalogue_view(store, can_edit=False):
 
 def _lib_accession(store, user):
     st.markdown(tr("Add book to catalogue"))
+    mats = {m["id"]: m for m in store.materials()}
+    mat_opts = [""] + list(mats)
     with st.form("lib_add_book"):
         c1, c2 = st.columns(2)
         acc = c1.text_input(tr("Accession number (leave blank to auto-generate)"))
@@ -5654,10 +6417,16 @@ def _lib_accession(store, user):
         cat = c1.selectbox(tr("Category"), LIBRARY_CATEGORIES)
         copies = c2.number_input(tr("Number of copies"), min_value=1, value=1)
         loc = st.text_input(tr("Shelf / Location"))
+        linked_mid = st.selectbox(
+            tr("Link to Digital Book / Study Material (optional)"),
+            mat_opts,
+            format_func=lambda x: tr("None") if not x else f"{x} · {mats[x]['title']}",
+        )
         if st.form_submit_button(tr("➕ Add / Accession"), type="primary"):
             rec, err = store.add_book({
                 "accession_no": acc, "title": title, "author": author, "publisher": pub,
                 "year": year, "isbn": isbn, "category": cat, "copies_total": copies, "location": loc,
+                "linked_material_id": linked_mid,
             }, user_name=user.get("username") if user else "")
             if err:
                 st.error(tr(err))
@@ -5946,9 +6715,7 @@ def _lib_settings(store, settings):
             st.rerun()
 
 
-
 def _lib_scanned_docs(store, user, can_edit=False):
-    """Upload and view photos/PDFs of old paper accession, issue and fine registers."""
     st.caption(tr("Scanned departmental registers and photos of old paper records. Faculty upload; everyone can view."))
     st.caption(tr("Link materials use almost no Supabase storage. Prefer Drive links for books, large PYQs and scanned registers."))
     if can_edit:
@@ -6228,129 +6995,123 @@ def render_analytics(store, user):
 
 
 # ======================================================================
-# APP — Departmental Assessment & Grading Portal - entry point.   Run:  streamlit run app.py
+# APP — Departmental Assessment & Grading Portal - entry point.   Run:  streamlit run question.py
 # ======================================================================
-st.session_state.setdefault("lang", DEFAULT_LANGUAGE)
-apply_theme()
-apply_admin_reset_secret()
-ensure_admin_bootstrap()
-try:
-    maybe_auto_backup()          # once per session: backs up if the newest backup is old
-except StorageError:
-    pass
+if __name__ == "__main__":
+    st.session_state.setdefault("lang", DEFAULT_LANGUAGE)
+    apply_theme()
+    apply_admin_reset_secret()
+    ensure_admin_bootstrap()
+    try:
+        maybe_auto_backup()
+    except StorageError:
+        pass
 
-# ---------------------------------------------------------------- session & role
-user = current_user()                    # enforces idle timeout
-dept = st.session_state.get("dept")
-if "flash" in st.session_state:
-    st.warning(tr(st.session_state.pop("flash")))
+    user = current_user()
+    dept = st.session_state.get("dept")
+    if "flash" in st.session_state:
+        st.warning(tr(st.session_state.pop("flash")))
 
+    def allowed_pages():
+        pages = [P_HOME, P_FAQ, P_REVIEWS]
+        if dept:
+            pages += [P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY]
+        if user is None:
+            pages.append(P_LOGIN)
+        else:
+            if can_manage(user, dept):
+                pages += [P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS]
+            if is_admin(user):
+                pages.append(P_ADMIN)
+            pages.append(P_ACCOUNT)
+        return pages
 
-def allowed_pages():
-    pages = [P_HOME, P_FAQ, P_REVIEWS]
-    if dept:
-        pages += [P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY]
-    if user is None:
-        pages.append(P_LOGIN)
-    else:
-        if can_manage(user, dept):
-            pages += [P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS]
-        if is_admin(user):
-            pages.append(P_ADMIN)
-        pages.append(P_ACCOUNT)
-    return pages
+    pages = allowed_pages()
+    if user and user.get("must_change"):
+        pages = [P_ACCOUNT]
 
+    if "_goto" in st.session_state:
+        target = st.session_state.pop("_goto")
+        if target in pages:
+            st.session_state["nav"] = target
+    if st.session_state.get("nav") not in pages:
+        st.session_state["nav"] = pages[0]
 
-pages = allowed_pages()
-if user and user.get("must_change"):
-    pages = [P_ACCOUNT]                       # forced password change before anything else
+    with st.sidebar:
+        logo = next((p for p in (BASE_DIR / n for n in LOGO_FILES) if p.exists()), None)
+        if logo:
+            st.image(str(logo), width=110)
+        st.radio("🌐 Language / ভাষা", list(LANGS), key="lang", format_func=LANGS.get, horizontal=True)
+        st.markdown(tr("## 🎓 Portal"))
+        stu = current_student(dept) if dept else None
+        if user is not None:
+            st.markdown(trf("<span class='role-chip'>{0} · {1}</span>", user['role'].upper(), user['username']), unsafe_allow_html=True)
+        elif not stu:
+            st.markdown(tr("<span class='role-chip student'>STUDENT / GUEST</span>"), unsafe_allow_html=True)
+        st.markdown(trf("**Department:** {0}", dept or tr("— not selected —")))
+        if stu:
+            st.markdown(trf("<span class='role-chip student'>🎓 {0} · {1}</span>", stu["name"], stu["roll"]), unsafe_allow_html=True)
+            if st.button(tr("🚪 Student logout"), key="stu_logout"):
+                student_logout()
+                for k in [k for k in st.session_state if k.startswith("w_") or k.startswith("stu_")]:
+                    del st.session_state[k]
+                st.rerun()
+        page = st.radio(tr("Navigate"), pages, key="nav", label_visibility="collapsed", format_func=tr)
+        sidebar_guide(user, dept)
+        if user:
+            st.caption(tr("Session auto-expires after 30 idle minutes."))
+        st.caption(trf("© {0} {1}", COPYRIGHT_YEAR, INSTITUTION_NAME))
 
-# programmatic navigation requested by a previous run
-if "_goto" in st.session_state:
-    target = st.session_state.pop("_goto")
-    if target in pages:
-        st.session_state["nav"] = target
-if st.session_state.get("nav") not in pages:
-    st.session_state["nav"] = pages[0]
+    if page in TEACHER_PAGES and not can_manage(user, dept):
+        audit("access_denied", user["username"] if user else "student", f"{page} / {dept}")
+        st.error(tr("⛔ Access denied. This page is restricted to faculty of the selected department."))
+        render_footer()
+        st.stop()
+    if page in ADMIN_PAGES and not is_admin(user):
+        audit("access_denied", user["username"] if user else "student", page)
+        st.error(tr("⛔ Access denied. Administrators only."))
+        render_footer()
+        st.stop()
 
-# ---------------------------------------------------------------- sidebar
-with st.sidebar:
-    logo = next((p for p in (BASE_DIR / n for n in LOGO_FILES) if p.exists()), None)
-    if logo:
-        st.image(str(logo), width=110)
-    st.radio("🌐 Language / ভাষা", list(LANGS), key="lang", format_func=LANGS.get, horizontal=True)
-    st.markdown(tr("## 🎓 Portal"))
-    stu = current_student(dept) if dept else None
-    if user is not None:
-        st.markdown(trf("<span class='role-chip'>{0} · {1}</span>", user['role'].upper(), user['username']), unsafe_allow_html=True)
-    elif not stu:
-        st.markdown(tr("<span class='role-chip student'>STUDENT / GUEST</span>"), unsafe_allow_html=True)
-    st.markdown(trf("**Department:** {0}", dept or tr("— not selected —")))
-    if stu:
-        st.markdown(trf("<span class='role-chip student'>🎓 {0} · {1}</span>", stu["name"], stu["roll"]), unsafe_allow_html=True)
-        if st.button(tr("🚪 Student logout"), key="stu_logout"):
-            student_logout()
-            for k in [k for k in st.session_state if k.startswith("w_") or k.startswith("stu_")]:
-                del st.session_state[k]
-            st.rerun()
-    page = st.radio(tr("Navigate"), pages, key="nav", label_visibility="collapsed", format_func=tr)
-    sidebar_guide(user, dept)
-    if user:
-        st.caption(tr("Session auto-expires after 30 idle minutes."))
-    st.caption(trf("© {0} {1}", COPYRIGHT_YEAR, INSTITUTION_NAME))
+    try:
+        if page == P_HOME:
+            render_home()
+        elif page == P_LOGIN:
+            render_login(dept)
+        elif page == P_ACCOUNT and user:
+            render_account(user)
+        elif page == P_ADMIN:
+            render_admin(user)
+        elif page == P_FAQ:
+            render_faq()
+        elif page == P_REVIEWS:
+            render_reviews(user)
+        elif dept is None:
+            st.warning(tr("Please select a department on the Home page first."))
+        else:
+            store = DeptStore(dept)
+            if page == P_TAKE:
+                render_assessment(store)
+            elif page == P_MATERIALS:
+                render_study_materials(store)
+            elif page == P_UPLOAD:
+                render_materials_manager(store, user)
+            elif page == P_TESTS:
+                render_tests_manager(store, user)
+            elif page == P_ROSTER:
+                render_roster_manager(store, user)
+            elif page == P_CARD:
+                render_report_card(store)
+            elif page == P_CREATOR:
+                render_creator(store)
+            elif page == P_EVAL:
+                render_evaluation(store, user)
+            elif page == P_ANALYTICS:
+                render_analytics(store, user)
+            elif page == P_LIBRARY:
+                render_library(store, user)
+    except StorageError as e:
+        st.error(trf("💾 Storage problem: {0}", e))
+        st.info(tr("Check the Supabase keys in Secrets and the setup SQL (Admin Console → Storage & Backup → Test connection)."))
 
-# ---------------------------------------------------------------- RBAC gate (defence in depth)
-if page in TEACHER_PAGES and not can_manage(user, dept):
-    audit("access_denied", user["username"] if user else "student", f"{page} / {dept}")
-    st.error(tr("⛔ Access denied. This page is restricted to faculty of the selected department."))
     render_footer()
-    st.stop()
-if page in ADMIN_PAGES and not is_admin(user):
-    audit("access_denied", user["username"] if user else "student", page)
-    st.error(tr("⛔ Access denied. Administrators only."))
-    render_footer()
-    st.stop()
-
-# ---------------------------------------------------------------- router
-try:
-    if page == P_HOME:
-        render_home()
-    elif page == P_LOGIN:
-        render_login(dept)
-    elif page == P_ACCOUNT and user:
-        render_account(user)
-    elif page == P_ADMIN:
-        render_admin(user)
-    elif page == P_FAQ:
-        render_faq()
-    elif page == P_REVIEWS:
-        render_reviews(user)
-    elif dept is None:
-        st.warning(tr("Please select a department on the Home page first."))
-    else:
-        store = DeptStore(dept)
-        if page == P_TAKE:
-            render_assessment(store)
-        elif page == P_MATERIALS:
-            render_study_materials(store)
-        elif page == P_UPLOAD:
-            render_materials_manager(store, user)
-        elif page == P_TESTS:
-            render_tests_manager(store, user)
-        elif page == P_ROSTER:
-            render_roster_manager(store, user)
-        elif page == P_CARD:
-            render_report_card(store)
-        elif page == P_CREATOR:
-            render_creator(store)
-        elif page == P_EVAL:
-            render_evaluation(store, user)
-        elif page == P_ANALYTICS:
-            render_analytics(store, user)
-        elif page == P_LIBRARY:
-            render_library(store, user)
-except StorageError as e:
-    st.error(trf("💾 Storage problem: {0}", e))
-    st.info(tr("Check the Supabase keys in Secrets and the setup SQL (Admin Console → Storage & Backup → Test connection)."))
-
-render_footer()
