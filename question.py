@@ -2571,17 +2571,16 @@ P_LIBRARY = "📖 Department Library"
 
 
 def render_footer():
-  """Copyright line shown at the bottom of every page."""
-  st.markdown(
-      "<div class='site-footer'>"
-      + trf(
-          "© {0} Dr. Kisor Mukhopadhyay, Associate Professor,  Prabhu"
-          " Jagatbandhu College. All rights reserved.",
-          COPYRIGHT_YEAR,
-      )
-      + "</div>",
-      unsafe_allow_html=True,
-  )
+    """Copyright line shown at the bottom of every page."""
+    st.markdown(
+        "<div class='site-footer'>"
+        + trf("© {0} {1}. All rights reserved.", COPYRIGHT_YEAR, INSTITUTION_NAME)
+        + "<br>"
+        + trf("Developed and maintained by {0}, {1}.", DEVELOPER_NAME, DEVELOPER_ROLE)
+        + "</div>",
+        unsafe_allow_html=True,
+    )
+
 
 # ======================================================================
 # REPORT — Official report-card PDF (ReportLab).
@@ -3170,27 +3169,13 @@ def _enter():
 
 def render_home():
     render_hero(320)
-    st.title(tr("Academia"))
-    st.markdown(
-        "<div style='font-size:1.05rem;font-weight:600;color:#d6f6ff;"
-        "margin-top:-6px;margin-bottom:10px;'>"
-          + tr("Departmental Repository, Assessment & Grading Portal")
-          + "</div>",
-        unsafe_allow_html=True,
-    )
-    st.markdown(
-        f"<div style='font-size:1.55rem;font-weight:700;color:#ffd400;"
-        f"line-height:1.15;margin-bottom:2px;'>{tr(INSTITUTION_NAME)}</div>"
-        f"<div style='font-size:0.95rem;color:#cfc4ff;line-height:1.25;"
-        f"margin-top:0;'>{tr(INSTITUTION_ADDRESS)}</div>",
-        unsafe_allow_html=True,
-      )
-    st.caption(
-          tr("Use the menu on the left (☰ on phones) to switch language.")
-      )
+    st.title(tr("🎓 Departmental Repository, Assessment & Grading Portal"))
+    st.markdown(f"**{tr(INSTITUTION_NAME)}**")
+    st.caption(tr(INSTITUTION_ADDRESS))
+    st.caption(tr("Use the menu on the left (☰ on phones) to switch language."))
     st.markdown("---")
 
-  st.markdown(tr("<div class='dept-card'><h3 style='margin:0'>🏛️ Select Your Department</h3>"
+    st.markdown(tr("<div class='dept-card'><h3 style='margin:0'>🏛️ Select Your Department</h3>"
                 "<div style='margin-top:6px'>Pick the department whose assessments and resources you need.</div></div>"),
                 unsafe_allow_html=True)
     current = st.session_state.get("dept")
