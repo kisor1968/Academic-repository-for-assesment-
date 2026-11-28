@@ -2574,9 +2574,9 @@ def render_footer():
     """Copyright line shown at the bottom of every page."""
     st.markdown(
         "<div class='site-footer'>"
-        + trf("© {0} {1}. All rights reserved.", COPYRIGHT_YEAR, DEVELOPER_NAME, DEVELOPER_ROLE)
+        + trf("© {0} {1}. All rights reserved.", COPYRIGHT_YEAR, DEVELOPER_NAME, DEVELOPER_ROLE, )
         + "<br>"
-        + trf("Developed and maintained by {0}, {1}.", DEVELOPER_NAME, DEVELOPER_ROLE)
+        # + trf("Developed and maintained by {0}, {1}.", DEVELOPER_NAME, DEVELOPER_ROLE)
         + "</div>",
         unsafe_allow_html=True,
     )
