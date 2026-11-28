@@ -9,4 +9,4 @@ pytesseract>=0.3.10,<1
 reportlab>=4,<5
 tzdata>=2024.1
 pix2text
-pypdfium2
+
