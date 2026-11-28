@@ -3172,7 +3172,7 @@ def render_home():
     st.title(tr("Academia"))
     st.markdown("<div style='font-size:1.05rem;font-weight:600;color:#d6f6ff;margin-top:-6px;margin-bottom:10px;'>" + tr("Departmental Repository, Assessment & Grading Portal") + "</div>", unsafe_allow_html=True)
     st.markdown(f"<div style='font-size:1.55rem;font-weight:700;color:#ffd400;line-height:1.15;margin-bottom:2px;'>{tr(INSTITUTION_NAME)}</div><div style='font-size:0.95rem;color:#cfc4ff;line-height:1.25;margin-top:0;'>{tr(INSTITUTION_ADDRESS)}</div>", unsafe_allow_html=True)
-    st.caption(tr("Use the menu on the left (☰ on phones) to switch language."))
+    st.markdown("<div style='font-size:0.85rem;color:#cfc4ff;margin-top:14px;'>" + tr("Use the menu on the left (☰ on phones) to switch language.") + "</div>", unsafe_allow_html=True)
     st.markdown("---")
 
     st.markdown(tr("<div class='dept-card'><h3 style='margin:0'>🏛️ Select Your Department</h3>"
