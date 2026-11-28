@@ -3185,10 +3185,10 @@ def render_home():
         f"margin-top:0;'>{tr(INSTITUTION_ADDRESS)}</div>",
         unsafe_allow_html=True,
       )
-      st.caption(
+    st.caption(
           tr("Use the menu on the left (☰ on phones) to switch language.")
       )
-      st.markdown("---")
+    st.markdown("---")
 
   st.markdown(tr("<div class='dept-card'><h3 style='margin:0'>🏛️ Select Your Department</h3>"
                 "<div style='margin-top:6px'>Pick the department whose assessments and resources you need.</div></div>"),
