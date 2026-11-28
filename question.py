@@ -8,8 +8,8 @@ Roles: students (no login) / teachers (department-scoped, password) / admin.
 First run prints a one-time `admin` password in the server log - sign in, change it, then
 create teacher accounts from the Admin Console.
 
-PERSISTENCE: configure SUPABASE_URL and SUPABASE_SERVICE_KEY in Streamlit Secrets.
-Without both values the app uses local ./data storage, which is ephemeral on Streamlit Cloud.
+NOTE: data is saved in ./data . On Streamlit Community Cloud this folder is wiped on every
+restart - use a server with a persistent disk (or an external database) for real use.
 """
 import streamlit as st
 
@@ -90,6 +90,20 @@ MATERIAL_CATEGORIES = {
 }
 MATERIAL_EXTS = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "png", "jpg", "jpeg", "zip"]
 MAX_MATERIAL_MB = 25
+
+# Departmental library (accession, circulation, fines)
+LIBRARY_CATEGORIES = [
+    "Textbook", "Reference", "Journal", "Magazine", "Thesis / Dissertation",
+    "Question Bank", "General", "Other",
+]
+DEFAULT_LIBRARY_SETTINGS = {
+    "loan_days": 14,
+    "max_books_per_member": 3,
+    "fine_per_day": 2.0,          # INR per day overdue
+    "renewal_limit": 1,
+    "currency": "₹",
+    "accession_prefix": "",       # empty → use department slug upper, e.g. PHY-
+}
 # Tests, timing, student login, backups
 TIMEZONE = "Asia/Kolkata"                         # all dates/times are shown and compared in this zone
 LATE_GRACE_SECONDS = 120                          # a submission this long after the deadline is still "on time"
@@ -745,6 +759,116 @@ BN = {
     "🔑 Please set a new password to continue.": "🔑 চালিয়ে যেতে একটি নতুন পাসওয়ার্ড দিন।",
     "✅ Password updated. Use the NEW password the next time you sign in.": "✅ পাসওয়ার্ড বদলানো হয়েছে। পরেরবার লগইনে নতুন পাসওয়ার্ড ব্যবহার করুন।",
     "Finalised, but PDF support (reportlab) is not installed — run: pip install reportlab": "চূড়ান্ত হয়েছে, কিন্তু PDF সুবিধা (reportlab) ইনস্টল করা নেই — চালান: pip install reportlab",
+    # ---- Departmental Library ----
+    "📖 Department Library": "📖 বিভাগীয় গ্রন্থাগার",
+    "Department Library": "বিভাগীয় গ্রন্থাগার",
+    "Catalogue, issue & return, fines and library reports for this department": "এই বিভাগের ক্যাটালগ, ইস্যু ও রিটার্ন, জরিমানা এবং গ্রন্থাগার রিপোর্ট",
+    "📚 Catalogue": "📚 ক্যাটালগ",
+    "➕ Add / Accession": "➕ যোগ / অ্যাকসেশন",
+    "🔄 Issue & Return": "🔄 ইস্যু ও রিটার্ন",
+    "💰 Fines": "💰 জরিমানা",
+    "📊 Library Reports": "📊 গ্রন্থাগার রিপোর্ট",
+    "⚙️ Library Settings": "⚙️ গ্রন্থাগার সেটিংস",
+    "My Loans": "আমার ধার",
+    "Search catalogue": "ক্যাটালগ খুঁজুন",
+    "Title / Author / Accession / ISBN": "শিরোনাম / লেখক / অ্যাকসেশন / ISBN",
+    "All categories": "সব বিভাগ",
+    "Available only": "শুধু উপলব্ধ",
+    "No books in the catalogue yet.": "ক্যাটালগে এখনও কোনো বই নেই।",
+    "Accession No.": "অ্যাকসেশন নং",
+    "Title": "শিরোনাম",
+    "Author": "লেখক",
+    "Publisher": "প্রকাশক",
+    "Year": "বছর",
+    "ISBN": "আইএসবিএন",
+    "Category": "বিভাগ",
+    "Copies": "কপি",
+    "Available": "উপলব্ধ",
+    "Location": "অবস্থান",
+    "Status": "স্থিতি",
+    "available": "উপলব্ধ",
+    "issued": "ইস্যু করা",
+    "withdrawn": "প্রত্যাহার",
+    "lost": "হারানো",
+    "returned": "ফেরত",
+    "overdue": "মেয়াদোত্তীর্ণ",
+    "Add book to catalogue": "ক্যাটালগে বই যোগ করুন",
+    "Accession number (leave blank to auto-generate)": "অ্যাকসেশন নম্বর (স্বয়ংক্রিয় তৈরির জন্য খালি রাখুন)",
+    "Number of copies": "কপির সংখ্যা",
+    "Shelf / Location": "শেল্ফ / অবস্থান",
+    "Book added successfully.": "বই সফলভাবে যোগ হয়েছে।",
+    "Accession number already exists.": "অ্যাকসেশন নম্বর ইতিমধ্যে আছে।",
+    "Import books from CSV": "CSV থেকে বই আমদানি",
+    "CSV columns: accession_no (optional), title, author, publisher, year, isbn, category, copies, location": "CSV কলাম: accession_no (ঐচ্ছিক), title, author, publisher, year, isbn, category, copies, location",
+    "Books imported: {0} added, {1} skipped (duplicates or invalid).": "বই আমদানি: {0} যোগ, {1} বাদ (ডুপ্লিকেট বা অবৈধ)।",
+    "Issue a book": "বই ইস্যু করুন",
+    "Select book (available only)": "বই বেছে নিন (শুধু উপলব্ধ)",
+    "Member type": "সদস্যের ধরন",
+    "Student (from roster)": "শিক্ষার্থী (তালিকা থেকে)",
+    "Faculty / Staff": "শিক্ষক / কর্মী",
+    "Other member": "অন্য সদস্য",
+    "Roll number": "রোল নম্বর",
+    "Member name": "সদস্যের নাম",
+    "Member ID / Username": "সদস্য আইডি / ইউজারনেম",
+    "Due date": "ফেরতের তারিখ",
+    "Issue book": "বই ইস্যু করুন",
+    "Book issued successfully. Due: {0}": "বই সফলভাবে ইস্যু হয়েছে। ফেরতের তারিখ: {0}",
+    "No available copies of this book.": "এই বইয়ের কোনো কপি উপলব্ধ নেই।",
+    "Member already has the maximum number of books on loan.": "সদস্যের ইতিমধ্যে সর্বোচ্চ সংখ্যক বই ধারে আছে।",
+    "Active loans": "সক্রিয় ধার",
+    "No active loans.": "কোনো সক্রিয় ধার নেই।",
+    "Return": "ফেরত নিন",
+    "Renew": "নবায়ন",
+    "Mark lost": "হারানো চিহ্নিত করুন",
+    "Returned. Fine due: {0} {1}": "ফেরত নেওয়া হয়েছে। জরিমানা: {0} {1}",
+    "Returned with no fine.": "জরিমানা ছাড়াই ফেরত নেওয়া হয়েছে।",
+    "Renewed. New due date: {0}": "নবায়ন হয়েছে। নতুন ফেরতের তারিখ: {0}",
+    "Renewal limit reached.": "নবায়নের সীমা শেষ।",
+    "Book marked as lost. Full replacement fine may apply.": "বই হারানো হিসেবে চিহ্নিত। সম্পূর্ণ প্রতিস্থাপন জরিমানা প্রযোজ্য হতে পারে।",
+    "Overdue loans": "মেয়াদোত্তীর্ণ ধার",
+    "Days overdue": "মেয়াদোত্তীর্ণ দিন",
+    "Fine amount": "জরিমানার পরিমাণ",
+    "Record fine payment": "জরিমানা পরিশোধ নথিভুক্ত করুন",
+    "Amount paid": "পরিশোধিত অর্থ",
+    "Payment recorded.": "পরিশোধ নথিভুক্ত হয়েছে।",
+    "Outstanding fines": "বকেয়া জরিমানা",
+    "No outstanding fines.": "কোনো বকেয়া জরিমানা নেই।",
+    "Loan period (days)": "ধারের মেয়াদ (দিন)",
+    "Max books per member": "প্রতি সদস্যে সর্বোচ্চ বই",
+    "Fine per day (₹)": "প্রতিদিন জরিমানা (₹)",
+    "Renewal limit": "নবায়ন সীমা",
+    "Accession number prefix": "অ্যাকসেশন নম্বর প্রিফিক্স",
+    "Settings saved.": "সেটিংস সংরক্ষিত।",
+    "Total books": "মোট বই",
+    "Titles": "শিরোনাম",
+    "Copies on loan": "ধারে থাকা কপি",
+    "Overdue count": "মেয়াদোত্তীর্ণ সংখ্যা",
+    "Fines collected": "আদায়কৃত জরিমানা",
+    "Fines outstanding": "বকেয়া জরিমানা",
+    "Most issued titles": "সবচেয়ে বেশি ইস্যু হওয়া শিরোনাম",
+    "Recent issues": "সাম্প্রতিক ইস্যু",
+    "Download circulation log (CSV)": "সার্কুলেশন লগ ডাউনলোড (CSV)",
+    "Download catalogue (CSV)": "ক্যাটালগ ডাউনলোড (CSV)",
+    "Edit book": "বই সম্পাদনা",
+    "Withdraw book": "বই প্রত্যাহার",
+    "Book updated.": "বই আপডেট হয়েছে।",
+    "Book withdrawn from circulation.": "বই সার্কুলেশন থেকে প্রত্যাহার করা হয়েছে।",
+    "You have no books on loan.": "আপনার কোনো বই ধারে নেই।",
+    "Browse the departmental catalogue. Faculty manage issue, return and fines.": "বিভাগীয় ক্যাটালগ দেখুন। শিক্ষক ইস্যু, রিটার্ন ও জরিমানা পরিচালনা করেন।",
+    "Only faculty of this department can manage the library (issue, return, fines, settings).": "শুধু এই বিভাগের শিক্ষকরাই গ্রন্থাগার পরিচালনা করতে পারেন (ইস্যু, রিটার্ন, জরিমানা, সেটিংস)।",
+    "Issued to": "ইস্যু করা হয়েছে",
+    "Issued on": "ইস্যুর তারিখ",
+    "Due on": "ফেরতের তারিখ",
+    "Returned on": "ফেরতের তারিখ",
+    "Notes": "মন্তব্য",
+    "Show withdrawn": "প্রত্যাহার করা দেখান",
+    "Student loans (sign in with roll + PIN to see yours)": "শিক্ষার্থীর ধার (নিজের ধার দেখতে রোল + পিন দিয়ে লগইন করুন)",
+    "How does the departmental library work?": "বিভাগীয় গ্রন্থাগার কীভাবে কাজ করে?",
+    "Faculty add books (accession), issue them to students or staff, record returns and collect fines. Students can browse the catalogue and see their own loans after signing in with roll number and PIN.": "শিক্ষক বই যোগ করেন (অ্যাকসেশন), শিক্ষার্থী বা কর্মীকে ইস্যু করেন, ফেরত নেন এবং জরিমানা আদায় করেন। শিক্ষার্থীরা ক্যাটালগ দেখতে পারে এবং রোল নম্বর ও পিন দিয়ে লগইন করে নিজের ধার দেখতে পারে।",
+    "Where are library records stored?": "গ্রন্থাগারের রেকর্ড কোথায় থাকে?",
+    "In the same Supabase project as the rest of the portal, under each department. Backups include library data.": "পোর্টালের বাকি অংশের মতোই একই Supabase প্রকল্পে, প্রতিটি বিভাগের অধীনে। ব্যাকআপে গ্রন্থাগারের তথ্যও থাকে।",
+    "Can students issue books themselves?": "শিক্ষার্থীরা কি নিজেরাই বই ইস্যু করতে পারে?",
+    "No. Only department faculty can issue, renew, return or mark books lost. Students browse and view their loans.": "না। শুধু বিভাগের শিক্ষকরাই ইস্যু, নবায়ন, ফেরত বা হারানো চিহ্নিত করতে পারেন। শিক্ষার্থীরা ক্যাটালগ ও নিজের ধার দেখতে পারে।",
 }
 
 BN_PATTERNS = [
@@ -928,7 +1052,6 @@ SETUP_SQL = """create table if not exists public.documents (
   updated_at timestamptz not null default now()
 );
 create index if not exists documents_path_prefix on public.documents (path text_pattern_ops);
-grant all on table public.documents to service_role;
 alter table public.documents enable row level security;
 -- No policies on purpose: only the secret service_role key (kept in Streamlit Secrets) can read/write."""
 
@@ -1062,13 +1185,7 @@ class SupabaseBackend:
     PAGE = 1000
 
     def __init__(self, url, key):
-        url = str(url or "").strip().rstrip("/")
-        key = str(key or "").strip()
-        if not url.startswith(("https://", "http://")):
-            raise StorageError("SUPABASE_URL must be a full https:// project URL.")
-        if not key:
-            raise StorageError("SUPABASE_SERVICE_KEY is empty.")
-        self.url = url
+        self.url = url.rstrip("/")
         self.s = requests.Session()
         self.s.headers.update({"apikey": key})
         if not key.startswith("sb_"):          # legacy JWT keys also go in the Authorization header
@@ -1190,15 +1307,7 @@ def _secret(name):
 @st.cache_resource
 def _make_backend():
     url, key = _secret("SUPABASE_URL"), _secret("SUPABASE_SERVICE_KEY")
-    if bool(url) != bool(key):
-        raise StorageError(
-            "Supabase is only partially configured. Add BOTH SUPABASE_URL and "
-            "SUPABASE_SERVICE_KEY to Streamlit Secrets; refusing to silently use "
-            "ephemeral local storage."
-        )
-    if url and key:
-        return SupabaseBackend(url, key)
-    return LocalBackend(DATA_DIR)
+    return SupabaseBackend(str(url), str(key)) if url and key else LocalBackend(DATA_DIR)
 
 
 def backend():
@@ -1466,6 +1575,246 @@ class DeptStore:
 
     def clear_roster(self):
         self.b.delete(self._rkey)
+
+
+    # ---------------- departmental library ----------------
+    def _lib_key(self, name):
+        return f"departments/{self.slug}/library/{name}"
+
+    def library_settings(self):
+        s = dict(DEFAULT_LIBRARY_SETTINGS)
+        stored = self.b.get(self._lib_key("settings"), {}) or {}
+        s.update(stored)
+        if not s.get("accession_prefix"):
+            s["accession_prefix"] = self.slug.upper()[:6] + "-"
+        return s
+
+    def save_library_settings(self, settings):
+        self.b.put(self._lib_key("settings"), settings)
+
+    def library_catalogue(self):
+        return self.b.get(self._lib_key("catalogue"), []) or []
+
+    def save_library_catalogue(self, books):
+        self.b.put(self._lib_key("catalogue"), books)
+
+    def library_issues(self):
+        return self.b.get(self._lib_key("issues"), []) or []
+
+    def save_library_issues(self, issues):
+        self.b.put(self._lib_key("issues"), issues)
+
+    def next_accession_no(self):
+        settings = self.library_settings()
+        prefix = settings.get("accession_prefix") or (self.slug.upper()[:6] + "-")
+        books = self.library_catalogue()
+        nums = []
+        for b in books:
+            acc = str(b.get("accession_no") or "")
+            if acc.upper().startswith(prefix.upper()):
+                tail = acc[len(prefix):]
+                if tail.isdigit():
+                    nums.append(int(tail))
+        n = (max(nums) + 1) if nums else 1
+        return f"{prefix}{n:04d}"
+
+    def add_book(self, book, user_name=""):
+        with _LOCK:
+            books = self.library_catalogue()
+            acc = (book.get("accession_no") or "").strip()
+            if not acc:
+                acc = self.next_accession_no()
+            if any(str(b.get("accession_no", "")).upper() == acc.upper() for b in books):
+                return None, "Accession number already exists."
+            copies = max(1, int(book.get("copies_total") or 1))
+            rec = {
+                "id": max([b.get("id", 0) for b in books], default=0) + 1,
+                "accession_no": acc,
+                "title": (book.get("title") or "").strip(),
+                "author": (book.get("author") or "").strip(),
+                "publisher": (book.get("publisher") or "").strip(),
+                "year": str(book.get("year") or "").strip(),
+                "isbn": (book.get("isbn") or "").strip(),
+                "category": book.get("category") or "General",
+                "copies_total": copies,
+                "copies_available": copies,
+                "location": (book.get("location") or "").strip(),
+                "status": "available",
+                "added_at": now_str(),
+                "added_by": user_name or "",
+            }
+            if not rec["title"]:
+                return None, "Title is required."
+            books.append(rec)
+            self.save_library_catalogue(books)
+            return rec, None
+
+    def update_book(self, book_id, updates):
+        with _LOCK:
+            books = self.library_catalogue()
+            for i, b in enumerate(books):
+                if b.get("id") == book_id:
+                    old_total = int(b.get("copies_total") or 1)
+                    old_avail = int(b.get("copies_available") or 0)
+                    on_loan = old_total - old_avail
+                    new_total = int(updates.get("copies_total", old_total) or old_total)
+                    new_total = max(on_loan, new_total)
+                    b = dict(b)
+                    for k in ("title", "author", "publisher", "year", "isbn", "category", "location", "status"):
+                        if k in updates:
+                            b[k] = updates[k]
+                    b["copies_total"] = new_total
+                    b["copies_available"] = new_total - on_loan
+                    books[i] = b
+                    self.save_library_catalogue(books)
+                    return b
+            return None
+
+    def withdraw_book(self, book_id):
+        return self.update_book(book_id, {"status": "withdrawn"})
+
+    def issue_book(self, book_id, member_type, member_id, member_name, issued_by="", notes="", due_days=None):
+        with _LOCK:
+            settings = self.library_settings()
+            books = self.library_catalogue()
+            issues = self.library_issues()
+            book = next((b for b in books if b.get("id") == book_id), None)
+            if not book:
+                return None, "Book not found."
+            if book.get("status") == "withdrawn":
+                return None, "Book is withdrawn."
+            if int(book.get("copies_available") or 0) < 1:
+                return None, "No available copies of this book."
+            mid = str(member_id).strip()
+            active = [i for i in issues if i.get("status") == "issued"
+                      and str(i.get("member_id", "")).strip().upper() == mid.upper()
+                      and i.get("member_type") == member_type]
+            if len(active) >= int(settings.get("max_books_per_member") or 3):
+                return None, "Member already has the maximum number of books on loan."
+            days = int(due_days if due_days is not None else settings.get("loan_days") or 14)
+            due = now() + timedelta(days=days)
+            issue = {
+                "id": secrets.token_hex(8),
+                "book_id": book_id,
+                "accession_no": book.get("accession_no"),
+                "title": book.get("title"),
+                "member_type": member_type,
+                "member_id": mid,
+                "member_name": (member_name or "").strip(),
+                "issued_at": now_str(),
+                "due_at": due.strftime("%Y-%m-%d %H:%M:%S"),
+                "returned_at": None,
+                "renewals": 0,
+                "fine_amount": 0.0,
+                "fine_paid": 0.0,
+                "status": "issued",
+                "issued_by": issued_by or "",
+                "notes": (notes or "").strip(),
+            }
+            for i, b in enumerate(books):
+                if b.get("id") == book_id:
+                    b = dict(b)
+                    b["copies_available"] = max(0, int(b.get("copies_available") or 0) - 1)
+                    books[i] = b
+                    break
+            issues.append(issue)
+            self.save_library_catalogue(books)
+            self.save_library_issues(issues)
+            return issue, None
+
+    def _fine_for_issue(self, issue, settings=None):
+        settings = settings or self.library_settings()
+        if issue.get("status") != "issued":
+            return float(issue.get("fine_amount") or 0)
+        due = parse_dt(issue.get("due_at"))
+        if not due:
+            return 0.0
+        days = max(0, (now().date() - due.date()).days)
+        return round(days * float(settings.get("fine_per_day") or 0), 2)
+
+    def return_book(self, issue_id, mark_lost=False):
+        with _LOCK:
+            settings = self.library_settings()
+            books = self.library_catalogue()
+            issues = self.library_issues()
+            issue = next((i for i in issues if i.get("id") == issue_id), None)
+            if not issue or issue.get("status") != "issued":
+                return None, "Issue record not found or already closed."
+            issue = dict(issue)
+            fine = self._fine_for_issue(issue, settings)
+            if mark_lost:
+                issue["status"] = "lost"
+                issue["returned_at"] = now_str()
+                issue["fine_amount"] = max(fine, float(settings.get("fine_per_day") or 0) * 30)
+            else:
+                issue["status"] = "returned"
+                issue["returned_at"] = now_str()
+                issue["fine_amount"] = fine
+                for i, b in enumerate(books):
+                    if b.get("id") == issue.get("book_id"):
+                        b = dict(b)
+                        b["copies_available"] = min(
+                            int(b.get("copies_total") or 1),
+                            int(b.get("copies_available") or 0) + 1,
+                        )
+                        books[i] = b
+                        break
+            for i, x in enumerate(issues):
+                if x.get("id") == issue_id:
+                    issues[i] = issue
+                    break
+            self.save_library_catalogue(books)
+            self.save_library_issues(issues)
+            return issue, None
+
+    def renew_book(self, issue_id):
+        with _LOCK:
+            settings = self.library_settings()
+            issues = self.library_issues()
+            issue = next((i for i in issues if i.get("id") == issue_id), None)
+            if not issue or issue.get("status") != "issued":
+                return None, "Issue record not found or already closed."
+            if int(issue.get("renewals") or 0) >= int(settings.get("renewal_limit") or 0):
+                return None, "Renewal limit reached."
+            issue = dict(issue)
+            due = parse_dt(issue.get("due_at")) or now()
+            base = max(due, now())
+            new_due = base + timedelta(days=int(settings.get("loan_days") or 14))
+            issue["due_at"] = new_due.strftime("%Y-%m-%d %H:%M:%S")
+            issue["renewals"] = int(issue.get("renewals") or 0) + 1
+            for i, x in enumerate(issues):
+                if x.get("id") == issue_id:
+                    issues[i] = issue
+                    break
+            self.save_library_issues(issues)
+            return issue, None
+
+    def pay_fine(self, issue_id, amount):
+        with _LOCK:
+            issues = self.library_issues()
+            issue = next((i for i in issues if i.get("id") == issue_id), None)
+            if not issue:
+                return None, "Issue record not found."
+            issue = dict(issue)
+            paid = float(issue.get("fine_paid") or 0) + max(0.0, float(amount))
+            issue["fine_paid"] = round(paid, 2)
+            if issue.get("status") == "issued":
+                issue["fine_amount"] = self._fine_for_issue(issue)
+            for i, x in enumerate(issues):
+                if x.get("id") == issue_id:
+                    issues[i] = issue
+                    break
+            self.save_library_issues(issues)
+            return issue, None
+
+    def member_active_loans(self, member_type, member_id):
+        mid = str(member_id).strip().upper()
+        return [
+            i for i in self.library_issues()
+            if i.get("status") == "issued"
+            and i.get("member_type") == member_type
+            and str(i.get("member_id", "")).strip().upper() == mid
+        ]
 
     # ---------------- attempts (start time of a timed test, so a refresh cannot restart the clock) ----------------
     def _akey(self, tid, roll):
@@ -1987,6 +2336,8 @@ TEACHER_PAGES |= {P_TESTS, P_ROSTER}
 
 P_FAQ = "❓ FAQ"
 P_REVIEWS = "⭐ Reviews & Feedback"
+
+P_LIBRARY = "📖 Department Library"
 
 
 def render_footer():
@@ -3605,56 +3956,7 @@ STATUS_LABELS = {"draft": "Draft", "scheduled": "Scheduled", "open": "Open", "cl
 
 def _status(t):
     return "draft" if not t.get("published") else test_status(t, now())
-def _render_paper_preview(store, by_id, chosen_ids, title, instr, dur, open_at, close_at, shuf_q, shuf_o, prefix):
-    """Render a full preview of the selected question paper, including LaTeX expressions."""
-    ordered_ids = sorted(chosen_ids, key=lambda i: natural_key(by_id[i]["number"]))
-    qs = [dict(by_id[i]) for i in ordered_ids if i in by_id]
-    if shuf_q and qs:
-        random.Random(f"{prefix}-q").shuffle(qs)
-    if shuf_o:
-        for q in qs:
-            if q.get("type") == "mcq" and q.get("options"):
-                opts = list(q["options"])
-                random.Random(f"{prefix}-o-{q['id']}").shuffle(opts)
-                q["options"] = opts
 
-    total_marks = sum(float(q["max_marks"]) for q in qs)
-    with st.container(border=True):
-        st.markdown(f"### 📄 {html_escape(title.strip() or tr('Untitled Test'))}")
-        st.caption(
-            f"**{html_escape(INSTITUTION_NAME)}** · {trf('Department of {0}', store.dept)} · "
-            f"{trf('{0} question(s)', len(qs))} · {trf('Total marks: {0:.1f}', total_marks)}"
-        )
-        meta_bits = []
-        if dur:
-            meta_bits.append(trf("Time limit: {0} min", dur))
-        if open_at:
-            meta_bits.append(trf("Opens: {0}", open_at[:16]))
-        if close_at:
-            meta_bits.append(trf("Closes: {0}", close_at[:16]))
-        if meta_bits:
-            st.caption(" · ".join(meta_bits))
-        if shuf_q or shuf_o:
-            st.caption(tr("Preview shows one possible shuffled order (if shuffling is enabled)."))
-        if instr and instr.strip():
-            st.info(instr.strip())
-
-        st.markdown("---")
-        if not qs:
-            st.warning(tr("Select at least one question to preview the question paper."))
-            return
-
-        for q in qs:
-            st.markdown(f"#### Q{html_escape(str(q['number']))}.")
-            st.markdown(q["question"])
-            qtype_label = tr(QUESTION_TYPES.get(q["type"], q["type"]))
-            tag = f" · _{q['identifier']}_" if q.get("identifier") else ""
-            st.caption(trf("{0:.1f} mark(s) · {1}{2}", q["max_marks"], qtype_label, tag))
-            if q["type"] == "mcq" and q.get("options"):
-                for idx, opt in enumerate(q["options"]):
-                    label = chr(65 + idx) if idx < 26 else str(idx + 1)
-                    st.markdown(f"- **({label})** {opt}")
-            st.markdown("<br>", unsafe_allow_html=True)
 
 def _editor(store, prefix, test=None):
     """Draws the test form. Returns the data dict when the teacher presses Save, else None."""
@@ -3696,12 +3998,6 @@ def _editor(store, prefix, test=None):
     shuf_q = s1.checkbox(tr("Shuffle the order of questions"), value=bool(t.get("shuffle_questions")), key=k("sq"))
     shuf_o = s2.checkbox(tr("Shuffle the options of MCQs"), value=bool(t.get("shuffle_options")), key=k("so"))
     published = st.checkbox(tr("Publish (visible to students)"), value=t.get("published", True), key=k("pub"))
-    show_preview = st.checkbox(tr("👁️ Preview full question paper"), value=False, key=k("preview"))
-    if show_preview:
-        _render_paper_preview(
-            store, by_id, chosen, title, instr, int(dur),
-            open_at, close_at, shuf_q, shuf_o, prefix
-        )
     if dur and not store.has_roster():
         st.warning(tr("There is no student roster yet, so a student could restart the timer by refreshing the page. "
                       "Import a class list (👥 Students) to enforce the time limit."))
@@ -4537,106 +4833,64 @@ def _edit_section(store, qs):
 def _normalise_ocr_math(text):
     """Conservative OCR clean-up: retain text while repairing common OCR math glyphs."""
     replacements = {
-        "\u2212": "-", "\u2013": "-", "\u2014": "-",
-        "\u00d7": r"\times ", "\u00f7": r"\div ",
-        "\u2264": r"\leq ", "\u2265": r"\geq ", "\u2260": r"\ne ",
-        "\u03c0": r"\pi ", "\u03b1": r"\alpha ", "\u03b2": r"\beta ",
-        "\u03b8": r"\theta ", "\u221e": r"\infty ", "\u2202": r"\partial ",
+        "\u2212": "-", "\u2013": "-", "\u2014": "-", "\u00d7": r"\\times ",
+        "\u00f7": r"\\div ", "\u2264": r"\\leq ", "\u2265": r"\\geq ",
+        "\u2260": r"\\ne ", "\u03c0": r"\\pi ", "\u03b1": r"\\alpha ",
+        "\u03b2": r"\\beta ", "\u03b8": r"\\theta ", "\u221e": r"\\infty ",
+        "\u221a": r"\\sqrt{}", "\u222b": r"\\int ",
+        "\u222b": r"\\int ", "\u2202": r"\\partial ",
     }
     for old, new in replacements.items():
         text = text.replace(old, new)
-    text = text.replace("\u221a", r"\sqrt{}")
-    text = re.sub(
-        r"\b([A-Za-z])\s*([²³])",
-        lambda m: m.group(1) + "^" + ("2" if m.group(2) == "²" else "3"),
-        text,
-    )
+    # Tesseract commonly reads superscript digits as ordinary digits after a variable.
+    # Apply only to common single-letter mathematical variables.
+    text = re.sub(r"\b([A-Za-z])\s*([²³])", lambda m: m.group(1) + "^" + ("2" if m.group(2) == "²" else "3"), text)
     return text
 
 
-def _ocr_image_pix2text(image):
-    """Recognize page text and mathematical formulae, returning Markdown/LaTeX text."""
-    engine = _get_pix2text_engine()
-    res = engine.recognize_page(image)
-    if isinstance(res, str):
-        return res
-    if hasattr(res, "text") and isinstance(res.text, str):
-        return res.text
-    if hasattr(res, "to_markdown"):
-        with tempfile.TemporaryDirectory() as tmpdir:
-            md = res.to_markdown(tmpdir)
-            if isinstance(md, str) and md.strip():
-                return md
-    return str(res)
-
-@st.cache_resource(show_spinner=False)
-def _get_pix2text_engine():
-    """Load the open-source Pix2Text models once per Streamlit process, on CPU.
-
-    Deployment note: OpenCV/Pix2Text needs the Linux libGL runtime library.
-    On Streamlit Community Cloud this is provided by `libgl1` in packages.txt.
-    """
-    from pix2text import Pix2Text
-    return Pix2Text.from_config(device="cpu")
+def _ocr_image(image, pytesseract):
+    """Upscale and enhance a scanned page before OCR."""
+    from PIL import ImageOps, ImageEnhance, ImageFilter
+    image = ImageOps.exif_transpose(image).convert("L")
+    image = ImageOps.autocontrast(image)
+    if image.width < 2200:
+        scale = min(3.0, 2200 / max(1, image.width))
+        image = image.resize((int(image.width * scale), int(image.height * scale)))
+    image = ImageEnhance.Contrast(image).enhance(1.6)
+    image = image.filter(ImageFilter.SHARPEN)
+    # Preserve layout/newlines: they are used to identify numbered questions and subparts.
+    return pytesseract.image_to_string(image, config="--oem 3 --psm 6")
 
 
-def _ocr_image_pix2text(image):
-    """Recognize page text and mathematical formulae, retaining Pix2Text LaTeX."""
-    return _get_pix2text_engine().recognize_page(image, return_text=True)
-
-
-def _ocr_image(image, engine_choice):
-    """Run the selected local OCR engine; Pix2Text falls back to Tesseract on errors."""
-    if engine_choice == "Pix2Text (mathematical OCR)":
-        try:
-            return _ocr_image_pix2text(image), None
-        except Exception as exc:
-            try:
-                return _ocr_image_tesseract(image), (
-                    "Pix2Text failed on this page; Tesseract was used instead "
-                    f"({type(exc).__name__}: {exc})"
-                )
-            except ImportError as fallback_exc:
-                raise ImportError(
-                    "Pix2Text failed and Tesseract fallback is unavailable. "
-                    "Install pix2text and pytesseract, and install the Tesseract system binary."
-                ) from fallback_exc
-    return _ocr_image_tesseract(image), None
-
-
-def _extract_question_paper(data, filename, engine_choice="Pix2Text (mathematical OCR)"):
-    """Read selectable PDF text, otherwise OCR each rendered page with the chosen engine."""
+def _extract_question_paper(data, filename):
+    """Extract selectable PDF text when available; otherwise OCR each rendered page."""
+    import pytesseract
     from PIL import Image
     from io import BytesIO
 
-    pages, warnings = [], []
+    pages = []
     if filename.lower().endswith(".pdf"):
+        # PyMuPDF renders scanned PDFs without requiring a separately installed Poppler binary.
         try:
-            import pymupdf
-            pdf = pymupdf.open(stream=data, filetype="pdf")
-            for page_no, page in enumerate(pdf, 1):
+            import fitz
+            pdf = fitz.open(stream=data, filetype="pdf")
+            for page in pdf:
                 native = (page.get_text("text") or "").strip()
+                # A scanned page can contain a tiny header/footer text layer but no questions.
                 if len(re.sub(r"\s", "", native)) >= 35:
                     pages.append(native)
                 else:
-                    pix = page.get_pixmap(matrix=pymupdf.Matrix(3, 3), alpha=False)
+                    pix = page.get_pixmap(matrix=fitz.Matrix(3, 3), alpha=False)
                     image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
-                    text, warning = _ocr_image(image, engine_choice)
-                    pages.append(text)
-                    if warning:
-                        warnings.append(f"Page {page_no}: {warning}")
-            return "\n\n".join(pages), warnings
+                    pages.append(_ocr_image(image, pytesseract))
+            return "\n\n".join(pages)
         except ImportError:
             pass
 
+        # Portable fallback for installations using pdf2image + Poppler.
         try:
             from pdf2image import convert_from_bytes
-            for page_no, image in enumerate(convert_from_bytes(data, dpi=300), 1):
-                text, warning = _ocr_image(image, engine_choice)
-                pages.append(text)
-                if warning:
-                    warnings.append(f"Page {page_no}: {warning}")
-            return "\n\n".join(pages), warnings
+            return "\n\n".join(_ocr_image(img, pytesseract) for img in convert_from_bytes(data, dpi=300))
         except Exception as exc:
             raise RuntimeError(
                 "PDF rendering requires PyMuPDF (recommended: add `pymupdf` to requirements.txt) "
@@ -4644,10 +4898,7 @@ def _extract_question_paper(data, filename, engine_choice="Pix2Text (mathematica
             ) from exc
     else:
         image = Image.open(BytesIO(data))
-        text, warning = _ocr_image(image, engine_choice)
-        if warning:
-            warnings.append(warning)
-        return text, warnings
+        return _ocr_image(image, pytesseract)
 
 
 def _split_ocr_questions(text):
@@ -4708,23 +4959,13 @@ def _import_section(store):
     c1, c2 = st.columns(2)
     default_marks = c1.number_input(tr("Marks per imported question"), 0.5, 100.0, 5.0, 0.5)
     itype = c2.selectbox(tr("Import as type"), ["long", "short", "code"], format_func=lambda c: tr(QUESTION_TYPES[c]))
-    engine_choice = st.selectbox(
-        "OCR engine",
-        ["Pix2Text (mathematical OCR)", "Tesseract"],
-        index=0,
-        help="Pix2Text runs locally and is optimized for mathematical formulae. "
-             "If it fails on a page, Tesseract is used automatically as a fallback.",
-        key="question_paper_ocr_engine",
-    )
     if up is None:
         return
 
     if st.button(tr("🚀 Process & Import Questions"), **STRETCH):
         try:
             with st.spinner(tr("Extracting and structuring text…")):
-                extracted, ocr_warnings = _extract_question_paper(
-                    up.getvalue(), up.name, engine_choice
-                )
+                extracted = _extract_question_paper(up.getvalue(), up.name)
             if not extracted.strip():
                 st.error(tr("OCR could not extract readable text."))
                 return
@@ -4734,8 +4975,6 @@ def _import_section(store):
             ss["import_extracted_name"] = up.name
             ss["import_extracted_type"] = itype
             ss["import_extracted_marks"] = float(default_marks)
-            ss["import_ocr_warnings"] = ocr_warnings
-            ss["import_ocr_engine"] = engine_choice
         except ImportError as e:
             st.error(trf("Importer needs extra packages: {0}. See requirements.txt.", e))
             return
@@ -4746,10 +4985,6 @@ def _import_section(store):
     extracted = ss.get("import_extracted_text")
     if not extracted:
         return
-
-    st.caption(f"OCR engine selected: {ss.get('import_ocr_engine', 'unknown')}")
-    for warning in ss.get("import_ocr_warnings", []):
-        st.warning(warning)
 
     st.markdown("**Review and correct the extracted text before creating questions.**")
     st.caption(
@@ -4793,8 +5028,6 @@ def _import_section(store):
         ss.pop("import_extracted_text", None)
         ss.pop("import_preview_items", None)
         ss.pop("import_review_text", None)
-        ss.pop("import_ocr_warnings", None)
-        ss.pop("import_ocr_engine", None)
         ss["form_success"] = (
             f"Imported {added} question(s). Check every formula against the original scan before publishing."
             + (f" Skipped duplicate numbers: {', '.join(skipped)}." if skipped else "")
@@ -4999,6 +5232,463 @@ def _report_download(store, sub):
         st.error(tr("Install reportlab to generate PDFs: pip install reportlab"))
 
 
+
+# ======================================================================
+# VIEWS/LIBRARY — Departmental library: catalogue, circulation, fines.
+# ======================================================================
+def render_library(store, user):
+    banner(tr("📖 Department Library"), tr("Catalogue, issue & return, fines and library reports for this department"))
+    can_edit = bool(user and can_manage(user, store.dept))
+    settings = store.library_settings()
+    currency = settings.get("currency") or "₹"
+
+    if can_edit:
+        tabs = st.tabs([
+            tr("📚 Catalogue"),
+            tr("➕ Add / Accession"),
+            tr("🔄 Issue & Return"),
+            tr("💰 Fines"),
+            tr("📊 Library Reports"),
+            tr("⚙️ Library Settings"),
+        ])
+        with tabs[0]:
+            _lib_catalogue_view(store, can_edit=True)
+        with tabs[1]:
+            _lib_accession(store, user)
+        with tabs[2]:
+            _lib_circulation(store, user, settings)
+        with tabs[3]:
+            _lib_fines(store, settings, currency)
+        with tabs[4]:
+            _lib_reports(store, settings, currency)
+        with tabs[5]:
+            _lib_settings(store, settings)
+    else:
+        st.info(tr("Browse the departmental catalogue. Faculty manage issue, return and fines."))
+        t1, t2 = st.tabs([tr("📚 Catalogue"), tr("My Loans")])
+        with t1:
+            _lib_catalogue_view(store, can_edit=False)
+        with t2:
+            _lib_student_loans(store)
+
+
+def _lib_catalogue_view(store, can_edit=False):
+    books = store.library_catalogue()
+    if not books:
+        st.info(tr("No books in the catalogue yet."))
+        return
+    q = st.text_input(tr("Search catalogue"), placeholder=tr("Title / Author / Accession / ISBN"), key="lib_search")
+    cats = [tr("All categories")] + sorted({b.get("category") or "General" for b in books})
+    c1, c2, c3 = st.columns(3)
+    cat = c1.selectbox(tr("Category"), cats, key="lib_cat")
+    avail_only = c2.checkbox(tr("Available only"), key="lib_avail")
+    show_wd = c3.checkbox(tr("Show withdrawn"), key="lib_wd") if can_edit else False
+
+    def match(b):
+        if not show_wd and b.get("status") == "withdrawn":
+            return False
+        if avail_only and int(b.get("copies_available") or 0) < 1:
+            return False
+        if cat != tr("All categories") and (b.get("category") or "General") != cat:
+            if (b.get("category") or "General") not in (cat, tr(cat) if isinstance(cat, str) else cat):
+                return False
+        if q:
+            blob = " ".join(str(b.get(k) or "") for k in
+                            ("title", "author", "accession_no", "isbn", "publisher")).lower()
+            if q.strip().lower() not in blob:
+                return False
+        return True
+
+    rows = []
+    for b in books:
+        if not match(b):
+            continue
+        rows.append({
+            "ID": b.get("id"),
+            tr("Accession No."): b.get("accession_no"),
+            tr("Title"): b.get("title"),
+            tr("Author"): b.get("author"),
+            tr("Category"): b.get("category"),
+            tr("Copies"): f"{b.get('copies_available', 0)} / {b.get('copies_total', 0)}",
+            tr("Location"): b.get("location") or "—",
+            tr("Status"): tr(b.get("status") or "available"),
+        })
+    if not rows:
+        st.info(tr("No books in the catalogue yet."))
+        return
+    df = pd.DataFrame(rows)
+    st.dataframe(df.drop(columns=["ID"], errors="ignore"), hide_index=True, use_container_width=True)
+
+    st.download_button(
+        tr("Download catalogue (CSV)"),
+        pd.DataFrame(books).to_csv(index=False).encode("utf-8-sig"),
+        file_name=f"{store.slug}_library_catalogue.csv",
+        mime="text/csv",
+        key="lib_cat_dl",
+    )
+
+    if can_edit and books:
+        st.markdown("---")
+        st.markdown(tr("Edit book"))
+        options = {f"{b.get('accession_no')} — {b.get('title')}": b.get("id") for b in books}
+        sel = st.selectbox(tr("Select book"), list(options), key="lib_edit_sel")
+        bid = options[sel]
+        book = next(b for b in books if b.get("id") == bid)
+        with st.form(f"lib_edit_{bid}"):
+            t = st.text_input(tr("Title"), value=book.get("title") or "")
+            a = st.text_input(tr("Author"), value=book.get("author") or "")
+            pub = st.text_input(tr("Publisher"), value=book.get("publisher") or "")
+            yr = st.text_input(tr("Year"), value=book.get("year") or "")
+            isbn = st.text_input(tr("ISBN"), value=book.get("isbn") or "")
+            cat_e = st.selectbox(
+                tr("Category"), LIBRARY_CATEGORIES,
+                index=LIBRARY_CATEGORIES.index(book.get("category"))
+                if book.get("category") in LIBRARY_CATEGORIES else 0,
+            )
+            copies = st.number_input(tr("Number of copies"), min_value=1, value=int(book.get("copies_total") or 1))
+            loc = st.text_input(tr("Shelf / Location"), value=book.get("location") or "")
+            if st.form_submit_button(tr("💾 Save Progress"), type="primary"):
+                store.update_book(bid, {
+                    "title": t, "author": a, "publisher": pub, "year": yr, "isbn": isbn,
+                    "category": cat_e, "copies_total": copies, "location": loc,
+                })
+                st.success(tr("Book updated."))
+                st.rerun()
+        if book.get("status") != "withdrawn":
+            if st.button(tr("Withdraw book"), key=f"lib_wd_{bid}"):
+                store.withdraw_book(bid)
+                st.success(tr("Book withdrawn from circulation."))
+                st.rerun()
+
+
+def _lib_accession(store, user):
+    st.markdown(tr("Add book to catalogue"))
+    with st.form("lib_add_book"):
+        c1, c2 = st.columns(2)
+        acc = c1.text_input(tr("Accession number (leave blank to auto-generate)"))
+        title = c2.text_input(tr("Title") + " *")
+        author = c1.text_input(tr("Author"))
+        pub = c2.text_input(tr("Publisher"))
+        year = c1.text_input(tr("Year"))
+        isbn = c2.text_input(tr("ISBN"))
+        cat = c1.selectbox(tr("Category"), LIBRARY_CATEGORIES)
+        copies = c2.number_input(tr("Number of copies"), min_value=1, value=1)
+        loc = st.text_input(tr("Shelf / Location"))
+        if st.form_submit_button(tr("➕ Add / Accession"), type="primary"):
+            rec, err = store.add_book({
+                "accession_no": acc, "title": title, "author": author, "publisher": pub,
+                "year": year, "isbn": isbn, "category": cat, "copies_total": copies, "location": loc,
+            }, user_name=user.get("username") if user else "")
+            if err:
+                st.error(tr(err))
+            else:
+                st.success(tr("Book added successfully.") + f" ({rec.get('accession_no')})")
+                audit("library_book_added", user["username"] if user else "-", f"{store.dept}/{rec.get('accession_no')}")
+                st.rerun()
+
+    st.markdown("---")
+    st.markdown(tr("Import books from CSV"))
+    st.caption(tr("CSV columns: accession_no (optional), title, author, publisher, year, isbn, category, copies, location"))
+    up = st.file_uploader("CSV", type=["csv"], key="lib_csv")
+    if up is not None:
+        try:
+            df = pd.read_csv(up)
+            df.columns = [str(c).strip().lower() for c in df.columns]
+            added = skipped = 0
+            for _, row in df.iterrows():
+                title = str(row.get("title") or "").strip()
+                if not title:
+                    skipped += 1
+                    continue
+                copies = 1
+                try:
+                    copies = max(1, int(float(row.get("copies") or 1)))
+                except (TypeError, ValueError):
+                    pass
+                rec, err = store.add_book({
+                    "accession_no": str(row.get("accession_no") or "").strip(),
+                    "title": title,
+                    "author": str(row.get("author") or "").strip(),
+                    "publisher": str(row.get("publisher") or "").strip(),
+                    "year": str(row.get("year") or "").strip(),
+                    "isbn": str(row.get("isbn") or "").strip(),
+                    "category": str(row.get("category") or "General").strip() or "General",
+                    "copies_total": copies,
+                    "location": str(row.get("location") or "").strip(),
+                }, user_name=user.get("username") if user else "")
+                if err:
+                    skipped += 1
+                else:
+                    added += 1
+            st.success(trf("Books imported: {0} added, {1} skipped (duplicates or invalid).", added, skipped))
+            if added:
+                audit("library_csv_import", user["username"] if user else "-", f"{store.dept}/{added}")
+                st.rerun()
+        except Exception as e:
+            st.error(str(e))
+
+
+def _lib_circulation(store, user, settings):
+    books = [b for b in store.library_catalogue()
+             if b.get("status") != "withdrawn" and int(b.get("copies_available") or 0) > 0]
+    st.markdown(tr("Issue a book"))
+    with st.form("lib_issue"):
+        labels = {}
+        if books:
+            labels = {f"{b.get('accession_no')} — {b.get('title')} ({b.get('copies_available')} avail.)": b.get("id")
+                      for b in books}
+            book_label = st.selectbox(tr("Select book (available only)"), list(labels))
+        else:
+            st.warning(tr("No available copies of this book."))
+            book_label = None
+        mtype_labels = [tr("Student (from roster)"), tr("Faculty / Staff"), tr("Other member")]
+        mtype = st.selectbox(tr("Member type"), mtype_labels)
+        mt = "student"
+        if mtype == tr("Faculty / Staff"):
+            mt = "faculty"
+        elif mtype == tr("Other member"):
+            mt = "other"
+
+        roster = store.roster()
+        if mt == "student" and roster:
+            opts = {f"{v.get('roll')} — {v.get('name')}": k for k, v in roster.items()}
+            pick = st.selectbox(tr("Roll number"), list(opts))
+            member_id = roster[opts[pick]]["roll"]
+            member_name = roster[opts[pick]]["name"]
+        else:
+            member_id = st.text_input(tr("Member ID / Username") if mt != "student" else tr("Roll number"))
+            member_name = st.text_input(tr("Member name"))
+        due_days = st.number_input(tr("Loan period (days)"), min_value=1, value=int(settings.get("loan_days") or 14))
+        notes = st.text_input(tr("Notes"))
+        if st.form_submit_button(tr("Issue book"), type="primary"):
+            if not books or not book_label:
+                st.error(tr("No available copies of this book."))
+            elif not str(member_id or "").strip():
+                st.error("Member required.")
+            else:
+                bid = labels[book_label]
+                issue, err = store.issue_book(
+                    bid, mt, member_id, member_name,
+                    issued_by=user.get("username") if user else "",
+                    notes=notes, due_days=int(due_days),
+                )
+                if err:
+                    st.error(tr(err))
+                else:
+                    st.success(trf("Book issued successfully. Due: {0}", issue["due_at"][:10]))
+                    audit("library_issue", user["username"] if user else "-", f"{store.dept}/{issue['accession_no']}")
+                    st.rerun()
+
+    st.markdown("---")
+    st.markdown(tr("Active loans"))
+    issues = [i for i in store.library_issues() if i.get("status") == "issued"]
+    if not issues:
+        st.info(tr("No active loans."))
+        return
+    for i in issues:
+        i["_fine_now"] = store._fine_for_issue(i, settings)
+        due = parse_dt(i.get("due_at"))
+        i["_overdue"] = bool(due and now() > due)
+
+    issues_sorted = sorted(issues, key=lambda x: x.get("due_at") or "")
+    for iss in issues_sorted:
+        overdue_tag = " ⚠️" if iss.get("_overdue") else ""
+        with st.expander(
+            f"{iss.get('accession_no')} — {iss.get('title')} → {iss.get('member_name')} ({iss.get('member_id')})"
+            f" · due {str(iss.get('due_at') or '')[:10]}{overdue_tag}"
+        ):
+            c1, c2, c3 = st.columns(3)
+            c1.write(f"**{tr('Issued on')}:** {str(iss.get('issued_at') or '')[:16]}")
+            c2.write(f"**{tr('Due on')}:** {str(iss.get('due_at') or '')[:10]}")
+            c3.write(f"**{tr('Fine amount')}:** {settings.get('currency', '₹')}{iss.get('_fine_now', 0):.2f}")
+            if iss.get("notes"):
+                st.caption(f"{tr('Notes')}: {iss['notes']}")
+            b1, b2, b3 = st.columns(3)
+            if b1.button(tr("Return"), key=f"ret_{iss['id']}"):
+                out, err = store.return_book(iss["id"], mark_lost=False)
+                if err:
+                    st.error(tr(err))
+                else:
+                    fine = float(out.get("fine_amount") or 0)
+                    if fine > 0:
+                        st.warning(trf("Returned. Fine due: {0} {1}", settings.get("currency", "₹"), f"{fine:.2f}"))
+                    else:
+                        st.success(tr("Returned with no fine."))
+                    audit("library_return", user["username"] if user else "-", f"{store.dept}/{iss.get('accession_no')}")
+                    st.rerun()
+            if b2.button(tr("Renew"), key=f"ren_{iss['id']}"):
+                out, err = store.renew_book(iss["id"])
+                if err:
+                    st.error(tr(err))
+                else:
+                    st.success(trf("Renewed. New due date: {0}", str(out.get("due_at") or "")[:10]))
+                    audit("library_renew", user["username"] if user else "-", f"{store.dept}/{iss.get('accession_no')}")
+                    st.rerun()
+            if b3.button(tr("Mark lost"), key=f"lost_{iss['id']}"):
+                out, err = store.return_book(iss["id"], mark_lost=True)
+                if err:
+                    st.error(tr(err))
+                else:
+                    st.warning(tr("Book marked as lost. Full replacement fine may apply."))
+                    audit("library_lost", user["username"] if user else "-", f"{store.dept}/{iss.get('accession_no')}")
+                    st.rerun()
+
+
+def _lib_fines(store, settings, currency):
+    issues = store.library_issues()
+    rows = []
+    for i in issues:
+        if i.get("status") == "issued":
+            fine = store._fine_for_issue(i, settings)
+        else:
+            fine = float(i.get("fine_amount") or 0)
+        paid = float(i.get("fine_paid") or 0)
+        outstanding = max(0.0, fine - paid)
+        if outstanding <= 0 and i.get("status") != "issued":
+            continue
+        if fine <= 0 and i.get("status") == "issued":
+            continue
+        rows.append({"issue": i, "fine": fine, "paid": paid, "outstanding": outstanding})
+
+    st.markdown(tr("Outstanding fines"))
+    if not rows:
+        st.success(tr("No outstanding fines."))
+    else:
+        for r in rows:
+            i = r["issue"]
+            label = (f"{i.get('accession_no')} — {i.get('member_name')} ({i.get('member_id')}) · "
+                     f"{currency}{r['outstanding']:.2f} ({tr(i.get('status') or '')})")
+            with st.expander(label):
+                st.write(f"**{tr('Fine amount')}:** {currency}{r['fine']:.2f} · "
+                         f"**{tr('Amount paid')}:** {currency}{r['paid']:.2f}")
+                amt = st.number_input(tr("Amount paid"), min_value=0.0, value=float(r["outstanding"]),
+                                      step=1.0, key=f"pay_{i['id']}")
+                if st.button(tr("Record fine payment"), key=f"paybtn_{i['id']}"):
+                    store.pay_fine(i["id"], amt)
+                    st.success(tr("Payment recorded."))
+                    st.rerun()
+
+    st.markdown("---")
+    st.markdown(tr("Overdue loans"))
+    overdue = []
+    for i in issues:
+        if i.get("status") != "issued":
+            continue
+        due = parse_dt(i.get("due_at"))
+        if due and now() > due:
+            days = (now().date() - due.date()).days
+            overdue.append({
+                tr("Accession No."): i.get("accession_no"),
+                tr("Title"): i.get("title"),
+                tr("Issued to"): f"{i.get('member_name')} ({i.get('member_id')})",
+                tr("Due on"): str(i.get("due_at") or "")[:10],
+                tr("Days overdue"): days,
+                tr("Fine amount"): f"{currency}{store._fine_for_issue(i, settings):.2f}",
+            })
+    if overdue:
+        st.dataframe(pd.DataFrame(overdue), hide_index=True, use_container_width=True)
+    else:
+        st.info(tr("No outstanding fines."))
+
+
+def _lib_reports(store, settings, currency):
+    from collections import Counter
+    books = store.library_catalogue()
+    issues = store.library_issues()
+    active = [i for i in issues if i.get("status") == "issued"]
+    overdue = [i for i in active if parse_dt(i.get("due_at")) and now() > parse_dt(i.get("due_at"))]
+    collected = sum(float(i.get("fine_paid") or 0) for i in issues)
+    outstanding = 0.0
+    for i in issues:
+        fine = store._fine_for_issue(i, settings) if i.get("status") == "issued" else float(i.get("fine_amount") or 0)
+        outstanding += max(0.0, fine - float(i.get("fine_paid") or 0))
+
+    c1, c2, c3, c4, c5 = st.columns(5)
+    c1.metric(tr("Titles"), len(books))
+    c2.metric(tr("Total books"), sum(int(b.get("copies_total") or 0) for b in books))
+    c3.metric(tr("Copies on loan"), len(active))
+    c4.metric(tr("Overdue count"), len(overdue))
+    c5.metric(tr("Fines collected"), f"{currency}{collected:.2f}")
+    st.metric(tr("Fines outstanding"), f"{currency}{outstanding:.2f}")
+
+    cnt = Counter(i.get("title") or i.get("accession_no") for i in issues)
+    if cnt:
+        st.markdown(tr("Most issued titles"))
+        top = pd.DataFrame(cnt.most_common(10), columns=[tr("Title"), "Issues"])
+        st.bar_chart(top.set_index(tr("Title")))
+
+    st.markdown(tr("Recent issues"))
+    recent = sorted(issues, key=lambda x: x.get("issued_at") or "", reverse=True)[:30]
+    if recent:
+        df = pd.DataFrame([{
+            tr("Accession No."): i.get("accession_no"),
+            tr("Title"): i.get("title"),
+            tr("Issued to"): i.get("member_name"),
+            tr("Issued on"): str(i.get("issued_at") or "")[:16],
+            tr("Due on"): str(i.get("due_at") or "")[:10],
+            tr("Status"): tr(i.get("status") or ""),
+            tr("Fine amount"): float(i.get("fine_amount") or 0),
+        } for i in recent])
+        st.dataframe(df, hide_index=True, use_container_width=True)
+
+    if issues:
+        st.download_button(
+            tr("Download circulation log (CSV)"),
+            pd.DataFrame(issues).to_csv(index=False).encode("utf-8-sig"),
+            file_name=f"{store.slug}_library_circulation.csv",
+            mime="text/csv",
+            key="lib_circ_dl",
+        )
+
+
+def _lib_settings(store, settings):
+    with st.form("lib_settings"):
+        loan_days = st.number_input(tr("Loan period (days)"), min_value=1, max_value=365,
+                                    value=int(settings.get("loan_days") or 14))
+        max_books = st.number_input(tr("Max books per member"), min_value=1, max_value=20,
+                                    value=int(settings.get("max_books_per_member") or 3))
+        fine = st.number_input(tr("Fine per day (₹)"), min_value=0.0, value=float(settings.get("fine_per_day") or 2.0),
+                               step=0.5)
+        renew = st.number_input(tr("Renewal limit"), min_value=0, max_value=10,
+                                value=int(settings.get("renewal_limit") or 1))
+        prefix = st.text_input(tr("Accession number prefix"),
+                               value=settings.get("accession_prefix") or "")
+        if st.form_submit_button(tr("💾 Save Progress"), type="primary"):
+            store.save_library_settings({
+                "loan_days": int(loan_days),
+                "max_books_per_member": int(max_books),
+                "fine_per_day": float(fine),
+                "renewal_limit": int(renew),
+                "currency": settings.get("currency") or "₹",
+                "accession_prefix": prefix.strip(),
+            })
+            st.success(tr("Settings saved."))
+            st.rerun()
+
+
+def _lib_student_loans(store):
+    stu = current_student(store.dept)
+    if not stu:
+        st.info(tr("Student loans (sign in with roll + PIN to see yours)"))
+        return
+    loans = store.member_active_loans("student", stu.get("roll") or "")
+    if not loans:
+        loans = store.member_active_loans("student", norm_roll(stu.get("roll") or ""))
+    if not loans:
+        st.success(tr("You have no books on loan."))
+        return
+    settings = store.library_settings()
+    currency = settings.get("currency") or "₹"
+    for i in loans:
+        fine = store._fine_for_issue(i, settings)
+        due = str(i.get("due_at") or "")[:10]
+        st.markdown(
+            f"**{i.get('title')}** (`{i.get('accession_no')}`)  \n"
+            f"{tr('Issued on')}: {str(i.get('issued_at') or '')[:16]} · {tr('Due on')}: {due}  \n"
+            f"{tr('Fine amount')}: {currency}{fine:.2f}"
+        )
+
+
 # ======================================================================
 # VIEWS/ANALYTICS — Performance analytics dashboard (finalised evaluations only).
 # ======================================================================
@@ -5165,7 +5855,7 @@ if "flash" in st.session_state:
 def allowed_pages():
     pages = [P_HOME, P_FAQ, P_REVIEWS]
     if dept:
-        pages += [P_TAKE, P_MATERIALS, P_CARD]
+        pages += [P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY]
     if user is None:
         pages.append(P_LOGIN)
     else:
@@ -5263,6 +5953,8 @@ try:
             render_evaluation(store, user)
         elif page == P_ANALYTICS:
             render_analytics(store, user)
+        elif page == P_LIBRARY:
+            render_library(store, user)
 except StorageError as e:
     st.error(trf("💾 Storage problem: {0}", e))
     st.info(tr("Check the Supabase keys in Secrets and the setup SQL (Admin Console → Storage & Backup → Test connection)."))
