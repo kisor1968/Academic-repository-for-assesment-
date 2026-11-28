@@ -3170,7 +3170,7 @@ def _enter():
 def render_home():
     render_hero(320)
     st.title(tr("Academia"))
-    st.markdown(tr("🎓 Departmental Repository, Assessment & Grading Portal"))
+    st.markdown("<div style='font-size:1.05rem;font-weight:600;color:#d6f6ff;margin-top:-6px;margin-bottom:10px;'>" + tr("Departmental Repository, Assessment & Grading Portal") + "</div>", unsafe_allow_html=True)
     st.markdown(f"**{tr(INSTITUTION_NAME)}**")
     st.caption(tr(INSTITUTION_ADDRESS))
     st.caption(tr("Use the menu on the left (☰ on phones) to switch language."))
