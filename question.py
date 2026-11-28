@@ -2571,15 +2571,16 @@ P_LIBRARY = "📖 Department Library"
 
 
 def render_footer():
-    """Copyright line shown at the bottom of every page."""
-    st.markdown(
-        "<div class='site-footer'>"
-        + trf("© {0} {1}. All rights reserved.", COPYRIGHT_YEAR, INSTITUTION_NAME)
-        + "<br>"
-        + trf("Developed and maintained by {0}, {1}.", DEVELOPER_NAME, DEVELOPER_ROLE)
-        + "</div>",
-        unsafe_allow_html=True,
-    )
+  """Copyright line shown at the bottom of every page."""
+  st.markdown(
+      "<div class='site-footer'>"
+      + tr(
+          "Dr. Kisor Mukhopadhyay, Associate Professor,  Prabhu Jagatbandhu"
+          " College. All rights reserved."
+      )
+      + "</div>",
+      unsafe_allow_html=True,
+  )
 
 
 # ======================================================================
