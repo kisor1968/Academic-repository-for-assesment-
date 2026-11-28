@@ -2574,14 +2574,14 @@ def render_footer():
   """Copyright line shown at the bottom of every page."""
   st.markdown(
       "<div class='site-footer'>"
-      + tr(
-          "Dr. Kisor Mukhopadhyay, Associate Professor,  Prabhu Jagatbandhu"
-          " College. All rights reserved."
+      + trf(
+          "© {0} Dr. Kisor Mukhopadhyay, Associate Professor,  Prabhu"
+          " Jagatbandhu College. All rights reserved.",
+          COPYRIGHT_YEAR,
       )
       + "</div>",
       unsafe_allow_html=True,
   )
-
 
 # ======================================================================
 # REPORT — Official report-card PDF (ReportLab).
