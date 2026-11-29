@@ -2655,6 +2655,95 @@ def _register_font():
     return "Helvetica", False
 
 
+# ---- LaTeX in report cards: $...$ and $$...$$ are drawn as real maths (free: matplotlib mathtext / KaTeX) ----
+_MATH_RX = re.compile(r"\$\$(.+?)\$\$|\$(?=\S)([^$\n]+?)(?<=\S)\$(?!\d)", re.S)
+
+
+def _split_math(text):
+    """Split text into [('text'|'inline'|'display', value)]. A lone $ (e.g. a price or a typo) stays plain text."""
+    text = str(text if text is not None else "")
+    out, pos = [], 0
+    for m in _MATH_RX.finditer(text):
+        if m.start() > pos:
+            out.append(("text", text[pos:m.start()]))
+        out.append(("display", m.group(1).strip()) if m.group(1) is not None else ("inline", m.group(2)))
+        pos = m.end()
+    if pos < len(text):
+        out.append(("text", text[pos:]))
+    return out
+
+
+def _truncate_math(text, limit):
+    """Shorten text to about `limit` characters without ever cutting a formula in half. -> (parts, was_cut)
+    A formula is drawn compactly, so it is counted as a few characters only (not its LaTeX length)."""
+    parts = _split_math(text)
+    cost = lambda kind, val: len(val) if kind == "text" else (25 if kind == "display" else 8)
+    if any(k != "text" for k, _ in parts):
+        limit += 45        # a question with formulas gets a little more room so its equation is not dropped
+    if sum(cost(k, v) for k, v in parts) <= limit:
+        return parts, False
+    out, used = [], 0
+    for kind, val in parts:
+        c = cost(kind, val)
+        if kind == "text":
+            room = limit - used
+            if c <= room:
+                out.append((kind, val))
+                used += c
+            else:
+                out.append((kind, val[:max(room, 0)].rstrip()))
+                return out, True
+        else:
+            if out and used + c > limit:
+                return out, True
+            out.append((kind, val))
+            used += c
+    return out, False
+
+
+def _mathtext_ready(tex):
+    """Map common LaTeX to what matplotlib's mathtext understands."""
+    tex = tex.strip()
+    for a, b in ((r"\dfrac", r"\frac"), (r"\tfrac", r"\frac"), (r"\displaystyle", ""), (r"\textstyle", ""),
+                 (r"\text{", r"\mathrm{"), (r"\textbf{", r"\mathbf{"), (r"\operatorname{", r"\mathrm{"),
+                 (r"\le ", r"\leq "), (r"\ge ", r"\geq "), (r"\ne ", r"\neq "), (r"\dots", r"\ldots"),
+                 (r"\cdots", r"\ldots"), (r"\limits", ""), ("\n", " ")):
+        tex = tex.replace(a, b)
+    return tex
+
+
+def _math_img_tag(tex, display, size_pt, tmpdir, cache, max_w):
+    """Return a ReportLab <img/> tag for one formula, or None when it cannot be drawn (caller prints the raw LaTeX)."""
+    key = (tex, display, size_pt, int(max_w))
+    if key in cache:
+        return cache[key]
+    tag = None
+    try:
+        import numpy as np
+        from matplotlib.font_manager import FontProperties
+        from matplotlib.mathtext import MathTextParser
+        from PIL import Image
+        dpi = 300
+        size = size_pt + (1.5 if display else 0)
+        r = MathTextParser("agg").parse("$" + _mathtext_ready(tex) + "$", dpi, FontProperties(size=size))
+        alpha = np.asarray(r.image, dtype=np.uint8)
+        rgba = np.zeros(alpha.shape + (4,), dtype=np.uint8)
+        rgba[..., 3] = alpha                                  # black ink, transparent paper
+        path = os.path.join(tmpdir, f"m{len(cache)}.png")
+        Image.fromarray(rgba, "RGBA").save(path)
+        w, h, d = r.width * 72.0 / dpi, r.height * 72.0 / dpi, r.depth * 72.0 / dpi
+        if w > max_w:
+            k = max_w / w
+            w, h, d = w * k, h * k, d * k
+        tag = f'<img src="{path}" width="{w:.2f}" height="{h:.2f}" valign="{-d:.2f}"/>'
+        if display:
+            tag = "<br/>" + tag + "<br/>"
+    except Exception:
+        tag = None
+    cache[key] = tag
+    return tag
+
+
 def build_report_pdf(sub, dept):
     """Return the report card of a (finalised) submission as PDF bytes."""
     from reportlab.lib import colors
@@ -2674,10 +2763,25 @@ def build_report_pdf(sub, dept):
     navy, violet = colors.HexColor("#1b0a3d"), colors.HexColor("#7b2ff7")
     title = ParagraphStyle("t", fontName=font, fontSize=18, leading=22, textColor=navy, alignment=1)
     sub_t = ParagraphStyle("s", fontName=font, fontSize=11, leading=14, textColor=violet, alignment=1)
-    body = ParagraphStyle("b", fontName=font, fontSize=9, leading=12)
+    body = ParagraphStyle("b", fontName=font, fontSize=9, leading=12, autoLeading="max")
     h2 = ParagraphStyle("h", fontName=font, fontSize=11, leading=14, textColor=navy, spaceBefore=8, spaceAfter=4)
 
     t = totals(sub)
+    _tmp = tempfile.TemporaryDirectory()
+    _math_cache = {}
+
+    def rich(text, max_w, limit=None):
+        """Escape text for ReportLab and draw $...$ / $$...$$ as real maths images."""
+        parts, cut = _truncate_math(text, limit) if limit else (_split_math(text), False)
+        out = ""
+        for kind, val in parts:
+            if kind == "text":
+                out += clean(val)
+                continue
+            img = _math_img_tag(val, kind == "display", 9, _tmp.name, _math_cache, max_w)
+            out += img if img else clean(("$$" + val + "$$") if kind == "display" else ("$" + val + "$"))
+        return out + ("…" if cut else "")
+
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=16 * mm, rightMargin=16 * mm,
                             topMargin=14 * mm, bottomMargin=14 * mm,
@@ -2712,7 +2816,7 @@ def build_report_pdf(sub, dept):
     rows = [["Q.No", "Question / Topic", "Type", "Max", "Awarded", "Faculty Remark"]]
     for q in sub["paper"]:
         qid = str(q["id"])
-        topic = clean(q["question"][:110] + ("…" if len(q["question"]) > 110 else ""))
+        topic = rich(q["question"], 146, limit=110)
         if q.get("identifier"):
             topic = f"<b>{clean(q['identifier'])}</b><br/>{topic}"
         awarded = min(float(sub["marks"].get(qid, 0) or 0), float(q["max_marks"]))
@@ -2720,7 +2824,7 @@ def build_report_pdf(sub, dept):
             Paragraph(clean(q["number"]), body), Paragraph(topic, body),
             Paragraph(clean(QUESTION_TYPES.get(q["type"], q["type"]).split(" ")[0]), body),
             f"{q['max_marks']:.1f}", f"{awarded:.1f}",
-            Paragraph(clean(sub.get("remarks", {}).get(qid, "")), body),
+            Paragraph(rich(sub.get("remarks", {}).get(qid, ""), 112), body),
         ])
     rows.append(["", Paragraph("<b>TOTAL</b>", body), "", f"{t['max']:g}", f"{t['obtained']:g}", ""])
     mt = Table(rows, colWidths=[12 * mm, 58 * mm, 25 * mm, 12 * mm, 17 * mm, 46 * mm], repeatRows=1)
@@ -2749,7 +2853,7 @@ def build_report_pdf(sub, dept):
     story.append(summ)
 
     if sub.get("overall_feedback"):
-        story += [Paragraph("Overall Feedback", h2), Paragraph(clean(sub["overall_feedback"]), body)]
+        story += [Paragraph("Overall Feedback", h2), Paragraph(rich(sub["overall_feedback"], 470), body)]
 
     sig = Table([["", ""], ["Evaluator's Signature", "Head of Department"]], colWidths=[85 * mm, 85 * mm], rowHeights=[16 * mm, 6 * mm])
     sig.setStyle(TableStyle([("LINEABOVE", (0, 1), (0, 1), .6, colors.black), ("LINEABOVE", (1, 1), (1, 1), .6, colors.black),
@@ -2758,7 +2862,10 @@ def build_report_pdf(sub, dept):
     story += [Spacer(1, 12 * mm), sig, Spacer(1, 4 * mm),
               Paragraph("<i>This is a computer-generated report card issued after faculty evaluation was finalised.</i>",
                         ParagraphStyle("f", parent=body, fontSize=7, alignment=1, textColor=colors.grey))]
-    doc.build(story)
+    try:
+        doc.build(story)
+    finally:
+        _tmp.cleanup()
     return buf.getvalue()
 
 
@@ -2770,6 +2877,18 @@ def build_report_html(sub, dept):
 
     def lab(en, bn):
         return f"{e(en)} <span class='bn'>/ {e(bn)}</span>"
+
+    def rich(text, limit=None):
+        """Escape text; wrap $...$ / $$...$$ so KaTeX (loaded below) draws them as real maths."""
+        parts, cut = _truncate_math(text, limit) if limit else (_split_math(text), False)
+        out = ""
+        for kind, val in parts:
+            if kind == "text":
+                out += e(val)
+            else:
+                raw = ("$$" + val + "$$") if kind == "display" else ("$" + val + "$")
+                out += f"<span class=\"tex{' disp' if kind == 'display' else ''}\" data-tex=\"{e(val)}\">{e(raw)}</span>"
+        return out + ("…" if cut else "")
 
     info = [
         (lab("Student Name", "শিক্ষার্থীর নাম"), e(sub["student_name"]), lab("Roll No.", "রোল নং"), e(sub["roll_no"])),
@@ -2784,17 +2903,19 @@ def build_report_html(sub, dept):
     for q in sub["paper"]:
         qid = str(q["id"])
         got = min(float(sub["marks"].get(qid, 0) or 0), float(q["max_marks"]))
-        topic = (f"<b>{e(q['identifier'])}</b><br>" if q.get("identifier") else "") + e(q["question"][:160] + ("…" if len(q["question"]) > 160 else ""))
+        topic = (f"<b>{e(q['identifier'])}</b><br>" if q.get("identifier") else "") + rich(q["question"], 160)
         rows += (f"<tr><td>{e(q['number'])}</td><td>{topic}</td><td>{e(q['type'].upper())}</td>"
-                 f"<td class='c'>{q['max_marks']:.1f}</td><td class='c'>{got:.1f}</td><td>{e(sub.get('remarks', {}).get(qid, ''))}</td></tr>")
+                 f"<td class='c'>{q['max_marks']:.1f}</td><td class='c'>{got:.1f}</td><td>{rich(sub.get('remarks', {}).get(qid, ''))}</td></tr>")
     rows += (f"<tr class='tot'><td></td><td><b>{lab('TOTAL', 'মোট')}</b></td><td></td>"
              f"<td class='c'>{t['max']:g}</td><td class='c'>{t['obtained']:g}</td><td></td></tr>")
     result = "<b class='ok'>PASS / পাস</b>" if t["passed"] else "<b class='bad'>FAIL / ফেল</b>"
-    feedback = (f"<h3>{lab('Overall Feedback', 'সামগ্রিক মন্তব্য')}</h3><p>{e(sub['overall_feedback'])}</p>" if sub.get("overall_feedback") else "")
+    feedback = (f"<h3>{lab('Overall Feedback', 'সামগ্রিক মন্তব্য')}</h3><p>{rich(sub['overall_feedback'])}</p>" if sub.get("overall_feedback") else "")
 
     return f"""<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
 <title>Report Card {e(sub['submission_id'])}</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
+ .tex.disp {{ display:block; text-align:center; margin:4px 0; }}
  @page {{ size: A4; margin: 14mm; }}
  body {{ font-family: 'Noto Sans Bengali','Nirmala UI','Vrinda','Segoe UI',Arial,sans-serif; color:#1b0a3d; max-width:190mm; margin:0 auto; padding:10px; }}
  h1 {{ text-align:center; margin:0; font-size:22px; }} .addr {{ text-align:center; color:#666; font-size:12px; }}
@@ -2827,6 +2948,14 @@ def build_report_html(sub, dept):
 <div class="sig"><div>{lab("Evaluator's Signature", "মূল্যায়নকারীর স্বাক্ষর")}</div><div>{lab("Head of Department", "বিভাগীয় প্রধান")}</div></div>
 <div class="foot">This is a computer-generated report card issued after faculty evaluation was finalised.<br>
 এটি শিক্ষকের মূল্যায়ন চূড়ান্ত হওয়ার পর কম্পিউটার-উৎপন্ন রিপোর্ট কার্ড।</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script>
+ if (typeof katex !== "undefined") {{
+   document.querySelectorAll(".tex").forEach(function (el) {{
+     try {{ katex.render(el.getAttribute("data-tex"), el, {{displayMode: el.classList.contains("disp"), throwOnError: false}}); }} catch (err) {{}}
+   }});
+ }}
+</script>
 </body></html>"""
 
 
@@ -3870,7 +3999,7 @@ def _show_report(store, sub):
     c3.metric(tr("Grade"), t["grade"])
     c4.metric(tr("Result"), tr("PASS ✅") if t["passed"] else tr("FAIL ❌"))
     try:
-        data = store.load_report(sid) or build_report_pdf(sub, store.dept)
+        data = build_report_pdf(sub, store.dept)
         st.download_button(tr("📄 Download Official Report Card (PDF)"), data,
                            file_name=f"ReportCard_{sid}.pdf", mime="application/pdf", key=f"pdf_{sid}", **STRETCH)
         st.download_button(tr("🖨️ Printable report card — English + বাংলা (HTML)"),
@@ -6342,7 +6471,7 @@ def _report_download(store, sub):
     st.download_button(tr("🖨️ Printable report card — English + বাংলা (HTML)"), build_report_html(sub, store.dept).encode("utf-8"),
                        file_name=f"ReportCard_{sub['submission_id']}.html", mime="text/html", key=f"rch_{sub['submission_id']}", **STRETCH)
     try:
-        data = store.load_report(sub["submission_id"]) or build_report_pdf(sub, store.dept)
+        data = build_report_pdf(sub, store.dept)
         st.download_button(tr("📄 Download Report Card (PDF)"), data, file_name=f"ReportCard_{sub['submission_id']}.pdf",
                            mime="application/pdf", key=f"rc_{sub['submission_id']}", **STRETCH)
     except ImportError:
