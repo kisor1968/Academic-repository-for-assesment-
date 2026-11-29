@@ -948,6 +948,53 @@ BN = {
     "In the same Supabase project as the rest of the portal, under each department. Backups include library data.": "পোর্টালের বাকি অংশের মতোই একই Supabase প্রকল্পে, প্রতিটি বিভাগের অধীনে। ব্যাকআপে গ্রন্থাগারের তথ্যও থাকে।",
     "Can students issue books themselves?": "শিক্ষার্থীরা কি নিজেরাই বই ইস্যু করতে পারে?",
     "No. Only department faculty can issue, renew, return or mark books lost. Students browse and view their loans.": "না। শুধু বিভাগের শিক্ষকরাই ইস্যু, নবায়ন, ফেরত বা হারানো চিহ্নিত করতে পারেন। শিক্ষার্থীরা ক্যাটালগ ও নিজের ধার দেখতে পারে।",
+    "In **Study Materials** you can also preview a PDF on screen, save its pages as PNG pictures, and use **🔎 Find a Chapter or Topic Inside Books & Materials** to jump to the right chapter.": "**অধ্যয়ন সামগ্রী** পাতায় আপনি PDF পর্দায় প্রিভিউ দেখতে, তার পাতাগুলো PNG ছবি হিসেবে সংরক্ষণ করতে এবং সঠিক অধ্যায়ে পৌঁছাতে **🔎 বই ও অধ্যয়ন সামগ্রীর ভেতরে অধ্যায় বা বিষয় খুঁজুন** ব্যবহার করতে পারেন।",
+    "Open **✨ Summarise, Illustrate & Examples** on a material to get a summary, a diagram and worked examples for a chapter or a page range.": "কোনো সামগ্রীতে **✨ সারসংক্ষেপ, চিত্র ও উদাহরণ** খুলে একটি অধ্যায় বা পাতার পরিসরের সারসংক্ষেপ, চিত্র ও সমাধান-সহ উদাহরণ পান।",
+    "Open **Department Library** to search your department's catalogue by title, author, accession number or ISBN. Use the category filter or **Available only** to narrow the list. Books marked **Digital Copy** can be searched chapter by chapter.": "আপনার বিভাগের ক্যাটালগে নাম, লেখক, অ্যাকসেশন নম্বর বা ISBN দিয়ে খুঁজতে **বিভাগীয় গ্রন্থাগার** খুলুন। তালিকা ছোট করতে বিভাগ ফিল্টার বা **শুধু উপলব্ধ** ব্যবহার করুন। **Digital Copy** চিহ্নিত বই অধ্যায় ধরে খুঁজে দেখা যায়।",
+    "Sign in with your roll number and PIN, then open **My Loans** in the library to see your borrowed books, due dates and fines. Books are issued and returned by faculty only.": "রোল নম্বর ও পিন দিয়ে লগইন করে গ্রন্থাগারের **আমার ধার** ট্যাবে আপনার নেওয়া বই, ফেরতের তারিখ ও জরিমানা দেখুন। বই ইস্যু ও ফেরত নেন শুধু শিক্ষকরা।",
+    "The **Scanned registers** tab in the library shows scanned copies of the department's old paper registers.": "গ্রন্থাগারের **স্ক্যান করা রেজিস্টার** ট্যাবে বিভাগের পুরনো কাগজের রেজিস্টারের স্ক্যান কপি দেখা যায়।",
+    "In **Question Creator**, open **🔤 Bengali writing helper** to type Bengali in English letters or translate English text into Bengali, then add the result to your question.": "**প্রশ্ন তৈরি**-তে **🔤 বাংলা লেখার সহায়ক** খুলে ইংরেজি অক্ষরে বাংলা টাইপ করুন বা ইংরেজি লেখা বাংলায় অনুবাদ করুন, তারপর ফলাফল আপনার প্রশ্নে যোগ করুন।",
+    "In **Upload Materials**, use **🔗 Google Drive / external link** to add a book or large file by its shareable link — only the link is stored, which saves space. Add a chapter outline (one line per chapter) so students can search inside it.": "**সামগ্রী আপলোড**-এ **🔗 Google Drive / বাহ্যিক লিংক** ব্যবহার করে শেয়ার-করা লিংক দিয়ে বই বা বড় ফাইল যোগ করুন — শুধু লিংকটি সংরক্ষিত হয়, ফলে জায়গা বাঁচে। প্রতিটি অধ্যায়ের জন্য এক লাইন করে অধ্যায়ের তালিকা দিন, যাতে শিক্ষার্থীরা ভেতরে খুঁজতে পারে।",
+    "**Department Library → ⚙️ Library Settings:** set the loan period, books allowed per member, fine per day, renewal limit and accession number prefix once.": "**বিভাগীয় গ্রন্থাগার → ⚙️ গ্রন্থাগার সেটিংস:** ধারের মেয়াদ, প্রতি সদস্যের সর্বোচ্চ বই, প্রতিদিনের জরিমানা, নবায়নের সীমা ও অ্যাকসেশন নম্বরের প্রিফিক্স একবার ঠিক করে নিন।",
+    "**Department Library → ➕ Add / Accession:** add books one by one (leave the accession number blank to get the next one automatically) or import many from a CSV. You can link a book to its digital copy in Study Materials.": "**বিভাগীয় গ্রন্থাগার → ➕ যোগ / অ্যাকসেশন:** একটি একটি করে বই যোগ করুন (অ্যাকসেশন নম্বর ফাঁকা রাখলে পরের নম্বর নিজে থেকেই বসে) অথবা CSV থেকে একসঙ্গে অনেক বই আমদানি করুন। কোনো বইয়ের ডিজিটাল কপি অধ্যয়ন সামগ্রীতে থাকলে সেটির সঙ্গে লিংক করে দিতে পারেন।",
+    "**Department Library → 🔄 Issue & Return:** issue a book to a student (from the class list), faculty/staff or another member, then renew, return or mark it lost under **Active loans**.": "**বিভাগীয় গ্রন্থাগার → 🔄 ইস্যু ও রিটার্ন:** কোনো শিক্ষার্থী (ক্লাসের তালিকা থেকে), শিক্ষক/কর্মী বা অন্য সদস্যকে বই ইস্যু করুন, তারপর **সক্রিয় ধার**-এর তালিকা থেকে নবায়ন, ফেরত বা হারানো চিহ্নিত করুন।",
+    "**💰 Fines** lists overdue loans and lets you record payments. **📄 Scanned registers** keeps scans or Drive links of old registers, and **📊 Library Reports** shows totals, most issued titles and a downloadable circulation log.": "**💰 জরিমানা** ট্যাবে মেয়াদোত্তীর্ণ ধার দেখা ও জরিমানা পরিশোধ নথিভুক্ত করা যায়। **📄 স্ক্যান করা রেজিস্টার**-এ পুরনো রেজিস্টারের স্ক্যান বা Drive লিংক রাখা হয়, আর **📊 গ্রন্থাগার রিপোর্ট**-এ মোট সংখ্যা, সবচেয়ে বেশি ইস্যু হওয়া বই ও ডাউনলোডযোগ্য ইস্যু-লগ দেখা যায়।",
+    "You can manage the library of any department: select it on **Home**, then open **Department Library**.": "যেকোনো বিভাগের গ্রন্থাগার আপনি পরিচালনা করতে পারেন: **হোম** পাতায় বিভাগ বেছে **বিভাগীয় গ্রন্থাগার** খুলুন।",
+    "To switch on AI study guides, add `GEMINI_API_KEY` (a free key from Google AI Studio) to Streamlit Secrets. Without it, students see only a basic extract.": "AI-ভিত্তিক সারসংক্ষেপ চালু করতে Streamlit Secrets-এ `GEMINI_API_KEY` (Google AI Studio-র বিনামূল্যের কী) যোগ করুন। এটি না থাকলে শিক্ষার্থীরা শুধু একটি সাধারণ সারাংশ দেখতে পায়।",
+    "How do I see the books I have borrowed and my fine?": "আমি কোন কোন বই ধার নিয়েছি এবং আমার জরিমানা কত, তা কীভাবে দেখব?",
+    "Sign in with your roll number and PIN, then open **Department Library → My Loans**. Each book shows its issue date, due date and the fine so far (charged per day after the due date).": "রোল নম্বর ও পিন দিয়ে লগইন করে **বিভাগীয় গ্রন্থাগার → আমার ধার** খুলুন। প্রতিটি বইয়ের ইস্যুর তারিখ, ফেরতের তারিখ ও এখন পর্যন্ত জরিমানা দেখানো হয় (ফেরতের তারিখের পর থেকে প্রতিদিনের হিসাবে)।",
+    "What does 'Digital Copy' mean in the library catalogue?": "গ্রন্থাগারের ক্যাটালগে 'Digital Copy' মানে কী?",
+    "The book also exists in **Study Materials**. Press **🔎 Search Chapters & Summarise** below the catalogue to look for a topic inside it.": "বইটি **অধ্যয়ন সামগ্রী**-তেও আছে। এর ভেতরে কোনো বিষয় খুঁজতে ক্যাটালগের নিচের **🔎 অধ্যায় খুঁজুন ও সারসংক্ষেপ দেখুন** চাপুন।",
+    "What are the scanned registers in the library?": "গ্রন্থাগারের স্ক্যান করা রেজিস্টার কী?",
+    "Scans or photos of the department's old paper registers (accession, issue/return, fines, stock verification). Faculty upload them and everyone can view them; some are Google Drive links.": "বিভাগের পুরনো কাগজের রেজিস্টারের (অ্যাকসেশন, ইস্যু/রিটার্ন, জরিমানা, স্টক যাচাই) স্ক্যান বা ছবি। শিক্ষকরা আপলোড করেন, সবাই দেখতে পারে; কিছু রেজিস্টার Google Drive লিংক।",
+    "How do I find a topic inside a book or my notes?": "কোনো বই বা নোটের ভেতরে একটি বিষয় কীভাবে খুঁজব?",
+    "In **Study Materials**, open **🔎 Find a Chapter or Topic Inside Books & Materials**, type a keyword (for example Gauss law) and open a result. Only indexed materials are searched. If a file is not indexed yet, open it and press **📇 Index this material for chapter search**. Google Drive books can be searched only when a teacher has added a chapter outline or indexed them.": "**অধ্যয়ন সামগ্রী** পাতায় **🔎 বই ও অধ্যয়ন সামগ্রীর ভেতরে অধ্যায় বা বিষয় খুঁজুন** খুলে একটি কীওয়ার্ড (যেমন Gauss law) লিখুন এবং ফলাফল খুলুন। শুধু সূচিবদ্ধ সামগ্রীতেই খোঁজা হয়। কোনো ফাইল এখনও সূচিবদ্ধ না হলে সেটি খুলে **📇 অধ্যায় খোঁজার জন্য সামগ্রীটি সূচিবদ্ধ করুন** চাপুন। Google Drive-এর বই তখনই খোঁজা যায় যখন শিক্ষক অধ্যায়ের তালিকা যোগ করেছেন বা সেটি সূচিবদ্ধ করেছেন।",
+    "How do I get a summary and worked examples of a chapter?": "কোনো অধ্যায়ের সারসংক্ষেপ ও উদাহরণ কীভাবে পাব?",
+    "Open the material, go to **✨ Summarise, Illustrate & Examples**, choose a chapter or a page range and press **✨ Generate Summary, Illustration & Guide**. You can download the guide as a .md file. A guide that was made before opens instantly; for new ones please wait a few seconds between requests. If the AI key is not set up, only a basic extract is shown.": "সামগ্রীটি খুলে **✨ সারসংক্ষেপ, চিত্র ও উদাহরণ** ট্যাবে যান, একটি অধ্যায় বা পাতার পরিসর বেছে **✨ সারসংক্ষেপ, চিত্র ও উদাহরণ তৈরি করুন** চাপুন। গাইডটি .md ফাইল হিসেবে ডাউনলোড করা যায়। আগে তৈরি হওয়া গাইড সঙ্গে সঙ্গে খোলে; নতুন গাইডের জন্য দুটি অনুরোধের মাঝে কয়েক সেকেন্ড অপেক্ষা করুন। AI কী সেট করা না থাকলে শুধু একটি সাধারণ সারাংশ দেখানো হয়।",
+    "Can I save a page of a PDF as a picture?": "PDF-এর কোনো পাতা কি ছবি হিসেবে সংরক্ষণ করা যায়?",
+    "Yes. In the preview of a material, open **📸 Save page screenshot(s)**, choose the pages and download them as PNG (several pages come as a ZIP).": "হ্যাঁ। সামগ্রীর প্রিভিউয়ে **📸 Save page screenshot(s)** খুলে পাতা বেছে PNG হিসেবে ডাউনলোড করুন (একাধিক পাতা ZIP-এ আসে)।",
+    "How do I add books to the library?": "গ্রন্থাগারে বই কীভাবে যোগ করব?",
+    "Open **Department Library → ➕ Add / Accession**. Fill in the title and details; leave the accession number blank to get the next one automatically (based on the prefix in Library Settings). For many books, import a CSV with the columns accession_no (optional), title, author, publisher, year, isbn, category, copies, location.": "**বিভাগীয় গ্রন্থাগার → ➕ যোগ / অ্যাকসেশন** খুলুন। নাম ও অন্যান্য তথ্য দিন; অ্যাকসেশন নম্বর ফাঁকা রাখলে প্রিফিক্স অনুযায়ী (গ্রন্থাগার সেটিংসে দেওয়া) পরের নম্বর নিজে থেকেই বসে। অনেক বই একসঙ্গে যোগ করতে এই কলামগুলো-সহ একটি CSV আমদানি করুন: accession_no (ঐচ্ছিক), title, author, publisher, year, isbn, category, copies, location।",
+    "How do I issue, renew or return a book?": "বই ইস্যু, নবায়ন বা ফেরত কীভাবে করব?",
+    "In **🔄 Issue & Return**, choose the book, the member type (student from the class list, faculty/staff or other) and the loan period, then press **Issue book**. Under **Active loans** you can renew, return or mark a book as lost.": "**🔄 ইস্যু ও রিটার্ন** ট্যাবে বই, সদস্যের ধরন (ক্লাসের তালিকার শিক্ষার্থী, শিক্ষক/কর্মী বা অন্য) ও ধারের মেয়াদ বেছে **বই ইস্যু করুন** চাপুন। **সক্রিয় ধার**-এর তালিকা থেকে নবায়ন, ফেরত নেওয়া বা হারানো চিহ্নিত করা যায়।",
+    "How are library fines calculated?": "গ্রন্থাগারের জরিমানা কীভাবে হিসাব হয়?",
+    "Fine = days overdue × the fine per day in **⚙️ Library Settings** (the default is ₹2 a day). Counting starts after the due date. Record payments in **💰 Fines**. A book marked lost is charged at least 30 days' fine.": "জরিমানা = মেয়াদ পেরোনো দিনের সংখ্যা × **⚙️ গ্রন্থাগার সেটিংস**-এ দেওয়া প্রতিদিনের জরিমানা (ডিফল্ট দিনে ₹২)। ফেরতের তারিখের পর থেকে গোনা শুরু হয়। পরিশোধ **💰 জরিমানা** ট্যাবে নথিভুক্ত করুন। হারানো বইয়ের জন্য কমপক্ষে ৩০ দিনের জরিমানা ধরা হয়।",
+    "How long can a book be kept, and how many can one person borrow?": "একটি বই কতদিন রাখা যায় এবং একজন কতগুলো বই নিতে পারেন?",
+    "By default 14 days, up to 3 books per member and 1 renewal. Change these in **⚙️ Library Settings**.": "ডিফল্টে ১৪ দিন, প্রতি সদস্য সর্বোচ্চ ৩টি বই এবং ১ বার নবায়ন। এগুলো **⚙️ গ্রন্থাগার সেটিংস**-এ বদলানো যায়।",
+    "How do I link a library book to its digital copy?": "গ্রন্থাগারের বইয়ের সঙ্গে তার ডিজিটাল কপি কীভাবে লিংক করব?",
+    "Upload the book to **Study Materials** first. Then add or edit the book in **📚 Catalogue** and choose it under **Link to Digital Book / Study Material (optional)**. The catalogue then shows a Digital Copy and a chapter-search button.": "আগে বইটি **অধ্যয়ন সামগ্রী**-তে আপলোড করুন। তারপর **📚 ক্যাটালগ** ট্যাবে বইটি যোগ বা সম্পাদনা করার সময় **ডিজিটাল বই / অধ্যয়ন সামগ্রীর লিংক (ঐচ্ছিক)** থেকে সেটি বেছে নিন। এরপর ক্যাটালগে Digital Copy ও অধ্যায় খোঁজার বোতাম দেখা যাবে।",
+    "Can I remove a book from circulation?": "কোনো বই কি ধার দেওয়া বন্ধ করা যায়?",
+    "Yes. In **📚 Catalogue**, select the book under **Edit book** and press **Withdraw book**. A withdrawn book cannot be issued; tick **Show withdrawn** to see it again.": "হ্যাঁ। **📚 ক্যাটালগ** ট্যাবে **বই সম্পাদনা** অংশে বইটি বেছে **বই প্রত্যাহার** চাপুন। প্রত্যাহার করা বই ইস্যু করা যায় না; আবার দেখতে **প্রত্যাহার করা দেখান** টিক দিন।",
+    "Where do I keep scanned old registers, and should I upload or link them?": "পুরনো স্ক্যান করা রেজিস্টার কোথায় রাখব, আপলোড করব না লিংক দেব?",
+    "Use **📄 Scanned registers**: upload a PDF, PNG or JPG (up to 25 MB) or paste a Google Drive link. A link stores almost nothing in Supabase, so prefer it for large files.": "**📄 স্ক্যান করা রেজিস্টার** ট্যাব ব্যবহার করুন: PDF, PNG বা JPG (২৫ MB পর্যন্ত) আপলোড করুন অথবা Google Drive লিংক দিন। লিংক দিলে Supabase-এ প্রায় কিছুই জমা হয় না, তাই বড় ফাইলের জন্য লিংক দেওয়াই ভালো।",
+    "How do I add a Google Drive book to Study Materials?": "অধ্যয়ন সামগ্রীতে Google Drive-এর বই কীভাবে যোগ করব?",
+    "In **Upload Materials → 🔗 Google Drive / external link**, paste the shareable link and add a chapter outline, one per line, for example `Ch 1 (pp. 1-24): Electrostatics, Gauss Law`. Students can then search topics inside the book. Only the link is stored, so it uses almost no space.": "**সামগ্রী আপলোড → 🔗 Google Drive / বাহ্যিক লিংক**-এ শেয়ার-করা লিংক দিন এবং এক লাইনে একটি করে অধ্যায়ের তালিকা লিখুন, যেমন `Ch 1 (pp. 1-24): Electrostatics, Gauss Law`। তাহলে শিক্ষার্থীরা বইয়ের ভেতরে বিষয় খুঁজতে পারবে। শুধু লিংকটি সংরক্ষিত হয়, তাই জায়গা প্রায় লাগে না।",
+    "How can I type Bengali questions without a Bengali keyboard?": "বাংলা কিবোর্ড ছাড়া বাংলা প্রশ্ন কীভাবে লিখব?",
+    "In **Question Creator**, open **🔤 Bengali writing helper**. Use **⌨️ Phonetic typing** to write Bengali words in English letters (put English words or formulas in {curly braces}), or **🌐 Translate English → Bengali**. Translation and the optional Google word suggestions send your text to Google over the internet.": "**প্রশ্ন তৈরি** পাতায় **🔤 বাংলা লেখার সহায়ক** খুলুন। **⌨️ ফোনেটিক টাইপিং**-এ ইংরেজি অক্ষরে বাংলা শব্দ লিখুন (ইংরেজি শব্দ বা সূত্র {কোঁকড়া বন্ধনী}-র মধ্যে রাখুন), অথবা **🌐 ইংরেজি → বাংলা অনুবাদ** ব্যবহার করুন। অনুবাদ এবং ঐচ্ছিক Google শব্দ-পরামর্শে আপনার লেখা ইন্টারনেটের মাধ্যমে Google-এ পাঠানো হয়।",
+    "Can I manage the library of every department?": "আমি কি সব বিভাগের গ্রন্থাগার পরিচালনা করতে পারি?",
+    "Yes. Select the department on **Home** and open **Department Library**: administrators have the same rights there as the department's faculty.": "হ্যাঁ। **হোম** পাতায় বিভাগ বেছে **বিভাগীয় গ্রন্থাগার** খুলুন: সেখানে অ্যাডমিনিস্ট্রেটরের অধিকার সেই বিভাগের শিক্ষকের মতোই।",
+    "How do I switch on AI summaries (study guides)?": "AI সারসংক্ষেপ (স্টাডি গাইড) কীভাবে চালু করব?",
+    "Get a free key from Google AI Studio and add it as `GEMINI_API_KEY` in Streamlit Secrets (`GEMINI_MODEL` is optional). A guide is saved after it is first made, and there is a short wait between new ones to protect the free quota. Without a key, students see a basic extract.": "Google AI Studio থেকে একটি বিনামূল্যের কী নিয়ে Streamlit Secrets-এ `GEMINI_API_KEY` নামে যোগ করুন (`GEMINI_MODEL` ঐচ্ছিক)। একটি গাইড প্রথমবার তৈরি হলে সংরক্ষিত থাকে, আর বিনামূল্যের কোটা বাঁচাতে নতুন গাইডের মাঝে অল্প অপেক্ষা করতে হয়। কী না থাকলে শিক্ষার্থীরা একটি সাধারণ সারাংশ দেখে।",
 }
 
 BN_PATTERNS = [
@@ -2574,9 +2621,9 @@ def render_footer():
     """Copyright line shown at the bottom of every page."""
     st.markdown(
         "<div class='site-footer'>"
-        + trf("© {0} {1}. All rights reserved.", COPYRIGHT_YEAR, INSTITUTION_NAME)
+        + trf("© {0} {1}. All rights reserved.", COPYRIGHT_YEAR, DEVELOPER_NAME, DEVELOPER_ROLE, )
         + "<br>"
-        + trf("Developed and maintained by {0}, {1}.", DEVELOPER_NAME, DEVELOPER_ROLE)
+        # + trf("Developed and maintained by {0}, {1}.", DEVELOPER_NAME, DEVELOPER_ROLE)
         + "</div>",
         unsafe_allow_html=True,
     )
@@ -3169,10 +3216,10 @@ def _enter():
 
 def render_home():
     render_hero(320)
-    st.title(tr("🎓 Departmental Repository, Assessment & Grading Portal"))
-    st.markdown(f"**{tr(INSTITUTION_NAME)}**")
-    st.caption(tr(INSTITUTION_ADDRESS))
-    st.caption(tr("Use the menu on the left (☰ on phones) to switch language."))
+    st.title(tr("Academia"))
+    st.markdown("<div style='font-size:1.05rem;font-weight:600;color:#d6f6ff;margin-top:-6px;margin-bottom:10px;'>" + tr("Departmental Repository, Assessment & Grading Portal") + "</div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='font-size:1.55rem;font-weight:700;color:#ffd400;line-height:1.15;margin-bottom:2px;'>{tr(INSTITUTION_NAME)}</div><div style='font-size:0.95rem;color:#cfc4ff;line-height:1.25;margin-top:0;'>{tr(INSTITUTION_ADDRESS)}</div>", unsafe_allow_html=True)
+    st.markdown("<div style='font-size:0.85rem;color:#cfc4ff;margin-top:14px;'>" + tr("Use the menu on the left (☰ on phones) to switch language.") + "</div>", unsafe_allow_html=True)
     st.markdown("---")
 
     st.markdown(tr("<div class='dept-card'><h3 style='margin:0'>🏛️ Select Your Department</h3>"
@@ -3189,10 +3236,22 @@ def render_home():
     st.button(tr("🚀 Enter Student Portal"), type="primary", disabled=not chosen,
               on_click=_enter, **STRETCH)
 
+    def _role_card(col, text):
+        # Heading gets a fixed height and the text always starts at the same level, so the three
+        # columns stay aligned even when an emoji (e.g. 🛡️) renders with a taller line box.
+        head, body = tr(text).split("\n", 1)
+        head = head.lstrip("# ").strip()
+        col.markdown(
+            "<h5 style='margin:0 0 .5rem 0;padding:0;height:2.6rem;line-height:2.6rem;overflow:visible;"
+            "white-space:nowrap;'>" + head + "</h5>"
+            "<p style='margin:0;padding:0;line-height:1.6;'>" + body.strip() + "</p>",
+            unsafe_allow_html=True,
+        )
+
     c1, c2, c3 = st.columns(3)
-    c1.markdown(tr("##### 🎓 Students\nTake assessments, review and edit answers, then download your report card."))
-    c2.markdown(tr("##### 👨‍🏫 Faculty\nSign in from the sidebar to create questions, evaluate and view analytics."))
-    c3.markdown(tr("##### 🛡️ Administrators\nManage departmental faculty credentials and monitor all departments."))
+    _role_card(c1, "##### 🎓 Students\nTake assessments, review and edit answers, then download your report card.")
+    _role_card(c2, "##### 👨‍🏫 Faculty\nSign in from the sidebar to create questions, evaluate and view analytics.")
+    _role_card(c3, "##### 🛡️ Administrators\nManage departmental faculty credentials and monitor all departments.")
     if current_user() is None:
         st.info(tr("🔐 Faculty and administrators: open **Faculty Login** from the sidebar. "
                 "Teacher pages are never shown to students."))
@@ -5173,15 +5232,26 @@ GUIDE = {
         "Check your answers, edit anything you want, tick the confirmation box and press **Final Submit**. Save your Submission ID and PIN if they are shown.",
         "When your teacher finishes marking, open **My Report Card** to see your marks and download your report card.",
         "Open **Study Materials** any time to download your department's syllabus, notes and question papers.",
+        "In **Study Materials** you can also preview a PDF on screen, save its pages as PNG pictures, and use **🔎 Find a Chapter or Topic Inside Books & Materials** to jump to the right chapter.",
+        "Open **✨ Summarise, Illustrate & Examples** on a material to get a summary, a diagram and worked examples for a chapter or a page range.",
+        "Open **Department Library** to search your department's catalogue by title, author, accession number or ISBN. Use the category filter or **Available only** to narrow the list. Books marked **Digital Copy** can be searched chapter by chapter.",
+        "Sign in with your roll number and PIN, then open **My Loans** in the library to see your borrowed books, due dates and fines. Books are issued and returned by faculty only.",
+        "The **Scanned registers** tab in the library shows scanned copies of the department's old paper registers.",
     ],
     "teacher": [
         "Select your department on **Home**, open **Faculty Login** and sign in with the username and temporary password from the administrator. Choose a new password when asked.",
         "**Question Creator:** add questions with a number, marks, type and answer key — or import them from a PDF.",
+        "In **Question Creator**, open **🔤 Bengali writing helper** to type Bengali in English letters or translate English text into Bengali, then add the result to your question.",
         "**Students:** import your class list (CSV) and download the PIN sheet — PINs are shown only once.",
         "**Tests:** create a test — choose its questions, opening and closing time, and time limit — and publish it.",
         "**Upload Materials:** put the syllabus, notes and question papers in your department's folders.",
+        "In **Upload Materials**, use **🔗 Google Drive / external link** to add a book or large file by its shareable link — only the link is stored, which saves space. Add a chapter outline (one line per chapter) so students can search inside it.",
         "**Evaluation:** open each submission, give marks and remarks to written and code answers, then press **Finalise** to create the report card.",
         "**Analytics:** see averages, score distribution, weak questions and test comparison, and download the results as CSV.",
+        "**Department Library → ⚙️ Library Settings:** set the loan period, books allowed per member, fine per day, renewal limit and accession number prefix once.",
+        "**Department Library → ➕ Add / Accession:** add books one by one (leave the accession number blank to get the next one automatically) or import many from a CSV. You can link a book to its digital copy in Study Materials.",
+        "**Department Library → 🔄 Issue & Return:** issue a book to a student (from the class list), faculty/staff or another member, then renew, return or mark it lost under **Active loans**.",
+        "**💰 Fines** lists overdue loans and lets you record payments. **📄 Scanned registers** keeps scans or Drive links of old registers, and **📊 Library Reports** shows totals, most issued titles and a downloadable circulation log.",
         "Sign out from **Account** when you finish, especially on a shared computer.",
     ],
     "admin": [
@@ -5189,6 +5259,8 @@ GUIDE = {
         "In **Admin Console → Faculty Accounts**, choose a department first, then create each teacher's username and temporary password.",
         "Use **Reset password** if a teacher forgets theirs, and **Delete account** when someone leaves.",
         "In **Storage & Backup**, press **Test connection** after any setup change and **Back up now** before big changes. Restore only when really needed.",
+        "You can manage the library of any department: select it on **Home**, then open **Department Library**.",
+        "To switch on AI study guides, add `GEMINI_API_KEY` (a free key from Google AI Studio) to Streamlit Secrets. Without it, students see only a basic extract.",
         "Check the **Audit Log** now and then for failed sign-ins and other security events.",
         "Remove inappropriate entries from **Reviews**.",
     ],
@@ -5226,6 +5298,22 @@ FAQ = [
          "Handwritten answers: PDF, PNG or JPG. Code: .py or .txt files. Each file can be up to 10 MB. Uploaded code is only stored for your teacher — it is never run."),
         ("I cannot find my department's study materials.",
          "Select the right department on **Home** first. Materials are kept separately for each department; if the folder is empty, your teacher has not uploaded anything yet."),
+        ("How does the departmental library work?",
+         "Faculty add books (accession), issue them to students or staff, record returns and collect fines. Students can browse the catalogue and see their own loans after signing in with roll number and PIN."),
+        ("Can students issue books themselves?",
+         "No. Only department faculty can issue, renew, return or mark books lost. Students browse and view their loans."),
+        ("How do I see the books I have borrowed and my fine?",
+         "Sign in with your roll number and PIN, then open **Department Library → My Loans**. Each book shows its issue date, due date and the fine so far (charged per day after the due date)."),
+        ("What does 'Digital Copy' mean in the library catalogue?",
+         "The book also exists in **Study Materials**. Press **🔎 Search Chapters & Summarise** below the catalogue to look for a topic inside it."),
+        ("What are the scanned registers in the library?",
+         "Scans or photos of the department's old paper registers (accession, issue/return, fines, stock verification). Faculty upload them and everyone can view them; some are Google Drive links."),
+        ("How do I find a topic inside a book or my notes?",
+         "In **Study Materials**, open **🔎 Find a Chapter or Topic Inside Books & Materials**, type a keyword (for example Gauss law) and open a result. Only indexed materials are searched. If a file is not indexed yet, open it and press **📇 Index this material for chapter search**. Google Drive books can be searched only when a teacher has added a chapter outline or indexed them."),
+        ("How do I get a summary and worked examples of a chapter?",
+         "Open the material, go to **✨ Summarise, Illustrate & Examples**, choose a chapter or a page range and press **✨ Generate Summary, Illustration & Guide**. You can download the guide as a .md file. A guide that was made before opens instantly; for new ones please wait a few seconds between requests. If the AI key is not set up, only a basic extract is shown."),
+        ("Can I save a page of a PDF as a picture?",
+         "Yes. In the preview of a material, open **📸 Save page screenshot(s)**, choose the pages and download them as PNG (several pages come as a ZIP)."),
     ]),
     ("👨\u200d🏫 Teachers", [
         ("I forgot my password.",
@@ -5240,6 +5328,24 @@ FAQ = [
          "Nothing — every submission keeps its own copy of the paper, so marks and report cards stay correct."),
         ("Can I upload large video lectures?",
          "Study materials accept PDF, Word, PowerPoint, Excel, text, images and ZIP up to 25 MB per file. For videos, upload a document that contains the link."),
+        ("How do I add books to the library?",
+         "Open **Department Library → ➕ Add / Accession**. Fill in the title and details; leave the accession number blank to get the next one automatically (based on the prefix in Library Settings). For many books, import a CSV with the columns accession_no (optional), title, author, publisher, year, isbn, category, copies, location."),
+        ("How do I issue, renew or return a book?",
+         "In **🔄 Issue & Return**, choose the book, the member type (student from the class list, faculty/staff or other) and the loan period, then press **Issue book**. Under **Active loans** you can renew, return or mark a book as lost."),
+        ("How are library fines calculated?",
+         "Fine = days overdue × the fine per day in **⚙️ Library Settings** (the default is ₹2 a day). Counting starts after the due date. Record payments in **💰 Fines**. A book marked lost is charged at least 30 days' fine."),
+        ("How long can a book be kept, and how many can one person borrow?",
+         "By default 14 days, up to 3 books per member and 1 renewal. Change these in **⚙️ Library Settings**."),
+        ("How do I link a library book to its digital copy?",
+         "Upload the book to **Study Materials** first. Then add or edit the book in **📚 Catalogue** and choose it under **Link to Digital Book / Study Material (optional)**. The catalogue then shows a Digital Copy and a chapter-search button."),
+        ("Can I remove a book from circulation?",
+         "Yes. In **📚 Catalogue**, select the book under **Edit book** and press **Withdraw book**. A withdrawn book cannot be issued; tick **Show withdrawn** to see it again."),
+        ("Where do I keep scanned old registers, and should I upload or link them?",
+         "Use **📄 Scanned registers**: upload a PDF, PNG or JPG (up to 25 MB) or paste a Google Drive link. A link stores almost nothing in Supabase, so prefer it for large files."),
+        ("How do I add a Google Drive book to Study Materials?",
+         "In **Upload Materials → 🔗 Google Drive / external link**, paste the shareable link and add a chapter outline, one per line, for example `Ch 1 (pp. 1-24): Electrostatics, Gauss Law`. Students can then search topics inside the book. Only the link is stored, so it uses almost no space."),
+        ("How can I type Bengali questions without a Bengali keyboard?",
+         "In **Question Creator**, open **🔤 Bengali writing helper**. Use **⌨️ Phonetic typing** to write Bengali words in English letters (put English words or formulas in {curly braces}), or **🌐 Translate English → Bengali**. Translation and the optional Google word suggestions send your text to Google over the internet."),
     ]),
     ("🛡️ Administrators", [
         ("I forgot the admin password.",
@@ -5248,6 +5354,12 @@ FAQ = [
          "Records and files are stored in your Supabase project. Passwords and PINs are stored in scrambled form, sign-ins are locked after repeated mistakes, and automatic backups are kept. Download a backup now and then for extra safety."),
         ("How do backups and restore work?",
          "A backup is made automatically when the app is used and the last one is over 24 hours old; the latest 15 are kept. Restoring replaces all records with the backup (after taking a safety copy) and needs you to type RESTORE."),
+        ("Where are library records stored?",
+         "In the same Supabase project as the rest of the portal, under each department. Backups include library data."),
+        ("Can I manage the library of every department?",
+         "Yes. Select the department on **Home** and open **Department Library**: administrators have the same rights there as the department's faculty."),
+        ("How do I switch on AI summaries (study guides)?",
+         "Get a free key from Google AI Studio and add it as `GEMINI_API_KEY` in Streamlit Secrets (`GEMINI_MODEL` is optional). A guide is saved after it is first made, and there is a short wait between new ones to protect the free quota. Without a key, students see a basic extract."),
     ]),
 ]
 
