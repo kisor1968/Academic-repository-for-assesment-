@@ -995,6 +995,103 @@ BN = {
     "Yes. Select the department on **Home** and open **Department Library**: administrators have the same rights there as the department's faculty.": "হ্যাঁ। **হোম** পাতায় বিভাগ বেছে **বিভাগীয় গ্রন্থাগার** খুলুন: সেখানে অ্যাডমিনিস্ট্রেটরের অধিকার সেই বিভাগের শিক্ষকের মতোই।",
     "How do I switch on AI summaries (study guides)?": "AI সারসংক্ষেপ (স্টাডি গাইড) কীভাবে চালু করব?",
     "Get a free key from Google AI Studio and add it as `GEMINI_API_KEY` in Streamlit Secrets (`GEMINI_MODEL` is optional). A guide is saved after it is first made, and there is a short wait between new ones to protect the free quota. Without a key, students see a basic extract.": "Google AI Studio থেকে একটি বিনামূল্যের কী নিয়ে Streamlit Secrets-এ `GEMINI_API_KEY` নামে যোগ করুন (`GEMINI_MODEL` ঐচ্ছিক)। একটি গাইড প্রথমবার তৈরি হলে সংরক্ষিত থাকে, আর বিনামূল্যের কোটা বাঁচাতে নতুন গাইডের মাঝে অল্প অপেক্ষা করতে হয়। কী না থাকলে শিক্ষার্থীরা একটি সাধারণ সারাংশ দেখে।",
+    "Open **Feedback Survey** to rate your department's curriculum, teaching, evaluation and resources. It is anonymous: no name or roll number is stored.": "আপনার বিভাগের পাঠ্যক্রম, শিক্ষণ, মূল্যায়ন ও শিক্ষা-সম্পদ নিয়ে নম্বর দিতে **মতামত সমীক্ষা** খুলুন। এটি বেনামি: কোনো নাম বা রোল নম্বর সংরক্ষিত হয় না।",
+    "In **Question Creator**, add **Course Outcome(s)** (for example CO1, CO2) to each question. **Analytics → CO Attainment** then shows how well each outcome was achieved.": "**প্রশ্ন তৈরি**-তে প্রতিটি প্রশ্নে **কোর্স আউটকাম** (যেমন CO1, CO2) যোগ করুন। তারপর **বিশ্লেষণ → CO অর্জন**-এ দেখা যাবে প্রতিটি আউটকাম কতটা অর্জিত হয়েছে।",
+    "Open **Feedback Survey → Results & Action Taken** to see average ratings, read comments and record what the department did about the feedback.": "গড় রেটিং দেখতে, মন্তব্য পড়তে এবং মতামতের ভিত্তিতে বিভাগ কী করেছে তা লিখে রাখতে **মতামত সমীক্ষা → ফলাফল ও গৃহীত পদক্ষেপ** খুলুন।",
+    "Open **NAAC Evidence** to download a ready summary (PDF and CSV tables) of assessments, CO attainment, study materials, library and feedback for an academic year.": "একটি শিক্ষাবর্ষের মূল্যায়ন, CO অর্জন, অধ্যয়ন সামগ্রী, গ্রন্থাগার ও মতামতের তৈরি সারসংক্ষেপ (PDF ও CSV সারণি) নামাতে **NAAC প্রমাণ** খুলুন।",
+    "Is the feedback survey really anonymous?": "মতামত সমীক্ষা কি সত্যিই বেনামি?",
+    "Yes. Only your ratings, the kind of respondent you chose, your optional programme or semester and your written comments are saved. No name, roll number or login is stored.": "হ্যাঁ। শুধু আপনার রেটিং, আপনার বেছে নেওয়া উত্তরদাতার ধরন, ঐচ্ছিক কোর্স/সেমেস্টার এবং লিখিত মন্তব্য সংরক্ষিত হয়। কোনো নাম, রোল নম্বর বা লগইন সংরক্ষিত হয় না।",
+    "Can I fill the survey more than once?": "আমি কি সমীক্ষাটি একাধিকবার পূরণ করতে পারি?",
+    "The portal cannot tell anonymous responses apart, so please submit it once per semester. Faculty can remove duplicate or test entries.": "বেনামি উত্তরগুলিকে আলাদা করে চেনা যায় না, তাই অনুগ্রহ করে প্রতি সেমেস্টারে একবারই জমা দিন। শিক্ষকরা পুনরাবৃত্ত বা পরীক্ষামূলক উত্তর সরিয়ে দিতে পারেন।",
+    "How do I record Course Outcomes for a question?": "কোনো প্রশ্নের কোর্স আউটকাম কীভাবে নথিভুক্ত করব?",
+    "In **Question Creator**, type the outcome in **Course Outcome(s)**, for example `CO1` or `CO1, CO3`. You can edit it later. Older questions that have a tag such as CO3 in their Identifier are picked up automatically.": "**প্রশ্ন তৈরি**-তে **কোর্স আউটকাম** ঘরে আউটকাম লিখুন, যেমন `CO1` বা `CO1, CO3`। পরে সম্পাদনাও করা যায়। যেসব পুরনো প্রশ্নের শনাক্তকারীতে CO3-এর মতো ট্যাগ আছে সেগুলি নিজে থেকেই ধরা হয়।",
+    "How is CO attainment calculated?": "CO অর্জন কীভাবে হিসাব হয়?",
+    "A student meets the target for a CO when they score at least the target % (default 50) of the marks on all questions tagged with that CO. The CO level depends on the share of students who meet it: Level 3 at 70% or more, Level 2 at 60%, Level 1 at 50%. You can change all of these under **Analytics → CO Attainment**. Only finalised submissions are counted.": "কোনো CO-এর ট্যাগ-করা সব প্রশ্নের নম্বরের অন্তত লক্ষ্য শতাংশ (ডিফল্ট ৫০) পেলে শিক্ষার্থী সেই CO-র লক্ষ্য পূরণ করেছে ধরা হয়। CO-র স্তর নির্ভর করে লক্ষ্য পূরণকারী শিক্ষার্থীদের অনুপাতের ওপর: ৭০% বা বেশি হলে স্তর ৩, ৬০% হলে স্তর ২, ৫০% হলে স্তর ১। এগুলি **বিশ্লেষণ → CO অর্জন**-এ বদলানো যায়। শুধু চূড়ান্ত করা জমাগুলি গোনা হয়।",
+    "Where do I see the feedback results?": "মতামতের ফলাফল কোথায় দেখব?",
+    "Open **Feedback Survey** and choose **Results & Action Taken**. You see averages by area and by statement, written comments and a CSV download, and you can record the action taken.": "**মতামত সমীক্ষা** খুলে **ফলাফল ও গৃহীত পদক্ষেপ** বেছে নিন। সেখানে বিষয় ও বক্তব্য অনুযায়ী গড়, লিখিত মন্তব্য ও CSV ডাউনলোড পাবেন, এবং গৃহীত পদক্ষেপ লিখে রাখতে পারবেন।",
+    "What is on the NAAC Evidence page?": "NAAC প্রমাণ পাতায় কী আছে?",
+    "A summary for one academic year (July to June): assessments and pass percentages, question bank and CO attainment, study materials, library holdings and circulation, and feedback with the action taken. Download it as a PDF or as CSV tables in a ZIP file. It contains no student names or roll numbers and does not calculate a NAAC score.": "একটি শিক্ষাবর্ষের (জুলাই থেকে জুন) সারসংক্ষেপ: মূল্যায়ন ও পাসের হার, প্রশ্নভান্ডার ও CO অর্জন, অধ্যয়ন সামগ্রী, গ্রন্থাগারের সংগ্রহ ও ইস্যু, এবং মতামত ও গৃহীত পদক্ষেপ। এটি PDF হিসেবে বা ZIP ফাইলে CSV সারণি হিসেবে নামানো যায়। এতে কোনো শিক্ষার্থীর নাম বা রোল নম্বর নেই এবং এটি NAAC স্কোর হিসাব করে না।",
+    "Where is the feedback survey data stored?": "মতামত সমীক্ষার তথ্য কোথায় সংরক্ষিত হয়?",
+    "In the same Supabase project as the rest of the portal, under each department. Backups include it.": "পোর্টালের বাকি তথ্যের মতোই একই Supabase প্রকল্পে, প্রতিটি বিভাগের অধীনে। ব্যাকআপে এটিও থাকে।",
+    "📋 Feedback Survey": "📋 মতামত সমীক্ষা",
+    "📑 NAAC Evidence": "📑 NAAC প্রমাণ",
+    "{0} — structured, anonymous feedback on curriculum, teaching, evaluation and resources": "{0} — পাঠ্যক্রম, শিক্ষণ, মূল্যায়ন ও শিক্ষা-সম্পদ নিয়ে কাঠামোবদ্ধ, বেনামি মতামত",
+    "📝 Give Feedback": "📝 মতামত দিন",
+    "📊 Results & Action Taken": "📊 ফলাফল ও গৃহীত পদক্ষেপ",
+    "Thank you! Your feedback has been recorded anonymously.": "ধন্যবাদ! আপনার মতামত বেনামিভাবে নথিভুক্ত হয়েছে।",
+    "Submit another response": "আরেকটি উত্তর জমা দিন",
+    "Your answers are anonymous: no name or roll number is stored. Rate each statement from 1 (strongly disagree) to 5 (strongly agree).": "আপনার উত্তর বেনামি: কোনো নাম বা রোল নম্বর সংরক্ষিত হয় না। প্রতিটি বক্তব্যকে ১ (সম্পূর্ণ অসম্মত) থেকে ৫ (সম্পূর্ণ সম্মত) স্কেলে নম্বর দিন।",
+    "You are a": "আপনি একজন",
+    "Programme / semester (optional)": "কোর্স / সেমেস্টার (ঐচ্ছিক)",
+    "What do you like most about the department?": "বিভাগের কোন বিষয়টি আপনার সবচেয়ে ভালো লাগে?",
+    "What should be improved?": "কী কী উন্নতি হওয়া উচিত?",
+    "📨 Submit feedback": "📨 মতামত জমা দিন",
+    "Please rate all {0} statements ({1} still unanswered).": "অনুগ্রহ করে সব {0}টি বক্তব্যে নম্বর দিন ({1}টি বাকি)।",
+    "No feedback responses yet.": "এখনও কোনো মতামত জমা পড়েনি।",
+    "Responses": "উত্তর সংখ্যা",
+    "Overall satisfaction (average of 5)": "সামগ্রিক সন্তুষ্টি (৫-এর মধ্যে গড়)",
+    "Overall satisfied (4–5)": "সামগ্রিকভাবে সন্তুষ্ট (৪–৫)",
+    "**Responses by respondent type**": "**উত্তরদাতার ধরন অনুযায়ী উত্তর**",
+    "**Average rating by area (1–5)**": "**বিষয় অনুযায়ী গড় রেটিং (১–৫)**",
+    "📥 Download all responses (CSV)": "📥 সব উত্তর নামান (CSV)",
+    "💬 Comments": "💬 মন্তব্য",
+    "No written comments yet.": "এখনও কোনো লিখিত মন্তব্য নেই।",
+    "🗑️ Remove a response (spam or test entries)": "🗑️ একটি উত্তর সরান (বাজে বা পরীক্ষামূলক এন্ট্রি)",
+    "Select response": "উত্তর বেছে নিন",
+    "##### ✅ Action taken on feedback": "##### ✅ মতামতের ভিত্তিতে গৃহীত পদক্ষেপ",
+    "Record what the department did in response to the feedback. NAAC asks for the action-taken report.": "মতামতের প্রেক্ষিতে বিভাগ কী করেছে তা লিখে রাখুন। NAAC গৃহীত পদক্ষেপের প্রতিবেদন চায়।",
+    "Add an action-taken note": "গৃহীত পদক্ষেপের একটি নোট যোগ করুন",
+    "💾 Save note": "💾 নোট সংরক্ষণ করুন",
+    "Course Outcome(s) (optional)": "কোর্স আউটকাম (ঐচ্ছিক)",
+    "e.g. CO1, CO2": "যেমন CO1, CO2",
+    "Used for CO-attainment reports and NAAC evidence. Separate several outcomes with commas.": "CO অর্জন প্রতিবেদন ও NAAC প্রমাণের জন্য ব্যবহৃত হয়। একাধিক আউটকাম কমা দিয়ে আলাদা করুন।",
+    "🎯 CO Attainment": "🎯 CO অর্জন",
+    "##### 🎯 Course Outcome (CO) attainment": "##### 🎯 কোর্স আউটকাম (CO) অর্জন",
+    "Tag each question with its Course Outcome(s), for example CO1 or CO2, in the Question Creator. A student meets the target for a CO when they score at least the target % of the marks on the questions tagged with that CO; the CO level follows the share of students who meet the target.": "প্রশ্ন তৈরি পাতায় প্রতিটি প্রশ্নে তার কোর্স আউটকাম (যেমন CO1 বা CO2) ট্যাগ করুন। কোনো CO-তে ট্যাগ-করা প্রশ্নগুলির নম্বরের অন্তত লক্ষ্য শতাংশ পেলে শিক্ষার্থী সেই CO-র লক্ষ্য পূরণ করেছে ধরা হয়; CO-র স্তর লক্ষ্য পূরণকারী শিক্ষার্থীদের অনুপাত অনুযায়ী ঠিক হয়।",
+    "Target score per student (%)": "প্রতি শিক্ষার্থীর লক্ষ্য নম্বর (%)",
+    "Level 1 when students meeting target ≥ (%)": "লক্ষ্য পূরণকারী শিক্ষার্থী ≥ (%) হলে স্তর ১",
+    "Level 2 when ≥ (%)": "≥ (%) হলে স্তর ২",
+    "Level 3 when ≥ (%)": "≥ (%) হলে স্তর ৩",
+    "Questions tagged with a CO": "CO ট্যাগ-করা প্রশ্ন",
+    "No CO-tagged questions in the finalised submissions yet. Add Course Outcome(s) to your questions in the Question Creator.": "চূড়ান্ত জমাগুলিতে এখনও CO ট্যাগ-করা কোনো প্রশ্ন নেই। প্রশ্ন তৈরি পাতায় আপনার প্রশ্নে কোর্স আউটকাম যোগ করুন।",
+    "Level 3 = highest attainment, Level 0 = target not reached by the minimum share of students.": "স্তর ৩ = সর্বোচ্চ অর্জন, স্তর ০ = ন্যূনতম অনুপাতের শিক্ষার্থীও লক্ষ্যে পৌঁছায়নি।",
+    "📥 Download CO attainment (CSV)": "📥 CO অর্জন নামান (CSV)",
+    "Ready summaries of assessment, outcome, library, material and feedback records — for IQAC, AQAR and the SSR": "মূল্যায়ন, ফলাফল, গ্রন্থাগার, সামগ্রী ও মতামত নথির তৈরি সারসংক্ষেপ — IQAC, AQAR ও SSR-এর জন্য",
+    "This page only collects what the portal already holds. It supports your documentation but does not replace institution-wide data, and it does not calculate any NAAC score.": "এই পাতা শুধু পোর্টালে যা আছে তা একত্র করে। এটি আপনার নথিভুক্তিকে সহায়তা করে, প্রতিষ্ঠানব্যাপী তথ্যের বিকল্প নয়, এবং কোনো NAAC স্কোর হিসাব করে না।",
+    "Academic year (July–June)": "শিক্ষাবর্ষ (জুলাই–জুন)",
+    "All records": "সব নথি",
+    "🧭 Where this evidence fits (draft NAAC attributes)": "🧭 এই প্রমাণ কোথায় কাজে লাগে (খসড়া NAAC অ্যাট্রিবিউট)",
+    "Attribute names follow the draft Binary Accreditation framework; confirm them against the final NAAC manual.": "অ্যাট্রিবিউটের নাম খসড়া বাইনারি অ্যাক্রেডিটেশন কাঠামো অনুযায়ী; চূড়ান্ত NAAC ম্যানুয়ালের সঙ্গে মিলিয়ে নিন।",
+    "📄 Download evidence summary (PDF)": "📄 প্রমাণ সারসংক্ষেপ নামান (PDF)",
+    "🗂️ Download all tables (CSV in a ZIP)": "🗂️ সব সারণি নামান (ZIP-এ CSV)",
+    "PDF could not be built: {0}": "PDF তৈরি করা যায়নি: {0}",
+    "Strongly disagree": "সম্পূর্ণ অসম্মত",
+    "Disagree": "অসম্মত",
+    "Neutral": "নিরপেক্ষ",
+    "Agree": "সম্মত",
+    "Strongly agree": "সম্পূর্ণ সম্মত",
+    "Alumnus / Alumna": "প্রাক্তনী",
+    "Parent": "অভিভাবক",
+    "Employer": "নিয়োগকর্তা",
+    "Curriculum": "পাঠ্যক্রম",
+    "Teaching & learning": "শিক্ষণ ও শিখন",
+    "Evaluation": "মূল্যায়ন",
+    "Learning resources": "শিক্ষা-সম্পদ",
+    "Support & environment": "সহায়তা ও পরিবেশ",
+    "Overall": "সামগ্রিক",
+    "The syllabus is relevant to current needs and real-life applications of the subject.": "পাঠ্যক্রম বর্তমান প্রয়োজন ও বিষয়টির বাস্তব প্রয়োগের সঙ্গে প্রাসঙ্গিক।",
+    "What I am expected to learn (course outcomes) is explained clearly at the start.": "আমাকে কী শিখতে হবে (কোর্সের প্রত্যাশিত ফলাফল) তা শুরুতেই স্পষ্টভাবে জানানো হয়।",
+    "Teachers explain concepts clearly and complete the syllabus on time.": "শিক্ষকরা বিষয়বস্তু স্পষ্টভাবে বোঝান এবং যথাসময়ে পাঠ্যক্রম শেষ করেন।",
+    "Teachers use ICT tools, practicals and real-life examples to teach.": "শিক্ষকরা পড়াতে আইসিটি সরঞ্জাম, ব্যবহারিক ও বাস্তব উদাহরণ ব্যবহার করেন।",
+    "Teachers are approachable and give timely guidance and mentoring.": "শিক্ষকরা সহজে যোগাযোগযোগ্য এবং সময়মতো দিকনির্দেশনা ও পরামর্শ দেন।",
+    "Tests and assessments are fair and match what was taught.": "পরীক্ষা ও মূল্যায়ন ন্যায্য এবং যা পড়ানো হয়েছে তার সঙ্গে সামঞ্জস্যপূর্ণ।",
+    "Marks, remarks and feedback are given on time and are transparent.": "নম্বর, মন্তব্য ও প্রতিক্রিয়া সময়মতো ও স্বচ্ছভাবে দেওয়া হয়।",
+    "Study materials provided by the department are adequate and easy to find.": "বিভাগ থেকে দেওয়া অধ্যয়ন সামগ্রী যথেষ্ট এবং সহজে খুঁজে পাওয়া যায়।",
+    "Library books and resources are adequate and well managed.": "গ্রন্থাগারের বই ও সম্পদ যথেষ্ট এবং সুপরিচালিত।",
+    "Laboratory, classroom and computing facilities support my learning.": "ল্যাবরেটরি, শ্রেণিকক্ষ ও কম্পিউটার সুবিধা আমার শেখায় সহায়ক।",
+    "The department is supportive and inclusive, and complaints are handled fairly.": "বিভাগ সহায়ক ও অন্তর্ভুক্তিমূলক, এবং অভিযোগ ন্যায্যভাবে নিষ্পত্তি করা হয়।",
+    "I am encouraged to take part in co-curricular and skill-building activities.": "সহ-পাঠক্রমিক ও দক্ষতা-নির্মাণমূলক কার্যক্রমে অংশ নিতে আমাকে উৎসাহ দেওয়া হয়।",
+    "Overall, I am satisfied with the quality of education in this department.": "সামগ্রিকভাবে, এই বিভাগের শিক্ষার মানে আমি সন্তুষ্ট।",
 }
 
 BN_PATTERNS = [
@@ -1093,6 +1190,7 @@ def normalize_question(q):
     q["max_marks"] = float(q.get("max_marks") or DEFAULT_MARKS.get(q["type"], 1.0))
     q.setdefault("options", [])
     q.setdefault("answer", "")
+    q["co"] = str(q.get("co") or "")
     return q
 
 
@@ -1122,6 +1220,77 @@ def totals(sub):
 def norm_roll(roll):
     """Roll numbers are compared ignoring spaces and case."""
     return re.sub(r"\s+", "", str(roll)).upper()
+
+
+# ---- Course Outcomes (CO): tagging and attainment ---------------------------------------------
+_CO_RX = re.compile(r"\bCO\s*-?\s*(\d{1,2})\b", re.I)
+CO_DEFAULT_CUTS = (50.0, 60.0, 70.0)      # % of students meeting the target for level 1 / 2 / 3
+
+
+def _co_from_text(raw):
+    tags = []
+    raw = re.sub(r"\bCO\s*-?\s*(\d)", r"CO\1", str(raw or ""), flags=re.I)      # "CO 2" / "co-2" -> "CO2"
+    for part in re.split(r"[,;/&\s]+", raw.strip()):
+        part = part.strip()
+        if not part:
+            continue
+        m = re.fullmatch(r"(?:CO)?-?(\d{1,2})", part, re.I)
+        tags.append(f"CO{int(m.group(1))}" if m else part.upper())
+    return tags
+
+
+def co_tags(q, bank=None):
+    """Course-outcome tags of a question: its CO field, else 'CO3'-style text in its identifier,
+    else (for papers made before CO tagging existed) the same question in the current bank."""
+    tags = _co_from_text(q.get("co")) or [f"CO{int(n)}" for n in _CO_RX.findall(str(q.get("identifier") or ""))]
+    if not tags and bank:
+        b = bank.get(q.get("id"))
+        if b is not None and b is not q:
+            tags = _co_from_text(b.get("co")) or [f"CO{int(n)}" for n in _CO_RX.findall(str(b.get("identifier") or ""))]
+    return list(dict.fromkeys(tags))
+
+
+def compute_co_attainment(subs, bank_questions=(), threshold=50.0, cuts=CO_DEFAULT_CUTS):
+    """CO attainment from finalised submissions.
+    A student MEETS the target for a CO when they score >= `threshold` % of the marks of the questions tagged
+    with that CO. The CO level is 3 / 2 / 1 / 0 from the share of students who meet the target (cuts).
+    Returns (rows, tagged_question_instances, all_question_instances)."""
+    bank = {q.get("id"): q for q in bank_questions}
+    c1, c2, c3 = sorted(float(c) for c in cuts)
+    per, tagged, total = {}, 0, 0
+    for sub in subs:
+        if sub.get("status") != "finalized":
+            continue
+        marks = sub.get("marks", {})
+        roll = norm_roll(sub.get("roll_no", ""))
+        for q in sub.get("paper", []):
+            total += 1
+            tags = co_tags(q, bank)
+            mx = float(q.get("max_marks") or 0)
+            if not tags or mx <= 0:
+                continue
+            tagged += 1
+            got = max(0.0, min(float(marks.get(str(q.get("id")), 0) or 0), mx))
+            for t in tags:
+                d = per.setdefault(t, {"qs": set(), "stud": {}})
+                d["qs"].add(f"Q{q.get('number')}")
+                g = d["stud"].setdefault(roll, [0.0, 0.0])
+                g[0] += got
+                g[1] += mx
+    rows = []
+    for t in sorted(per, key=natural_key):
+        d = per[t]
+        pcts = [g[0] / g[1] * 100 for g in d["stud"].values() if g[1] > 0]
+        n = len(pcts)
+        if not n:
+            continue
+        meeting = sum(p >= threshold for p in pcts)
+        share = meeting / n * 100
+        level = 3 if share >= c3 else 2 if share >= c2 else 1 if share >= c1 else 0
+        rows.append({"CO": t, "Questions": ", ".join(sorted(d["qs"], key=natural_key)), "Students": n,
+                     "Avg %": round(sum(pcts) / n, 1), "Students meeting target": meeting,
+                     "% meeting target": round(share, 1), "Attainment level": level})
+    return rows, tagged, total
 
 
 # ======================================================================
@@ -2094,6 +2263,27 @@ class DeptStore:
             return None
 
     # ---------------- attempts (start time of a timed test, so a refresh cannot restart the clock) ----------------
+    # ---------------- structured feedback survey (anonymous) + action taken ----------------
+    def feedback_responses(self):
+        """[(key, response)] newest first."""
+        return sorted(self.b.docs(f"departments/{self.slug}/feedback/"), key=lambda kv: kv[0], reverse=True)
+
+    def add_feedback(self, resp):
+        key = f"departments/{self.slug}/feedback/{now():%Y%m%d%H%M%S%f}-{secrets.token_hex(2)}"
+        with _LOCK:
+            self.b.put(key, resp)
+        return key
+
+    def delete_feedback(self, key):
+        if key.startswith(f"departments/{self.slug}/feedback/"):
+            self.b.delete(key)
+
+    def feedback_actions(self):
+        return self.b.get(f"departments/{self.slug}/feedback_actions", []) or []
+
+    def save_feedback_actions(self, notes):
+        self.b.put(f"departments/{self.slug}/feedback_actions", notes)
+
     def _akey(self, tid, roll):
         return f"{self._aprefix}{tid}__{slugify(roll)}"
 
@@ -2615,6 +2805,9 @@ P_FAQ = "❓ FAQ"
 P_REVIEWS = "⭐ Reviews & Feedback"
 
 P_LIBRARY = "📖 Department Library"
+P_SURVEY = "📋 Feedback Survey"
+P_NAAC = "📑 NAAC Evidence"
+TEACHER_PAGES.add(P_NAAC)
 
 
 def render_footer():
@@ -3902,7 +4095,8 @@ def _final_submit(store, t, questions, auto=False):
     deadline = attempt_deadline(t, parse_dt(ss["stu_started"]))
     late = bool(deadline and now() > deadline + timedelta(seconds=LATE_GRACE_SECONDS))
     pin = None if student else f"{secrets.randbelow(10 ** 6):06d}"
-    paper = [{k: q[k] for k in ("id", "number", "identifier", "type", "question", "options", "answer", "max_marks")}
+    paper = [{**{k: q[k] for k in ("id", "number", "identifier", "type", "question", "options", "answer", "max_marks")},
+              "co": q.get("co", "")}
              for q in sorted(questions, key=lambda q: natural_key(q["number"]))]
     marks, answers = {}, {}
     for q in questions:
@@ -5366,6 +5560,7 @@ GUIDE = {
         "Open **Department Library** to search your department's catalogue by title, author, accession number or ISBN. Use the category filter or **Available only** to narrow the list. Books marked **Digital Copy** can be searched chapter by chapter.",
         "Sign in with your roll number and PIN, then open **My Loans** in the library to see your borrowed books, due dates and fines. Books are issued and returned by faculty only.",
         "The **Scanned registers** tab in the library shows scanned copies of the department's old paper registers.",
+        "Open **Feedback Survey** to rate your department's curriculum, teaching, evaluation and resources. It is anonymous: no name or roll number is stored.",
     ],
     "teacher": [
         "Select your department on **Home**, open **Faculty Login** and sign in with the username and temporary password from the administrator. Choose a new password when asked.",
@@ -5381,6 +5576,9 @@ GUIDE = {
         "**Department Library → ➕ Add / Accession:** add books one by one (leave the accession number blank to get the next one automatically) or import many from a CSV. You can link a book to its digital copy in Study Materials.",
         "**Department Library → 🔄 Issue & Return:** issue a book to a student (from the class list), faculty/staff or another member, then renew, return or mark it lost under **Active loans**.",
         "**💰 Fines** lists overdue loans and lets you record payments. **📄 Scanned registers** keeps scans or Drive links of old registers, and **📊 Library Reports** shows totals, most issued titles and a downloadable circulation log.",
+        "In **Question Creator**, add **Course Outcome(s)** (for example CO1, CO2) to each question. **Analytics → CO Attainment** then shows how well each outcome was achieved.",
+        "Open **Feedback Survey → Results & Action Taken** to see average ratings, read comments and record what the department did about the feedback.",
+        "Open **NAAC Evidence** to download a ready summary (PDF and CSV tables) of assessments, CO attainment, study materials, library and feedback for an academic year.",
         "Sign out from **Account** when you finish, especially on a shared computer.",
     ],
     "admin": [
@@ -5437,6 +5635,10 @@ FAQ = [
          "The book also exists in **Study Materials**. Press **🔎 Search Chapters & Summarise** below the catalogue to look for a topic inside it."),
         ("What are the scanned registers in the library?",
          "Scans or photos of the department's old paper registers (accession, issue/return, fines, stock verification). Faculty upload them and everyone can view them; some are Google Drive links."),
+        ("Is the feedback survey really anonymous?",
+         "Yes. Only your ratings, the kind of respondent you chose, your optional programme or semester and your written comments are saved. No name, roll number or login is stored."),
+        ("Can I fill the survey more than once?",
+         "The portal cannot tell anonymous responses apart, so please submit it once per semester. Faculty can remove duplicate or test entries."),
         ("How do I find a topic inside a book or my notes?",
          "In **Study Materials**, open **🔎 Find a Chapter or Topic Inside Books & Materials**, type a keyword (for example Gauss law) and open a result. Only indexed materials are searched. If a file is not indexed yet, open it and press **📇 Index this material for chapter search**. Google Drive books can be searched only when a teacher has added a chapter outline or indexed them."),
         ("How do I get a summary and worked examples of a chapter?",
@@ -5475,6 +5677,14 @@ FAQ = [
          "In **Upload Materials → 🔗 Google Drive / external link**, paste the shareable link and add a chapter outline, one per line, for example `Ch 1 (pp. 1-24): Electrostatics, Gauss Law`. Students can then search topics inside the book. Only the link is stored, so it uses almost no space."),
         ("How can I type Bengali questions without a Bengali keyboard?",
          "In **Question Creator**, open **🔤 Bengali writing helper**. Use **⌨️ Phonetic typing** to write Bengali words in English letters (put English words or formulas in {curly braces}), or **🌐 Translate English → Bengali**. Translation and the optional Google word suggestions send your text to Google over the internet."),
+        ("How do I record Course Outcomes for a question?",
+         "In **Question Creator**, type the outcome in **Course Outcome(s)**, for example `CO1` or `CO1, CO3`. You can edit it later. Older questions that have a tag such as CO3 in their Identifier are picked up automatically."),
+        ("How is CO attainment calculated?",
+         "A student meets the target for a CO when they score at least the target % (default 50) of the marks on all questions tagged with that CO. The CO level depends on the share of students who meet it: Level 3 at 70% or more, Level 2 at 60%, Level 1 at 50%. You can change all of these under **Analytics → CO Attainment**. Only finalised submissions are counted."),
+        ("Where do I see the feedback results?",
+         "Open **Feedback Survey** and choose **Results & Action Taken**. You see averages by area and by statement, written comments and a CSV download, and you can record the action taken."),
+        ("What is on the NAAC Evidence page?",
+         "A summary for one academic year (July to June): assessments and pass percentages, question bank and CO attainment, study materials, library holdings and circulation, and feedback with the action taken. Download it as a PDF or as CSV tables in a ZIP file. It contains no student names or roll numbers and does not calculate a NAAC score."),
     ]),
     ("🛡️ Administrators", [
         ("I forgot the admin password.",
@@ -5489,6 +5699,8 @@ FAQ = [
          "Yes. Select the department on **Home** and open **Department Library**: administrators have the same rights there as the department's faculty."),
         ("How do I switch on AI summaries (study guides)?",
          "Get a free key from Google AI Studio and add it as `GEMINI_API_KEY` in Streamlit Secrets (`GEMINI_MODEL` is optional). A guide is saved after it is first made, and there is a short wait between new ones to protect the free quota. Without a key, students see a basic extract."),
+        ("Where is the feedback survey data stored?",
+         "In the same Supabase project as the rest of the portal, under each department. Backups include it."),
     ]),
 ]
 
@@ -5898,6 +6110,8 @@ def _add_section(store):
     marks = c3.number_input(tr("Max Marks"), min_value=0.5, max_value=100.0, step=0.5,
                             value=DEFAULT_MARKS[qtype], key=k(f"nmarks_{qtype}"), format="%.1f")
 
+    co = st.text_input(tr("Course Outcome(s) (optional)"), placeholder=tr("e.g. CO1, CO2"), key=k("nco"),
+                       help=tr("Used for CO-attainment reports and NAAC evidence. Separate several outcomes with commas."))
     _math_input_help()
     prompt = st.text_area(tr("Question Prompt"), placeholder=tr("Enter question text…"), key=k("nprompt"),
                           height=160, help="Enter ordinary text and LaTeX math in the same field.")
@@ -5945,7 +6159,7 @@ def _add_section(store):
             store.add_question({
                 "number": number.strip(), "identifier": identifier.strip(), "type": qtype,
                 "question": combined_prompt, "options": options if qtype == "mcq" else [],
-                "answer": answer.strip(), "max_marks": float(marks),
+                "answer": answer.strip(), "max_marks": float(marks), "co": co.strip(),
             })
             ss["form_success"] = f"Saved Question {number.strip()} ({marks:g} marks)."
             ss["new_q_ver"] = ver + 1
@@ -5963,7 +6177,7 @@ def _bank_overview(store):
     c2.metric(tr("Total Marks"), f"{sum(q['max_marks'] for q in qs):.1f}")
     c3.metric(tr("MCQs"), sum(q["type"] == "mcq" for q in qs))
     df = pd.DataFrame([{
-        "No.": q["number"], "Identifier": q["identifier"], "Type": q["type"].upper(),
+        "No.": q["number"], "Identifier": q["identifier"], "CO": ", ".join(co_tags(q)), "Type": q["type"].upper(),
         "Marks": q["max_marks"], "Question": q["question"][:90] + ("…" if len(q["question"]) > 90 else ""),
     } for q in qs])
     show_df(df)
@@ -5983,6 +6197,7 @@ def _edit_section(store, qs):
         number = c1.text_input(tr("Question No."), value=q["number"])
         identifier = c2.text_input(tr("Identifier / Topic"), value=q["identifier"])
         marks = c3.number_input(tr("Max Marks"), min_value=0.5, max_value=100.0, step=0.5, value=float(q["max_marks"]), format="%.1f")
+        co = st.text_input(tr("Course Outcome(s) (optional)"), value=q.get("co", ""))
         st.caption("LaTeX mathematics is supported: use `$x^2$`, `\\frac{a}{b}`, `\\sqrt{x}`, `\\int`, `\\alpha`, or `$$ ... $$` for display equations.")
         prompt = st.text_area(tr("Prompt"), value=q["question"], height=160)
         opts_text = None
@@ -6006,7 +6221,7 @@ def _edit_section(store, qs):
             data = [dict(x) for x in store.raw_questions()]
             for x in data:
                 if x["id"] == q["id"]:
-                    x.update(number=number.strip(), identifier=identifier.strip(), max_marks=float(marks),
+                    x.update(number=number.strip(), identifier=identifier.strip(), max_marks=float(marks), co=co.strip(),
                              question=prompt.strip(), answer=answer.strip(), options=options)
             store.save_questions(data)
             ss["form_success"] = f"Updated Question {number.strip()}."
@@ -7131,6 +7346,27 @@ def _kpis(df, total_subs):
     c5.metric(tr("Pass rate"), f"{(df['Result'] == 'PASS').mean() * 100:.0f}%")
 
 
+def _co_attainment_tab(store, subs):
+    st.markdown(tr("##### 🎯 Course Outcome (CO) attainment"))
+    st.caption(tr("Tag each question with its Course Outcome(s), for example CO1 or CO2, in the Question Creator. A student meets the target for a CO when they score at least the target % of the marks on the questions tagged with that CO; the CO level follows the share of students who meet the target."))
+    c1, c2, c3, c4 = st.columns(4)
+    target = c1.number_input(tr("Target score per student (%)"), 0.0, 100.0, 50.0, 5.0, key="co_target")
+    cut1 = c2.number_input(tr("Level 1 when students meeting target ≥ (%)"), 0.0, 100.0, CO_DEFAULT_CUTS[0], 5.0, key="co_cut1")
+    cut2 = c3.number_input(tr("Level 2 when ≥ (%)"), 0.0, 100.0, CO_DEFAULT_CUTS[1], 5.0, key="co_cut2")
+    cut3 = c4.number_input(tr("Level 3 when ≥ (%)"), 0.0, 100.0, CO_DEFAULT_CUTS[2], 5.0, key="co_cut3")
+    rows, tagged, total = compute_co_attainment(subs, store.questions(), target, (cut1, cut2, cut3))
+    st.metric(tr("Questions tagged with a CO"), f"{tagged} / {total}")
+    if not rows:
+        st.info(tr("No CO-tagged questions in the finalised submissions yet. Add Course Outcome(s) to your questions in the Question Creator."))
+        return
+    df = pd.DataFrame(rows)
+    show_df(df)
+    st.bar_chart(df.set_index("CO")["% meeting target"], color="#00e5ff")
+    st.caption(tr("Level 3 = highest attainment, Level 0 = target not reached by the minimum share of students."))
+    st.download_button(tr("📥 Download CO attainment (CSV)"), df.to_csv(index=False).encode("utf-8-sig"),
+                       file_name=f"{store.slug}_co_attainment.csv", mime="text/csv")
+
+
 def _department_view(store):
     subs = store.submissions()
     if not subs:
@@ -7154,7 +7390,9 @@ def _department_view(store):
         return
     _kpis(df, len(subs))
 
-    t_dist, t_q, t_students, t_cmp = st.tabs([tr("📈 Score Distribution"), tr("🧩 Question Analysis"), tr("🏅 Student Records"), tr("📉 Test Comparison")])
+    t_dist, t_q, t_students, t_cmp, t_co = st.tabs([tr("📈 Score Distribution"), tr("🧩 Question Analysis"), tr("🏅 Student Records"), tr("📉 Test Comparison"), tr("🎯 CO Attainment")])
+    with t_co:
+        _co_attainment_tab(store, subs)
     with t_cmp:
         if df_all["Test"].nunique() < 2:
             st.info(tr("Comparison appears once two or more tests have finalised results."))
@@ -7236,6 +7474,408 @@ def render_analytics(store, user):
 
 
 # ======================================================================
+# VIEWS/QUALITY — Structured feedback survey and NAAC evidence summary (IQAC / AQAR / SSR support).
+# ======================================================================
+SURVEY_RESPONDENTS = ["Student", "Alumnus / Alumna", "Teacher", "Parent", "Employer"]
+SURVEY_SCALE = {1: "Strongly disagree", 2: "Disagree", 3: "Neutral", 4: "Agree", 5: "Strongly agree"}
+SURVEY_ITEMS = [
+    ("Curriculum", [
+        ("cur1", "The syllabus is relevant to current needs and real-life applications of the subject."),
+        ("cur2", "What I am expected to learn (course outcomes) is explained clearly at the start."),
+    ]),
+    ("Teaching & learning", [
+        ("tl1", "Teachers explain concepts clearly and complete the syllabus on time."),
+        ("tl2", "Teachers use ICT tools, practicals and real-life examples to teach."),
+        ("tl3", "Teachers are approachable and give timely guidance and mentoring."),
+    ]),
+    ("Evaluation", [
+        ("ev1", "Tests and assessments are fair and match what was taught."),
+        ("ev2", "Marks, remarks and feedback are given on time and are transparent."),
+    ]),
+    ("Learning resources", [
+        ("lr1", "Study materials provided by the department are adequate and easy to find."),
+        ("lr2", "Library books and resources are adequate and well managed."),
+        ("lr3", "Laboratory, classroom and computing facilities support my learning."),
+    ]),
+    ("Support & environment", [
+        ("se1", "The department is supportive and inclusive, and complaints are handled fairly."),
+        ("se2", "I am encouraged to take part in co-curricular and skill-building activities."),
+    ]),
+    ("Overall", [
+        ("ov1", "Overall, I am satisfied with the quality of education in this department."),
+    ]),
+]
+
+
+def survey_stats(docs):
+    """docs = [(key, response)] -> rows [Category, Statement, Responses, Average (1-5), Agree %]."""
+    rows = []
+    for cat, items in SURVEY_ITEMS:
+        for iid, text in items:
+            vals = [int(r["ratings"][iid]) for _, r in docs if iid in (r.get("ratings") or {})]
+            if vals:
+                rows.append([cat, text, len(vals), round(sum(vals) / len(vals), 2),
+                             round(sum(v >= 4 for v in vals) / len(vals) * 100, 1)])
+    return rows
+
+
+def render_survey(store, user):
+    banner(tr("📋 Feedback Survey"), trf("{0} — structured, anonymous feedback on curriculum, teaching, evaluation and resources", store.dept))
+    if can_manage(user, store.dept):
+        t_form, t_res = st.tabs([tr("📝 Give Feedback"), tr("📊 Results & Action Taken")])
+        with t_form:
+            _survey_form(store)
+        with t_res:
+            _survey_results(store, user)
+    else:
+        _survey_form(store)
+
+
+def _survey_form(store):
+    done_key = f"fb_done_{store.slug}"
+    if ss.get(done_key):
+        st.success(tr("Thank you! Your feedback has been recorded anonymously."))
+        if st.button(tr("Submit another response"), key="fb_again"):
+            ss[done_key] = False
+            ss["fb_ver"] = ss.get("fb_ver", 0) + 1
+            st.rerun()
+        return
+    ver = ss.setdefault("fb_ver", 0)
+    st.caption(tr("Your answers are anonymous: no name or roll number is stored. Rate each statement from 1 (strongly disagree) to 5 (strongly agree)."))
+    st.caption(" · ".join(f"{n} = {tr(label)}" for n, label in SURVEY_SCALE.items()))
+    with st.form(f"fb_form_{store.slug}_{ver}"):
+        c1, c2 = st.columns(2)
+        who = c1.selectbox(tr("You are a"), SURVEY_RESPONDENTS, format_func=tr)
+        programme = c2.text_input(tr("Programme / semester (optional)"), max_chars=60)
+        answers = {}
+        for cat, items in SURVEY_ITEMS:
+            st.markdown(f"**{tr(cat)}**")
+            for iid, text in items:
+                answers[iid] = st.radio(tr(text), [1, 2, 3, 4, 5], index=None, horizontal=True, key=f"fb_{ver}_{iid}")
+        liked = st.text_area(tr("What do you like most about the department?"), max_chars=500)
+        improve = st.text_area(tr("What should be improved?"), max_chars=500)
+        send = st.form_submit_button(tr("📨 Submit feedback"), type="primary", **STRETCH)
+    if send:
+        missing = [i for i, v in answers.items() if v is None]
+        if missing:
+            st.error(trf("Please rate all {0} statements ({1} still unanswered).", len(answers), len(missing)))
+            return
+        store.add_feedback({"respondent": who, "programme": _clean_text(programme, 60),
+                            "ratings": {i: int(v) for i, v in answers.items()},
+                            "liked": _clean_text(liked, 500), "improve": _clean_text(improve, 500),
+                            "created": now_str()})
+        ss[done_key] = True
+        st.rerun()
+
+
+def _survey_results(store, user):
+    docs = store.feedback_responses()
+    if not docs:
+        st.info(tr("No feedback responses yet."))
+    else:
+        rows = survey_stats(docs)
+        df = pd.DataFrame(rows, columns=["Category", "Statement", "Responses", "Average (1-5)", "Agree %"])
+        ov = df[df["Category"] == "Overall"]
+        c1, c2, c3 = st.columns(3)
+        c1.metric(tr("Responses"), len(docs))
+        if len(ov):
+            c2.metric(tr("Overall satisfaction (average of 5)"), f"{ov['Average (1-5)'].iloc[0]:.2f}")
+            c3.metric(tr("Overall satisfied (4–5)"), f"{ov['Agree %'].iloc[0]:.0f}%")
+        who = pd.Series([r.get("respondent", "—") for _, r in docs]).value_counts()
+        st.markdown(tr("**Responses by respondent type**"))
+        st.bar_chart(who, color="#7b2ff7")
+        st.markdown(tr("**Average rating by area (1–5)**"))
+        st.bar_chart(df.groupby("Category", sort=False)["Average (1-5)"].mean().round(2), color="#00e5ff")
+        shown = df.copy()
+        shown["Category"] = shown["Category"].map(tr)
+        shown["Statement"] = shown["Statement"].map(tr)
+        show_df(shown)
+        flat = []
+        for key, r in sorted(docs, key=lambda kv: kv[0]):
+            row = {"Date": r.get("created", ""), "Respondent": r.get("respondent", ""), "Programme": r.get("programme", "")}
+            row.update({iid: (r.get("ratings") or {}).get(iid, "") for _, items in SURVEY_ITEMS for iid, _ in items})
+            row["Liked"], row["Improve"] = r.get("liked", ""), r.get("improve", "")
+            flat.append(row)
+        st.download_button(tr("📥 Download all responses (CSV)"), pd.DataFrame(flat).to_csv(index=False).encode("utf-8-sig"),
+                           file_name=f"{store.slug}_feedback.csv", mime="text/csv")
+        with st.expander(tr("💬 Comments")):
+            any_comment = False
+            for key, r in docs:
+                if r.get("liked") or r.get("improve"):
+                    any_comment = True
+                    st.markdown(f"**{r.get('created', '')[:10]} · {tr(r.get('respondent', ''))}**")
+                    if r.get("liked"):
+                        st.markdown(f"👍 {r['liked']}")
+                    if r.get("improve"):
+                        st.markdown(f"🔧 {r['improve']}")
+            if not any_comment:
+                st.caption(tr("No written comments yet."))
+        with st.expander(tr("🗑️ Remove a response (spam or test entries)")):
+            labels = {f"{r.get('created', '')} · {r.get('respondent', '')}": k for k, r in docs[:100]}
+            pick = st.selectbox(tr("Select response"), list(labels), key="fb_del_pick")
+            sure = st.checkbox(tr("Confirm deletion"), key="fb_del_ok")
+            if st.button(tr("🗑️ Delete"), key="fb_del_btn") and sure:
+                store.delete_feedback(labels[pick])
+                st.rerun()
+    st.markdown(tr("##### ✅ Action taken on feedback"))
+    st.caption(tr("Record what the department did in response to the feedback. NAAC asks for the action-taken report."))
+    notes = store.feedback_actions()
+    for n in reversed(notes):
+        st.markdown(f"- **{n.get('date', '')}** — {n.get('note', '')} _({n.get('by', '')})_")
+    with st.form("fb_action_form", clear_on_submit=True):
+        note = st.text_area(tr("Add an action-taken note"), max_chars=500)
+        if st.form_submit_button(tr("💾 Save note"), **STRETCH) and note.strip():
+            notes.append({"date": now_str()[:10], "note": _clean_text(note, 500), "by": user["username"]})
+            store.save_feedback_actions(notes)
+            st.rerun()
+
+
+# ---------------------------------------------------------------- NAAC evidence
+def _academic_years(n=6):
+    d = now()
+    start = d.year if d.month >= 7 else d.year - 1
+    return [f"{y}-{str(y + 1)[-2:]}" for y in range(start, start - n, -1)] + ["all"]
+
+
+def _year_bounds(label):
+    if label == "all":
+        return "0000-00-00", "9999-12-31"
+    y = int(label[:4])
+    return f"{y}-07-01", f"{y + 1}-06-30"
+
+
+def build_naac_evidence(store, year_label):
+    """Collect evidence from the portal's own records for one academic year (July-June).
+    -> {"year", "dept", "sections": [{"title", "kpis": [(label, value)], "tables": [(name, headers, rows)]}]}"""
+    from collections import Counter
+    lo, hi = _year_bounds(year_label)
+    in_year = lambda ts: bool(ts) and lo <= str(ts)[:10] <= hi
+    sections = []
+
+    # ---- 1. assessments and evaluation
+    subs = [x for x in store.submissions() if in_year(x.get("timestamp"))]
+    fin = [x for x in subs if x.get("status") == "finalized"]
+    tot = [totals(x) for x in fin]
+    avg = sum(t["percent"] for t in tot) / len(tot) if tot else 0.0
+    pass_pct = sum(t["passed"] for t in tot) / len(tot) * 100 if tot else 0.0
+    by_test = {}
+    for x in fin:
+        by_test.setdefault((x.get("test_id") or "-", x.get("test_title") or "—"), []).append(x)
+    test_rows = []
+    for (_, title), lst in sorted(by_test.items(), key=lambda kv: min(v["timestamp"] for v in kv[1])):
+        tl = [totals(v) for v in lst]
+        test_rows.append([title, min(v["timestamp"] for v in lst)[:10], len({norm_roll(v.get("roll_no", "")) for v in lst}),
+                          round(sum(t["percent"] for t in tl) / len(tl), 1), round(sum(t["passed"] for t in tl) / len(tl) * 100, 1)])
+    grade_counts = Counter(t["grade"] for t in tot)
+    sections.append({
+        "title": "1. Online assessments and evaluation",
+        "kpis": [("Tests held", len({x.get("test_id") or "-" for x in subs})), ("Submissions", len(subs)),
+                 ("Students assessed", len({norm_roll(x.get("roll_no", "")) for x in subs})), ("Evaluated and finalised", len(fin)),
+                 ("Average score %", round(avg, 1)), ("Pass %", round(pass_pct, 1))],
+        "tables": [("Test-wise results", ["Test", "First submission", "Students", "Average %", "Pass %"], test_rows),
+                   ("Grade distribution", ["Grade", "Students"], [[g, grade_counts.get(g, 0)] for g in GRADES])],
+    })
+
+    # ---- 2. question bank and course outcomes
+    qs = store.questions()
+    by_type = Counter(q["type"] for q in qs)
+    cos = sorted({t for q in qs for t in co_tags(q)}, key=natural_key)
+    co_rows_d, tagged, total_q = compute_co_attainment(fin, qs)
+    co_headers = ["CO", "Questions", "Students", "Avg %", "Students meeting target", "% meeting target", "Attainment level"]
+    sections.append({
+        "title": "2. Question bank and Course Outcome (CO) attainment",
+        "kpis": [("Questions in bank", len(qs)), ("Tagged with a CO", sum(bool(co_tags(q)) for q in qs)), ("Distinct COs", len(cos)),
+                 ("MCQ / Short / Long / Code", " / ".join(str(by_type.get(t, 0)) for t in ("mcq", "short", "long", "code")))],
+        "tables": [("CO attainment (target 50% of CO marks; level 1 / 2 / 3 at 50 / 60 / 70% of students meeting it)",
+                    co_headers, [[r[h] for h in co_headers] for r in co_rows_d])],
+    })
+
+    # ---- 3. study materials
+    mats = store.materials()
+    cat_counts = Counter(m.get("category", "—") for m in mats)
+    sections.append({
+        "title": "3. Study materials repository",
+        "kpis": [("Items in repository", len(mats)), (f"Added in {year_label}" if year_label != "all" else "Added (all time)",
+                                                       sum(in_year(m.get("uploaded_at")) for m in mats))],
+        "tables": [("Items by folder", ["Folder", "Items"], [[k, v] for k, v in sorted(cat_counts.items())])],
+    })
+
+    # ---- 4. library
+    cat = [b for b in store.library_catalogue() if b.get("status") != "withdrawn"]
+    issues = store.library_issues()
+    iss_y = [i for i in issues if in_year(i.get("issued_at"))]
+    active = [i for i in issues if i.get("status") == "issued"]
+    overdue = 0
+    for i in active:
+        due = parse_dt(i.get("due_at"))
+        if due is not None and due < now():
+            overdue += 1
+    title_of = {b.get("id"): b.get("title", "") for b in store.library_catalogue()}
+    top = Counter(title_of.get(i.get("book_id"), "—") for i in iss_y).most_common(10)
+    mtypes = Counter(i.get("member_type", "—") for i in iss_y)
+    sections.append({
+        "title": "4. Department library",
+        "kpis": [("Titles", len(cat)), ("Copies", sum(int(b.get("copies_total") or 1) for b in cat)),
+                 ("Titles with a digital copy", sum(bool(b.get("linked_material_id")) for b in cat)),
+                 ("Scanned registers / documents", len(store.library_documents())),
+                 ("Books issued in the period", len(iss_y)), ("Currently on loan", len(active)), ("Overdue now", overdue),
+                 ("Fines charged (Rs.)", round(sum(float(i.get("fine_amount") or 0) for i in iss_y if i.get("status") != "issued"), 2)),
+                 ("Fines collected (Rs.)", round(sum(float(i.get("fine_paid") or 0) for i in iss_y), 2))],
+        "tables": [("Issues by member type", ["Member type", "Issues"], [[k, v] for k, v in sorted(mtypes.items())]),
+                   ("Most issued titles", ["Title", "Issues"], [[t, n] for t, n in top])],
+    })
+
+    # ---- 5. feedback
+    docs = [(k, r) for k, r in store.feedback_responses() if in_year(r.get("created"))]
+    fb_rows = survey_stats(docs)
+    ov = [r for r in fb_rows if r[0] == "Overall"]
+    who = Counter(r.get("respondent", "—") for _, r in docs)
+    notes = [n for n in store.feedback_actions() if in_year(n.get("date"))]
+    sections.append({
+        "title": "5. Stakeholder feedback and action taken",
+        "kpis": [("Responses", len(docs)), ("Overall satisfaction (of 5)", ov[0][3] if ov else "—"),
+                 ("Overall satisfied % (4-5)", ov[0][4] if ov else "—"), ("Action-taken notes", len(notes))],
+        "tables": [("Responses by respondent type", ["Respondent", "Responses"], [[k, v] for k, v in sorted(who.items())]),
+                   ("Statement-wise results", ["Category", "Statement", "Responses", "Average (1-5)", "Agree %"], fb_rows),
+                   ("Action taken", ["Date", "Action", "Recorded by"], [[n.get("date", ""), n.get("note", ""), n.get("by", "")] for n in notes])],
+    })
+    return {"year": year_label, "dept": store.dept, "sections": sections}
+
+
+NAAC_FIT = [
+    ["Learning & Teaching", "Section 1 (online assessments, results, grade distribution) and Section 3 (study materials)."],
+    ["Student Outcomes", "Section 1 (pass %, score distribution) and Section 2 (CO attainment)."],
+    ["Infrastructure", "Section 4 (library holdings, circulation, digital copies, scanned registers)."],
+    ["Governance & Administration", "Section 5 (stakeholder feedback and the action taken) and the audit log in the Admin Console."],
+    ["Curriculum Design", "Section 3 (syllabus repository) and the curriculum items of the feedback survey."],
+]
+
+
+def evidence_csv_zip(ev):
+    """All evidence tables as CSV files inside one ZIP (no student names or roll numbers)."""
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        kp = [["Section", "Indicator", "Value"]]
+        for sec in ev["sections"]:
+            kp += [[sec["title"], k, v] for k, v in sec["kpis"]]
+        z.writestr("00_summary.csv", pd.DataFrame(kp[1:], columns=kp[0]).to_csv(index=False))
+        n = 1
+        for sec in ev["sections"]:
+            for name, headers, rows in sec["tables"]:
+                if rows:
+                    safe = re.sub(r"[^A-Za-z0-9]+", "_", name)[:40].strip("_")
+                    z.writestr(f"{n:02d}_{safe}.csv", pd.DataFrame(rows, columns=headers).to_csv(index=False))
+                    n += 1
+    return buf.getvalue()
+
+
+def build_evidence_pdf(ev):
+    """NAAC evidence summary as a PDF (bytes)."""
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.lib.units import mm
+    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, KeepTogether
+
+    font, unicode_ok = _register_font()
+
+    def clean(text):
+        text = str(text if text is not None else "")
+        if not unicode_ok:
+            text = text.encode("latin-1", "replace").decode("latin-1")
+        return escape(text)
+
+    navy, violet = colors.HexColor("#1b0a3d"), colors.HexColor("#7b2ff7")
+    title = ParagraphStyle("t", fontName=font, fontSize=17, leading=21, textColor=navy, alignment=1)
+    sub_t = ParagraphStyle("s", fontName=font, fontSize=10.5, leading=14, textColor=violet, alignment=1)
+    h2 = ParagraphStyle("h2", fontName=font, fontSize=12, leading=15, textColor=violet, spaceBefore=10, spaceAfter=3)
+    h3 = ParagraphStyle("h3", fontName=font, fontSize=9.5, leading=12, textColor=navy, spaceBefore=6, spaceAfter=2)
+    body = ParagraphStyle("b", fontName=font, fontSize=8.5, leading=11.5)
+    small = ParagraphStyle("sm", fontName=font, fontSize=7.8, leading=10, textColor=colors.HexColor("#555555"))
+    W = A4[0] - 30 * mm
+
+    def tbl(headers, rows, widths=None, head_bg=violet):
+        data = [[Paragraph(f"<b>{clean(h)}</b>", ParagraphStyle("th", parent=body, textColor=colors.white)) for h in headers]]
+        data += [[Paragraph(clean(c), body) for c in r] for r in rows]
+        n = len(headers)
+        if not widths:       # column widths follow the longest text in each column
+            wts = [min(max(len(str(headers[i])) * 0.8, *(len(str(r[i])) for r in rows), 11), 60) for i in range(n)]
+            widths = [W * w / sum(wts) for w in wts]
+        t = Table(data, colWidths=widths, repeatRows=1)
+        t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, 0), head_bg), ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cfc4ec")),
+                               ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f5f0ff")]),
+                               ("VALIGN", (0, 0), (-1, -1), "TOP"), ("TOPPADDING", (0, 0), (-1, -1), 3), ("BOTTOMPADDING", (0, 0), (-1, -1), 3)]))
+        return t
+
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=15 * mm, rightMargin=15 * mm, topMargin=14 * mm, bottomMargin=14 * mm,
+                            title=f"NAAC evidence summary - {ev['dept']} - {ev['year']}", author=INSTITUTION_NAME)
+    period = "all records" if ev["year"] == "all" else f"academic year {ev['year']} (July-June)"
+    story = [Paragraph(clean(INSTITUTION_NAME), title), Paragraph(f"Department of {clean(ev['dept'])}", sub_t),
+             Spacer(1, 3 * mm), Paragraph("NAAC EVIDENCE SUMMARY", ParagraphStyle("t2", parent=title, fontSize=14)),
+             Paragraph(clean(period), sub_t), Spacer(1, 2 * mm),
+             Paragraph("Compiled automatically from the records held in the ACADEMIA portal (assessments, question bank, study materials, "
+                       "library and feedback). It supports the IQAC, AQAR and SSR documentation; verify the figures against source records "
+                       "before submission. No student names or roll numbers appear in this summary.", small)]
+    for sec in ev["sections"]:
+        block = [Paragraph(clean(sec["title"]), h2)]
+        k = sec["kpis"]
+        for i in range(0, len(k), 3):
+            chunk = k[i:i + 3]
+            cells = [[Paragraph(f"<b>{clean(v)}</b>", ParagraphStyle("kv", parent=body, fontSize=11, textColor=violet)), Paragraph(clean(lab), small)]
+                     for lab, v in chunk]
+            while len(cells) < 3:
+                cells.append([Paragraph("", small)])
+            row = Table([cells], colWidths=[W / 3] * 3)
+            row.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.4, colors.HexColor("#cfc4ec")), ("INNERGRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#cfc4ec")),
+                                     ("VALIGN", (0, 0), (-1, -1), "TOP"), ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#faf7ff"))]))
+            block.append(row)
+        story.append(KeepTogether(block[:2]))
+        story += block[2:]
+        for name, headers, rows in sec["tables"]:
+            if rows:
+                story += [Paragraph(clean(name), h3), tbl(headers, rows)]
+            else:
+                story += [Paragraph(clean(name), h3), Paragraph("No records for this period.", small)]
+    story += [Paragraph("Where this evidence fits (draft NAAC attributes)", h2),
+              tbl(["Attribute", "Use these sections"], NAAC_FIT, [W * 0.3, W * 0.7]),
+              Spacer(1, 2 * mm),
+              Paragraph(f"Generated on {now_str()} by ACADEMIA. Attribute names follow the draft Binary Accreditation framework and may change in the final NAAC manual.", small)]
+    doc.build(story)
+    return buf.getvalue()
+
+
+def render_naac_evidence(store, user):
+    banner(tr("📑 NAAC Evidence"), tr("Ready summaries of assessment, outcome, library, material and feedback records — for IQAC, AQAR and the SSR"))
+    st.info(tr("This page only collects what the portal already holds. It supports your documentation but does not replace institution-wide data, and it does not calculate any NAAC score."))
+    ysel = st.selectbox(tr("Academic year (July–June)"), _academic_years(), key="naac_year",
+                        format_func=lambda y: tr("All records") if y == "all" else y)
+    ev = build_naac_evidence(store, ysel)
+    for sec in ev["sections"]:
+        st.markdown(f"#### {tr(sec['title'])}")
+        kp = sec["kpis"]
+        for i in range(0, len(kp), 4):
+            cols = st.columns(4)
+            for col, (label, value) in zip(cols, kp[i:i + 4]):
+                col.metric(tr(label), value)
+        for name, headers, rows in sec["tables"]:
+            if rows:
+                with st.expander(tr(name)):
+                    show_df(pd.DataFrame(rows, columns=headers))
+    with st.expander(tr("🧭 Where this evidence fits (draft NAAC attributes)")):
+        show_df(pd.DataFrame(NAAC_FIT, columns=["Attribute", "Use these sections"]))
+        st.caption(tr("Attribute names follow the draft Binary Accreditation framework; confirm them against the final NAAC manual."))
+    c1, c2 = st.columns(2)
+    try:
+        c1.download_button(tr("📄 Download evidence summary (PDF)"), build_evidence_pdf(ev),
+                           file_name=f"NAAC_evidence_{store.slug}_{ysel}.pdf", mime="application/pdf", **STRETCH)
+    except Exception as exc:
+        c1.warning(trf("PDF could not be built: {0}", exc))
+    c2.download_button(tr("🗂️ Download all tables (CSV in a ZIP)"), evidence_csv_zip(ev),
+                       file_name=f"NAAC_evidence_{store.slug}_{ysel}.zip", mime="application/zip", **STRETCH)
+
+
+# ======================================================================
 # APP — Departmental Assessment & Grading Portal - entry point.   Run:  streamlit run question.py
 # ======================================================================
 if __name__ == "__main__":
@@ -7256,12 +7896,12 @@ if __name__ == "__main__":
     def allowed_pages():
         pages = [P_HOME, P_FAQ, P_REVIEWS]
         if dept:
-            pages += [P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY]
+            pages += [P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY, P_SURVEY]
         if user is None:
             pages.append(P_LOGIN)
         else:
             if can_manage(user, dept):
-                pages += [P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS]
+                pages += [P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS, P_NAAC]
             if is_admin(user):
                 pages.append(P_ADMIN)
             pages.append(P_ACCOUNT)
@@ -7351,6 +7991,10 @@ if __name__ == "__main__":
                 render_analytics(store, user)
             elif page == P_LIBRARY:
                 render_library(store, user)
+            elif page == P_SURVEY:
+                render_survey(store, user)
+            elif page == P_NAAC:
+                render_naac_evidence(store, user)
     except StorageError as e:
         st.error(trf("💾 Storage problem: {0}", e))
         st.info(tr("Check the Supabase keys in Secrets and the setup SQL (Admin Console → Storage & Backup → Test connection)."))
