@@ -8467,7 +8467,6 @@ if __name__ == "__main__":
         st.error(tr("⛔ Access denied. Administrators only."))
         render_footer()
         st.stop()
-
     try:
         if page == P_HOME:
             render_home()
