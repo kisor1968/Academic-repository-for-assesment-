@@ -16,6 +16,7 @@ import streamlit as st
 st.set_page_config(page_title="Departmental Assessment Portal", page_icon="🎓", layout="centered")
 
 import csv
+import gzip
 import hashlib
 import hmac
 import inspect
@@ -129,6 +130,9 @@ PIN_ITERATIONS = 100_000                          # PBKDF2 rounds for 6-digit st
 STUDENT_SESSION_HOURS = 3
 BACKUP_EVERY_HOURS = 24                           # automatic backup if the newest one is older than this
 KEEP_BACKUPS = 15
+SUPABASE_DB_LIMIT_MB = 500                        # Supabase Free plan figures (change them if you upgrade)
+SUPABASE_FILE_LIMIT_MB = 1024
+SECOND_STORE_FREE_GB = 10                        # free storage of Backblaze B2 / Cloudflare R2
 
 SEMESTERS = ["General"] + [str(i) for i in range(1, 9)]
 
@@ -1092,6 +1096,55 @@ BN = {
     "The department is supportive and inclusive, and complaints are handled fairly.": "বিভাগ সহায়ক ও অন্তর্ভুক্তিমূলক, এবং অভিযোগ ন্যায্যভাবে নিষ্পত্তি করা হয়।",
     "I am encouraged to take part in co-curricular and skill-building activities.": "সহ-পাঠক্রমিক ও দক্ষতা-নির্মাণমূলক কার্যক্রমে অংশ নিতে আমাকে উৎসাহ দেওয়া হয়।",
     "Overall, I am satisfied with the quality of education in this department.": "সামগ্রিকভাবে, এই বিভাগের শিক্ষার মানে আমি সন্তুষ্ট।",
+    "In **Storage & Backup**, connect a second file storage (Backblaze B2 or Cloudflare R2, 10 GB free each) so big files do not fill Supabase, and use **Show storage usage** to watch the limits.": "**সংরক্ষণ ও ব্যাকআপ**-এ একটি দ্বিতীয় ফাইল সংরক্ষণ (Backblaze B2 বা Cloudflare R2, প্রতিটি ১০ GB বিনামূল্যে) সংযুক্ত করুন, যাতে বড় ফাইল Supabase ভরে না ফেলে, এবং সীমা নজরে রাখতে **Show storage usage** চাপুন।",
+    "Why connect a second file storage?": "দ্বিতীয় ফাইল সংরক্ষণ কেন সংযুক্ত করব?",
+    "Supabase's free plan allows 1 GB of files and a 500 MB database. A second file storage (Backblaze B2 or Cloudflare R2, 10 GB free each) is a larger place for big files such as study materials, books and answer scans. Records always stay in Supabase; only files are routed.": "Supabase-এর বিনামূল্যের পরিকল্পনায় ১ GB ফাইল ও ৫০০ MB ডাটাবেস মেলে। দ্বিতীয় ফাইল সংরক্ষণ (Backblaze B2 বা Cloudflare R2, প্রতিটি ১০ GB বিনামূল্যে) অধ্যয়ন সামগ্রী, বই ও উত্তরপত্রের স্ক্যানের মতো বড় ফাইলের জন্য বড় জায়গা। রেকর্ড সবসময় Supabase-এই থাকে; শুধু ফাইলগুলি ভাগ করে রাখা হয়।",
+    "Backblaze B2 or Cloudflare R2: which should we use?": "Backblaze B2 না Cloudflare R2: কোনটি ব্যবহার করব?",
+    "Both work with the portal. Backblaze B2 gives the first 10 GB free and its sign-up page says no credit card is required; downloads are free up to three times the data you store. Cloudflare R2 also gives 10 GB free with free downloads, but Cloudflare asks for a payment method when R2 is activated. If both are configured, Backblaze B2 is used.": "দুটিই পোর্টালের সঙ্গে কাজ করে। Backblaze B2 প্রথম ১০ GB বিনামূল্যে দেয় এবং তাদের সাইন-আপ পাতা বলছে ক্রেডিট কার্ড লাগে না; সংরক্ষিত তথ্যের তিনগুণ পর্যন্ত ডাউনলোড বিনামূল্যে। Cloudflare R2-ও ১০ GB বিনামূল্যে ও বিনামূল্যে ডাউনলোড দেয়, কিন্তু R2 চালু করার সময় Cloudflare একটি পেমেন্ট পদ্ধতি চায়। দুটিই কনফিগার করা থাকলে Backblaze B2 ব্যবহৃত হয়।",
+    "How do I connect the second file storage?": "দ্বিতীয় ফাইল সংরক্ষণ কীভাবে সংযুক্ত করব?",
+    "Create a private bucket and an application key limited to it. Add the secrets to Streamlit Secrets: `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET` and `B2_ENDPOINT` for Backblaze B2, or `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET` for Cloudflare R2. Add `boto3` to requirements.txt, reboot the app and press **Test second storage** in **Admin Console → Storage & Backup**.": "একটি ব্যক্তিগত (private) বাকেট এবং শুধু সেটির জন্য একটি অ্যাপ্লিকেশন কী তৈরি করুন। Streamlit Secrets-এ Backblaze B2-এর জন্য `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET` ও `B2_ENDPOINT`, অথবা Cloudflare R2-এর জন্য `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` ও `R2_BUCKET` যোগ করুন। requirements.txt-এ `boto3` যোগ করুন, অ্যাপ রিবুট করুন এবং **অ্যাডমিন কনসোল → সংরক্ষণ ও ব্যাকআপ**-এ **Test second storage** চাপুন।",
+    "What happens to files uploaded before the second storage was connected?": "দ্বিতীয় সংরক্ষণ সংযুক্ত করার আগে আপলোড করা ফাইলগুলির কী হবে?",
+    "They keep working: the portal looks in Supabase first and then in the second storage. To free Supabase space use **Move existing large files to the second storage**, which copies each file, checks its size and only then removes the original. Make a backup first.": "সেগুলি আগের মতোই কাজ করবে: পোর্টাল আগে Supabase-এ, তারপর দ্বিতীয় সংরক্ষণে খোঁজে। Supabase-এ জায়গা খালি করতে **Move existing large files to the second storage** ব্যবহার করুন; এটি প্রতিটি ফাইল কপি করে, আকার মিলিয়ে দেখে, তারপরই মূল ফাইল সরায়। আগে একটি ব্যাকআপ নিন।",
+    "What if the second file storage cannot be reached?": "দ্বিতীয় ফাইল সংরক্ষণে পৌঁছানো না গেলে কী হবে?",
+    "New uploads fall back to Supabase so nothing is lost, and backups fall back to the database. Files that already live in the second storage cannot be opened until it is reachable again.": "নতুন আপলোড Supabase-এ চলে যায় যাতে কিছু হারায় না, আর ব্যাকআপ ডাটাবেসে রাখা হয়। যেসব ফাইল আগেই দ্বিতীয় সংরক্ষণে আছে সেগুলি সেটি আবার পাওয়া না যাওয়া পর্যন্ত খোলা যাবে না।",
+    "##### ☁️ Second file storage (Backblaze B2 or Cloudflare R2)": "##### ☁️ দ্বিতীয় ফাইল সংরক্ষণ (Backblaze B2 বা Cloudflare R2)",
+    "No second file storage is connected. Backblaze B2 or Cloudflare R2 (10 GB free each) can hold big files, so the Supabase Free limits are not hit as departments add materials.": "কোনো দ্বিতীয় ফাইল সংরক্ষণ সংযুক্ত নেই। Backblaze B2 বা Cloudflare R2 (প্রতিটি ১০ GB বিনামূল্যে) বড় ফাইল রাখতে পারে, ফলে বিভাগগুলি সামগ্রী যোগ করলেও Supabase Free-র সীমা পূর্ণ হয় না।",
+    "How to connect a second file storage": "দ্বিতীয় ফাইল সংরক্ষণ কীভাবে সংযুক্ত করবেন",
+    "Create a free Backblaze account (the first 10 GB is free).": "একটি বিনামূল্যের Backblaze অ্যাকাউন্ট তৈরি করুন (প্রথম ১০ GB বিনামূল্যে)।",
+    "In the Backblaze console create a **private** bucket (for example `academia-files`). The bucket page shows its **Endpoint**, such as `s3.us-west-004.backblazeb2.com`.": "Backblaze কনসোলে একটি **ব্যক্তিগত (private)** বাকেট তৈরি করুন (যেমন `academia-files`)। বাকেটের পাতায় তার **Endpoint** দেখা যায়, যেমন `s3.us-west-004.backblazeb2.com`।",
+    "Create an **application key** limited to that bucket with read and write access. Copy the **keyID** and the **applicationKey** at once: the key is shown only one time.": "শুধু ওই বাকেটের জন্য পড়া ও লেখার অনুমতিসহ একটি **অ্যাপ্লিকেশন কী** তৈরি করুন। **keyID** ও **applicationKey** সঙ্গে সঙ্গে কপি করুন: কী-টি মাত্র একবারই দেখানো হয়।",
+    "In Streamlit **Secrets** add the four lines shown below, writing your endpoint with `https://` in front (never put them in GitHub).": "Streamlit **Secrets**-এ নিচের চারটি লাইন যোগ করুন, আপনার endpoint-এর আগে `https://` লিখে (এগুলি কখনও GitHub-এ রাখবেন না)।",
+    "Add the line `boto3` to `requirements.txt`, then reboot the app and press **Test second storage**.": "`requirements.txt`-এ `boto3` লাইনটি যোগ করুন, তারপর অ্যাপ রিবুট করে **Test second storage** চাপুন।",
+    "In the Cloudflare dashboard open **R2 Object Storage** and create a bucket (for example `academia-files`). Keep it **private**. Cloudflare asks for a payment method when R2 is activated.": "Cloudflare ড্যাশবোর্ডে **R2 Object Storage** খুলে একটি বাকেট তৈরি করুন (যেমন `academia-files`)। এটি **ব্যক্তিগত (private)** রাখুন। R2 চালু করার সময় Cloudflare একটি পেমেন্ট পদ্ধতি চায়।",
+    "Create an **API token** with **Object Read & Write** permission limited to that bucket. Note the **Access Key ID**, the **Secret Access Key** and your **Account ID**.": "শুধু ওই বাকেটের জন্য **Object Read & Write** অনুমতিসহ একটি **API টোকেন** তৈরি করুন। **Access Key ID**, **Secret Access Key** ও আপনার **Account ID** লিখে রাখুন।",
+    "In Streamlit **Secrets** add the four lines shown below (never put them in GitHub).": "Streamlit **Secrets**-এ নিচের চারটি লাইন যোগ করুন (এগুলি কখনও GitHub-এ রাখবেন না)।",
+    "{1} is connected (bucket **{0}**). Records always stay in Supabase; files are routed by the settings below.": "{1} সংযুক্ত আছে (বাকেট **{0}**)। রেকর্ড সবসময় Supabase-এ থাকে; ফাইলগুলি নিচের সেটিংস অনুযায়ী ভাগ হয়।",
+    "🔌 Test second storage": "🔌 দ্বিতীয় সংরক্ষণ পরীক্ষা করুন",
+    "Where should NEW files be stored?": "নতুন ফাইল কোথায় সংরক্ষিত হবে?",
+    "Big files only (recommended): small files stay in Supabase": "শুধু বড় ফাইল (প্রস্তাবিত): ছোট ফাইল Supabase-এ থাকে",
+    "Every new file goes to the second storage": "প্রতিটি নতুন ফাইল দ্বিতীয় সংরক্ষণে যায়",
+    "Keep using Supabase only (the second storage stays connected but unused)": "শুধু Supabase ব্যবহার করুন (দ্বিতীয় সংরক্ষণ সংযুক্ত থাকে কিন্তু ব্যবহৃত হয় না)",
+    "Send files of at least this size (KB) to the second storage": "কমপক্ষে এই আকারের (KB) ফাইল দ্বিতীয় সংরক্ষণে পাঠান",
+    "💾 Save storage settings": "💾 সংরক্ষণ সেটিংস সংরক্ষণ করুন",
+    "Storage settings saved.": "সংরক্ষণ সেটিংস সংরক্ষিত হয়েছে।",
+    "##### 📊 Storage usage": "##### 📊 সংরক্ষণ ব্যবহার",
+    "The database figure is an estimate from the size of all records; the Supabase dashboard shows the exact value.": "ডাটাবেসের সংখ্যাটি সব রেকর্ডের আকার থেকে অনুমান; সঠিক মান Supabase ড্যাশবোর্ডে দেখা যায়।",
+    "📊 Show storage usage": "📊 সংরক্ষণ ব্যবহার দেখান",
+    "Measuring…": "মাপা হচ্ছে…",
+    "##### 📦 Move existing large files to the second storage": "##### 📦 বিদ্যমান বড় ফাইল দ্বিতীয় সংরক্ষণে সরান",
+    "Copies files already stored in Supabase to the second storage, checks that the copy has the same size, then removes the Supabase original. Make a backup first and run it in small batches.": "Supabase-এ থাকা ফাইল দ্বিতীয় সংরক্ষণে কপি করে, কপির আকার একই কি না যাচাই করে, তারপর Supabase-এর মূল ফাইল সরায়। আগে ব্যাকআপ নিন এবং ছোট ছোট ব্যাচে চালান।",
+    "Move files of at least (KB)": "কমপক্ষে (KB) আকারের ফাইল সরান",
+    "Files per batch": "প্রতি ব্যাচে ফাইল",
+    "🚚 Move next batch": "🚚 পরের ব্যাচ সরান",
+    "Moving files…": "ফাইল সরানো হচ্ছে…",
+    "Moved {0} files ({1:.1f} MB). {2} more files still qualify.": "{0}টি ফাইল সরানো হয়েছে ({1:.1f} MB)। আরও {2}টি ফাইল যোগ্য আছে।",
+    "Database records (estimate)": "ডাটাবেস রেকর্ড (অনুমান)",
+    "Files in the primary store": "প্রাথমিক সংরক্ষণে ফাইল",
+    "Files in the second storage": "দ্বিতীয় সংরক্ষণে ফাইল",
+    "{0} is above 70% of its limit.": "{0} সীমার ৭০%-এর বেশি হয়ে গেছে।",
+    "Largest 15 files": "সবচেয়ে বড় ১৫টি ফাইল",
+    "Prepare this backup for download": "এই ব্যাকআপ ডাউনলোডের জন্য প্রস্তুত করুন",
+    "A second file storage is connected: new backups are stored there as compressed files, so they no longer fill the database.": "একটি দ্বিতীয় ফাইল সংরক্ষণ সংযুক্ত: নতুন ব্যাকআপ সেখানে সংকুচিত ফাইল হিসেবে রাখা হয়, তাই ডাটাবেস আর ভরে না।",
 }
 
 BN_PATTERNS = [
@@ -1456,6 +1509,12 @@ class LocalBackend:
         if p.exists():
             p.unlink()
 
+    def list_files(self, prefix=""):
+        """[(key, size in bytes)] of every stored file."""
+        root = (self.root / "files").resolve()
+        return [(str(f.relative_to(root)).replace(os.sep, "/"), f.stat().st_size)
+                for f in root.rglob("*") if f.is_file() and str(f.relative_to(root)).replace(os.sep, "/").startswith(prefix)] if root.is_dir() else []
+
     # audit log
     def log(self, line):
         p = self.root / "auth" / "audit.log"
@@ -1550,6 +1609,27 @@ class SupabaseBackend:
     def delete_file(self, key):
         self._req("DELETE", self._obj(key), ok=(400, 404))
 
+    def list_files(self, prefix=""):
+        """[(key, size in bytes)] of every file in the bucket (walks the folders)."""
+        out, stack = [], [prefix.strip("/")]
+        while stack:
+            folder = stack.pop()
+            offset = 0
+            while True:
+                rows = self._req("POST", f"/storage/v1/object/list/{self.BUCKET}", json={
+                    "prefix": folder, "limit": 1000, "offset": offset,
+                    "sortBy": {"column": "name", "order": "asc"}}).json()
+                for row in rows:
+                    path = f"{folder}/{row.get('name')}" if folder else str(row.get("name"))
+                    if row.get("id") is None:
+                        stack.append(path)                      # a sub-folder
+                    else:
+                        out.append((path, int((row.get("metadata") or {}).get("size") or 0)))
+                if len(rows) < 1000:
+                    break
+                offset += 1000
+        return out
+
     def signed_url(self, key, expires=3600):
         """Temporary link to a private file (None if Supabase cannot create one)."""
         r = self._req("POST", f"/storage/v1/object/sign/{self.BUCKET}/{quote(key, safe='/')}", ok=(400, 404),
@@ -1599,10 +1679,267 @@ def _secret(name):
     return v or os.environ.get(name)
 
 
+class ObjectStore:
+    """An S3-compatible object store (Backblaze B2, Cloudflare R2 or similar): a second, larger place for big files."""
+
+    def __init__(self, name, endpoint, region, access_key, secret_key, bucket):
+        self.name, self.endpoint, self.region, self.bucket = name, endpoint, region, bucket
+        self._keys = (access_key, secret_key)
+        self._client = None
+
+    @property
+    def client(self):
+        if self._client is None:
+            try:
+                import boto3
+                from botocore.config import Config
+            except ImportError as e:
+                raise StorageError("The second file storage needs the 'boto3' package: add the line  boto3  to requirements.txt and reboot the app.") from e
+            opts = dict(signature_version="s3v4", s3={"addressing_style": "path"}, retries={"max_attempts": 3, "mode": "standard"},
+                        connect_timeout=10, read_timeout=60)
+            try:      # newer boto3 adds checksum headers that some S3-compatible stores (e.g. Backblaze B2) reject
+                cfg = Config(request_checksum_calculation="when_required", response_checksum_validation="when_required", **opts)
+            except TypeError:
+                cfg = Config(**opts)
+            self._client = boto3.client("s3", endpoint_url=self.endpoint, aws_access_key_id=self._keys[0],
+                                        aws_secret_access_key=self._keys[1], region_name=self.region, config=cfg)
+        return self._client
+
+    @staticmethod
+    def _missing(e):
+        code = str(getattr(e, "response", {}).get("Error", {}).get("Code", ""))
+        return code in ("404", "NoSuchKey", "NotFound")
+
+    def _fail(self, e):
+        raise StorageError(f"{self.name} error: {e}") from e
+
+    def put_file(self, key, data, content_type=None):
+        try:
+            self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type or "application/octet-stream")
+        except StorageError:
+            raise
+        except Exception as e:
+            self._fail(e)
+
+    def get_file(self, key):
+        try:
+            return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
+        except StorageError:
+            raise
+        except Exception as e:
+            if self._missing(e):
+                return None
+            self._fail(e)
+
+    def size(self, key):
+        """Size in bytes, or None when the file is not in this store."""
+        try:
+            return int(self.client.head_object(Bucket=self.bucket, Key=key)["ContentLength"])
+        except StorageError:
+            raise
+        except Exception as e:
+            if self._missing(e):
+                return None
+            self._fail(e)
+
+    def exists(self, key):
+        return self.size(key) is not None
+
+    def delete_file(self, key):
+        try:
+            self.client.delete_object(Bucket=self.bucket, Key=key)
+        except StorageError:
+            raise
+        except Exception as e:
+            self._fail(e)
+
+    def signed_url(self, key, expires=3600):
+        try:
+            return self.client.generate_presigned_url("get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=int(expires))
+        except StorageError:
+            raise
+        except Exception as e:
+            self._fail(e)
+
+    def list_files(self, prefix=""):
+        """[(key, size in bytes)] of every object under the prefix."""
+        out = []
+        try:
+            for page in self.client.get_paginator("list_objects_v2").paginate(Bucket=self.bucket, Prefix=prefix):
+                out += [(o["Key"], int(o["Size"])) for o in page.get("Contents", [])]
+        except StorageError:
+            raise
+        except Exception as e:
+            self._fail(e)
+        return out
+
+    def check(self):
+        probe = "_academia_check/ping.txt"
+        try:
+            self.put_file(probe, b"ok", "text/plain")
+            ok = self.get_file(probe) == b"ok"
+            self.delete_file(probe)
+        except StorageError as e:
+            return False, f"{self.name} could not be used: {e}"
+        return (True, f"Connected: {self.name} bucket '{self.bucket}' accepts uploads and downloads.") if ok else \
+               (False, f"{self.name} bucket '{self.bucket}' did not return the test file.")
+
+
+def second_store_from_secrets(get=None):
+    """Build the second file storage from Streamlit secrets: Backblaze B2 first, then Cloudflare R2, then any S3-compatible store."""
+    def g(name):
+        v = (get or _secret)(name)
+        return str(v).strip() if v else ""
+    kid, app, bucket = g("B2_KEY_ID"), g("B2_APPLICATION_KEY"), g("B2_BUCKET")
+    endpoint = g("B2_ENDPOINT") or (f"https://s3.{g('B2_REGION')}.backblazeb2.com" if g("B2_REGION") else "")
+    if kid and app and bucket and endpoint:
+        region = g("B2_REGION") or re.sub(r"^https?://s3\.([^./]+)\.backblazeb2\.com.*$", r"\1", endpoint)
+        return ObjectStore("Backblaze B2", endpoint, region, kid, app, bucket)
+    acct, ak, sk = g("R2_ACCOUNT_ID"), g("R2_ACCESS_KEY_ID"), g("R2_SECRET_ACCESS_KEY")
+    if acct and ak and sk:
+        return ObjectStore("Cloudflare R2", g("R2_ENDPOINT") or f"https://{acct}.r2.cloudflarestorage.com", "auto", ak, sk,
+                           g("R2_BUCKET") or "academia-files")
+    ep, ak, sk, bucket = g("S3_ENDPOINT"), g("S3_ACCESS_KEY_ID"), g("S3_SECRET_ACCESS_KEY"), g("S3_BUCKET")
+    if ep and ak and sk and bucket:
+        return ObjectStore(g("S3_PROVIDER_NAME") or "S3-compatible storage", ep, g("S3_REGION") or "us-east-1", ak, sk, bucket)
+    return None
+
+
+STORAGE_SETTINGS_KEY = "settings/storage"
+SECOND_DEFAULT_THRESHOLD_KB = 1024
+STORE_MODES = ("large", "all", "off")
+
+
+class TieredBackend:
+    """Records (JSON) and the audit log always live in the primary backend (Supabase / local disk).
+    BINARY FILES are routed: big files (or all new files, or none) go to the second file storage (Backblaze B2 / Cloudflare R2)
+    according to the admin's storage settings. Reads look in the primary store first and then in the second store, so files
+    stored before it was switched on keep working; an overwritten file is removed from the other store so only one copy exists."""
+
+    def __init__(self, primary, second):
+        self.primary, self.second, self._pol = primary, second, None
+
+    def __getattr__(self, name):
+        if name in ("primary", "second", "_pol"):
+            raise AttributeError(name)
+        return getattr(self.primary, name)
+
+    @property
+    def name(self):
+        return f"{self.primary.name} + {self.second.name}"
+
+    # ---- storage settings (kept in the primary database, cached for 30 s)
+    def policy(self):
+        if self._pol and time.time() - self._pol[0] < 30:
+            return self._pol[1]
+        try:
+            d = self.primary.get(STORAGE_SETTINGS_KEY, {}) or {}
+        except Exception:
+            d = {}
+        pol = {"mode": d.get("mode") if d.get("mode") in STORE_MODES else "large",
+               "threshold_kb": max(1, int(d.get("threshold_kb") or SECOND_DEFAULT_THRESHOLD_KB))}
+        self._pol = (time.time(), pol)
+        return pol
+
+    def set_policy(self, mode, threshold_kb):
+        self.primary.put(STORAGE_SETTINGS_KEY, {"mode": mode if mode in STORE_MODES else "large", "threshold_kb": int(threshold_kb)})
+        self._pol = None
+
+    def _use_second(self, size):
+        pol = self.policy()
+        return pol["mode"] == "all" or (pol["mode"] == "large" and size >= pol["threshold_kb"] * 1024)
+
+    @staticmethod
+    def _quiet(fn, *a):
+        try:
+            fn(*a)
+        except Exception:
+            pass
+
+    # ---- binary files
+    def put_file(self, key, data, content_type=None):
+        if self._use_second(len(data)):
+            try:
+                self.second.put_file(key, data, content_type)
+            except StorageError:
+                self.primary.put_file(key, data, content_type)      # second store unreachable: never lose an upload
+                return
+            self._quiet(self.primary.delete_file, key)
+        else:
+            self.primary.put_file(key, data, content_type)
+            self._quiet(self.second.delete_file, key)
+
+    def get_file(self, key):
+        data = self.primary.get_file(key)
+        return data if data is not None else self.second.get_file(key)
+
+    def delete_file(self, key):
+        self._quiet(self.primary.delete_file, key)
+        self._quiet(self.second.delete_file, key)
+
+    def signed_url(self, key, expires=3600):
+        make = getattr(self.primary, "signed_url", None)
+        url = None
+        if make:
+            try:
+                url = make(key, expires)
+            except Exception:
+                url = None
+        if url:
+            return url
+        try:
+            return self.second.signed_url(key, expires) if self.second.exists(key) else None
+        except StorageError:
+            return None
+
+    def check(self):
+        ok1, msg1 = self.primary.check()
+        ok2, msg2 = self.second.check()
+        return ok1 and ok2, f"{msg1}\n\n{msg2}"
+
+
+def migrate_files_to_second(be, min_bytes, limit=25):
+    """Copy big files from the primary store to the second storage, verify the copy by size, then delete the original.
+    -> (files moved, bytes moved, error messages, files still waiting)"""
+    moved, moved_bytes, errors = 0, 0, []
+    cand = sorted([(k, sz) for k, sz in be.primary.list_files() if sz >= min_bytes], key=lambda x: -x[1])
+    for key, size in cand[:limit]:
+        try:
+            data = be.primary.get_file(key)
+            if data is None:
+                continue
+            be.second.put_file(key, data, mimetypes.guess_type(key)[0] or "application/octet-stream")
+            if be.second.size(key) != len(data):
+                raise StorageError("the copy has a different size, original kept")
+            be.primary.delete_file(key)
+            moved += 1
+            moved_bytes += len(data)
+        except Exception as e:
+            errors.append(f"{key}: {e}")
+    return moved, moved_bytes, errors, max(0, len(cand) - moved)
+
+
+def storage_report(be):
+    """-> (database bytes by group, [(store name, key, size)]). Database size is estimated from the JSON of every record."""
+    prim = getattr(be, "primary", be)
+    second = getattr(be, "second", None)
+    db = {}
+    for k, v in be.all_docs().items():
+        parts = k.split("/")
+        grp = f"departments/{parts[1]}" if parts[0] == "departments" and len(parts) > 2 else parts[0]
+        db[grp] = db.get(grp, 0) + len(json.dumps(v, ensure_ascii=False).encode("utf-8"))
+    files = [(prim.name, k, sz) for k, sz in prim.list_files()]
+    if second is not None:
+        files += [(second.name, k, sz) for k, sz in second.list_files()]
+    return db, files
+
+
 @st.cache_resource
 def _make_backend():
     url, key = _secret("SUPABASE_URL"), _secret("SUPABASE_SERVICE_KEY")
-    return SupabaseBackend(str(url), str(key)) if url and key else LocalBackend(DATA_DIR)
+    primary = SupabaseBackend(str(url), str(key)) if url and key else LocalBackend(DATA_DIR)
+    second = second_store_from_secrets()
+    return TieredBackend(primary, second) if second is not None else primary
 
 
 def backend():
@@ -2330,14 +2667,52 @@ def list_backups():
     return sorted(out, key=lambda x: x[1], reverse=True)
 
 
+def load_backup(key):
+    """The full snapshot {"created", "kind", "count", "docs"} wherever it is stored (database row or compressed file in R2)."""
+    b = backend()
+    snap = b.get(key, None)
+    if snap and snap.get("external"):
+        second = getattr(b, "second", None)
+        raw = second.get_file(snap["external"]) if second is not None else None
+        if raw is None:
+            raise StorageError("This backup file is stored in the second file storage, which is not reachable or no longer holds it.")
+        snap = json.loads(gzip.decompress(raw).decode("utf-8"))
+    return snap
+
+
+def _delete_backup(key):
+    b = backend()
+    snap = b.get(key, None) or {}
+    second = getattr(b, "second", None)
+    if snap.get("external") and second is not None:
+        try:
+            second.delete_file(snap["external"])
+        except StorageError:
+            pass
+    b.delete(key)
+
+
 @locked
 def create_backup(kind="auto"):
+    """With a second file storage connected the snapshot is stored there as a compressed file and the database keeps only a tiny
+    pointer row, so backups no longer multiply the database size. Without R2 it is stored in the database as before."""
     b = backend()
     docs = {k: v for k, v in b.all_docs().items() if not k.startswith(BACKUP_PREFIX)}
     key = f"{BACKUP_PREFIX}{now():%Y%m%d-%H%M%S}-{kind}"
-    b.put(key, {"created": now_str(), "kind": kind, "count": len(docs), "docs": docs})
+    snap = {"created": now_str(), "kind": kind, "count": len(docs), "docs": docs}
+    second, stored = getattr(b, "second", None), False
+    if second is not None:
+        try:
+            ext = f"backups/{key.split('/')[-1]}.json.gz"
+            second.put_file(ext, gzip.compress(json.dumps(snap, ensure_ascii=False).encode("utf-8")), "application/gzip")
+            b.put(key, {"created": snap["created"], "kind": kind, "count": len(docs), "external": ext})
+            stored = True
+        except StorageError:
+            stored = False                      # second storage not reachable: fall back to the database copy
+    if not stored:
+        b.put(key, snap)
     for old_key, _, _ in list_backups()[KEEP_BACKUPS:]:
-        b.delete(old_key)
+        _delete_backup(old_key)
     return key
 
 
@@ -2345,7 +2720,7 @@ def create_backup(kind="auto"):
 def restore_backup(key):
     """Replace ALL records with the ones in the backup (a safety copy is taken first). Returns record count."""
     b = backend()
-    snap = b.get(key, None)
+    snap = load_backup(key)
     if not snap or "docs" not in snap:
         raise StorageError("Backup not found or unreadable.")
     create_backup("pre-restore")
@@ -3697,6 +4072,7 @@ def render_admin(user):
             (st.success if ok else st.error)(msg)
         with st.expander(tr("One-time Supabase setup SQL (SQL Editor → New query → Run)")):
             st.code(SETUP_SQL, language="sql")
+        _storage_tools(be, user)
         st.markdown(tr("##### 💾 Backup"))
         st.caption(tr("Exports all records (accounts, questions, submissions, marks, audit log) as one JSON file. "
                    "Uploaded files and report PDFs are not included — keep that file somewhere safe and export regularly."))
@@ -3716,6 +4092,8 @@ def render_admin(user):
         except StorageError as e:
             backups = []
             st.error(str(e))
+        if getattr(be, "second", None) is not None:
+            st.caption(tr("A second file storage is connected: new backups are stored there as compressed files, so they no longer fill the database."))
         if backups:
             st.markdown(trf("Latest backup: **{0}** ({1})", backups[0][1].strftime("%Y-%m-%d %H:%M"), backups[0][2]))
         if st.button(tr("💾 Back up now"), **STRETCH):
@@ -3726,9 +4104,14 @@ def render_admin(user):
             by_key = {k: (dt, kind) for k, dt, kind in backups}
             sel = st.selectbox(tr("Select a backup"), list(by_key), key="bk_sel",
                                format_func=lambda k: f"{by_key[k][0]:%Y-%m-%d %H:%M} · {by_key[k][1]}")
-            st.download_button(tr("📥 Download this backup (JSON)"),
-                               json.dumps(be.get(sel, {}), ensure_ascii=False).encode("utf-8"),
-                               file_name=sel.split("/")[-1] + ".json", mime="application/json", **STRETCH)
+            if st.button(tr("Prepare this backup for download"), key="bk_prep", **STRETCH):
+                try:
+                    st.session_state["bk_blob"] = (sel, json.dumps(load_backup(sel), ensure_ascii=False).encode("utf-8"))
+                except StorageError as e:
+                    st.error(str(e))
+            if st.session_state.get("bk_blob", (None,))[0] == sel:
+                st.download_button(tr("📥 Download this backup (JSON)"), st.session_state["bk_blob"][1],
+                                   file_name=sel.split("/")[-1] + ".json", mime="application/json", **STRETCH)
             st.warning(tr("Restoring REPLACES all current records (accounts, questions, tests, submissions…) with the backup. "
                           "A safety copy of the current data is made first."))
             word = st.text_input(tr("Type RESTORE to confirm"), key="bk_word")
@@ -3739,6 +4122,126 @@ def render_admin(user):
                     st.success(trf("Restored {0} records.", n))
                 else:
                     st.error(tr("Type RESTORE (capital letters) to confirm."))
+
+
+B2_SECRETS_EXAMPLE = """B2_KEY_ID = "your-application-key-id"
+B2_APPLICATION_KEY = "your-application-key"
+B2_BUCKET = "academia-files"
+B2_ENDPOINT = "https://s3.us-west-004.backblazeb2.com"
+"""
+R2_SECRETS_EXAMPLE = """R2_ACCOUNT_ID = "your-cloudflare-account-id"
+R2_ACCESS_KEY_ID = "your-r2-access-key-id"
+R2_SECRET_ACCESS_KEY = "your-r2-secret-access-key"
+R2_BUCKET = "academia-files"
+"""
+B2_SETUP_STEPS = [
+    "Create a free Backblaze account (the first 10 GB is free).",
+    "In the Backblaze console create a **private** bucket (for example `academia-files`). The bucket page shows its **Endpoint**, such as `s3.us-west-004.backblazeb2.com`.",
+    "Create an **application key** limited to that bucket with read and write access. Copy the **keyID** and the **applicationKey** at once: the key is shown only one time.",
+    "In Streamlit **Secrets** add the four lines shown below, writing your endpoint with `https://` in front (never put them in GitHub).",
+    "Add the line `boto3` to `requirements.txt`, then reboot the app and press **Test second storage**.",
+]
+R2_SETUP_STEPS = [
+    "In the Cloudflare dashboard open **R2 Object Storage** and create a bucket (for example `academia-files`). Keep it **private**. Cloudflare asks for a payment method when R2 is activated.",
+    "Create an **API token** with **Object Read & Write** permission limited to that bucket. Note the **Access Key ID**, the **Secret Access Key** and your **Account ID**.",
+    "In Streamlit **Secrets** add the four lines shown below (never put them in GitHub).",
+    "Add the line `boto3` to `requirements.txt`, then reboot the app and press **Test second storage**.",
+]
+STORE_MODE_LABELS = {
+    "large": "Big files only (recommended): small files stay in Supabase",
+    "all": "Every new file goes to the second storage",
+    "off": "Keep using Supabase only (the second storage stays connected but unused)",
+}
+
+
+def _storage_tools(be, user):
+    st.markdown("---")
+    st.markdown(tr("##### ☁️ Second file storage (Backblaze B2 or Cloudflare R2)"))
+    second = getattr(be, "second", None)
+    if second is None:
+        st.info(tr("No second file storage is connected. Backblaze B2 or Cloudflare R2 (10 GB free each) can hold big files, so the Supabase Free limits are not hit as departments add materials."))
+        with st.expander(tr("How to connect a second file storage")):
+            tb2, tr2 = st.tabs(["Backblaze B2", "Cloudflare R2"])
+            with tb2:
+                for i, step in enumerate(B2_SETUP_STEPS, 1):
+                    st.markdown(f"{i}. {tr(step)}")
+                st.code(B2_SECRETS_EXAMPLE, language="toml")
+            with tr2:
+                for i, step in enumerate(R2_SETUP_STEPS, 1):
+                    st.markdown(f"{i}. {tr(step)}")
+                st.code(R2_SECRETS_EXAMPLE, language="toml")
+    else:
+        st.success(trf("{1} is connected (bucket **{0}**). Records always stay in Supabase; files are routed by the settings below.", second.bucket, second.name))
+        if st.button(tr("🔌 Test second storage"), key="r2_test", **STRETCH):
+            ok, msg = second.check()
+            (st.success if ok else st.error)(msg)
+        pol = be.policy()
+        mode = st.radio(tr("Where should NEW files be stored?"), list(STORE_MODES), index=STORE_MODES.index(pol["mode"]),
+                        format_func=lambda m: tr(STORE_MODE_LABELS[m]), key="r2_mode")
+        thr = st.number_input(tr("Send files of at least this size (KB) to the second storage"), min_value=64, max_value=51200,
+                              value=int(pol["threshold_kb"]), step=64, key="r2_thr", disabled=(mode != "large"))
+        if st.button(tr("💾 Save storage settings"), key="r2_save", **STRETCH):
+            be.set_policy(mode, int(thr))
+            audit("storage_policy", user["username"], f"{mode} {int(thr)} KB")
+            st.success(tr("Storage settings saved."))
+    st.markdown(tr("##### 📊 Storage usage"))
+    st.caption(tr("The database figure is an estimate from the size of all records; the Supabase dashboard shows the exact value."))
+    if st.button(tr("📊 Show storage usage"), key="use_btn", **STRETCH):
+        try:
+            with st.spinner(tr("Measuring…")):
+                st.session_state["use_rep"] = storage_report(be)
+        except StorageError as e:
+            st.error(str(e))
+    rep = st.session_state.get("use_rep")
+    if rep:
+        _show_usage(*rep, second_name=second.name if second is not None else None)
+    if second is not None:
+        st.markdown(tr("##### 📦 Move existing large files to the second storage"))
+        st.caption(tr("Copies files already stored in Supabase to the second storage, checks that the copy has the same size, then removes the Supabase original. Make a backup first and run it in small batches."))
+        c1, c2 = st.columns(2)
+        min_kb = c1.number_input(tr("Move files of at least (KB)"), min_value=64, max_value=51200, value=1024, step=64, key="mig_kb")
+        batch = c2.number_input(tr("Files per batch"), min_value=1, max_value=100, value=25, step=1, key="mig_batch")
+        if st.button(tr("🚚 Move next batch"), key="mig_go", **STRETCH):
+            try:
+                with st.spinner(tr("Moving files…")):
+                    moved, nbytes, errs, left = migrate_files_to_second(be, int(min_kb) * 1024, int(batch))
+                audit("files_moved_to_second_storage", user["username"], f"{moved} files, {nbytes} bytes")
+                st.success(trf("Moved {0} files ({1:.1f} MB). {2} more files still qualify.", moved, nbytes / 1048576, left))
+                for msg in errs[:5]:
+                    st.error(msg)
+            except StorageError as e:
+                st.error(str(e))
+
+
+def _show_usage(db, files, second_name=None):
+    mb = 1024 * 1024
+    db_mb = sum(db.values()) / mb
+    sec_mb = sum(sz for store, _, sz in files if store == second_name) / mb if second_name else 0
+    prim_mb = sum(sz for store, _, sz in files if store != second_name) / mb
+    rows = [(tr("Database records (estimate)"), db_mb, SUPABASE_DB_LIMIT_MB), (tr("Files in the primary store"), prim_mb, SUPABASE_FILE_LIMIT_MB)]
+    if second_name:
+        rows.append((tr("Files in the second storage"), sec_mb, SECOND_STORE_FREE_GB * 1024))
+    for label, used, limit in rows:
+        frac = used / limit if limit else 0
+        st.markdown(f"**{label}:** {used:,.1f} MB of {limit:,.0f} MB ({frac * 100:.0f}%)")
+        st.progress(min(1.0, frac))
+        if frac >= 0.7:
+            st.warning(trf("{0} is above 70% of its limit.", label))
+    agg = {}
+    for store, key, size in files:
+        parts = key.split("/")
+        dept = parts[1] if parts[0] == "departments" and len(parts) > 3 else "-"
+        kind = parts[2] if parts[0] == "departments" and len(parts) > 3 else parts[0]
+        d = agg.setdefault((store, dept, kind), [0, 0])
+        d[0] += 1
+        d[1] += size
+    if agg:
+        df = pd.DataFrame([[st_, dp, kd, n, round(sz / mb, 2)] for (st_, dp, kd), (n, sz) in sorted(agg.items(), key=lambda kv: -kv[1][1])],
+                          columns=["Store", "Department", "Folder", "Files", "MB"])
+        show_df(df)
+    with st.expander(tr("Largest 15 files")):
+        big = sorted(files, key=lambda f: -f[2])[:15]
+        show_df(pd.DataFrame([[a, b, round(c / mb, 2)] for a, b, c in big], columns=["Store", "File", "MB"]))
 
 
 # ======================================================================
@@ -5588,6 +6091,7 @@ GUIDE = {
         "In **Storage & Backup**, press **Test connection** after any setup change and **Back up now** before big changes. Restore only when really needed.",
         "You can manage the library of any department: select it on **Home**, then open **Department Library**.",
         "To switch on AI study guides, add `GEMINI_API_KEY` (a free key from Google AI Studio) to Streamlit Secrets. Without it, students see only a basic extract.",
+        "In **Storage & Backup**, connect a second file storage (Backblaze B2 or Cloudflare R2, 10 GB free each) so big files do not fill Supabase, and use **Show storage usage** to watch the limits.",
         "Check the **Audit Log** now and then for failed sign-ins and other security events.",
         "Remove inappropriate entries from **Reviews**.",
     ],
@@ -5701,6 +6205,16 @@ FAQ = [
          "Get a free key from Google AI Studio and add it as `GEMINI_API_KEY` in Streamlit Secrets (`GEMINI_MODEL` is optional). A guide is saved after it is first made, and there is a short wait between new ones to protect the free quota. Without a key, students see a basic extract."),
         ("Where is the feedback survey data stored?",
          "In the same Supabase project as the rest of the portal, under each department. Backups include it."),
+        ("Why connect a second file storage?",
+         "Supabase's free plan allows 1 GB of files and a 500 MB database. A second file storage (Backblaze B2 or Cloudflare R2, 10 GB free each) is a larger place for big files such as study materials, books and answer scans. Records always stay in Supabase; only files are routed."),
+        ("Backblaze B2 or Cloudflare R2: which should we use?",
+         "Both work with the portal. Backblaze B2 gives the first 10 GB free and its sign-up page says no credit card is required; downloads are free up to three times the data you store. Cloudflare R2 also gives 10 GB free with free downloads, but Cloudflare asks for a payment method when R2 is activated. If both are configured, Backblaze B2 is used."),
+        ("How do I connect the second file storage?",
+         "Create a private bucket and an application key limited to it. Add the secrets to Streamlit Secrets: `B2_KEY_ID`, `B2_APPLICATION_KEY`, `B2_BUCKET` and `B2_ENDPOINT` for Backblaze B2, or `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY` and `R2_BUCKET` for Cloudflare R2. Add `boto3` to requirements.txt, reboot the app and press **Test second storage** in **Admin Console → Storage & Backup**."),
+        ("What happens to files uploaded before the second storage was connected?",
+         "They keep working: the portal looks in Supabase first and then in the second storage. To free Supabase space use **Move existing large files to the second storage**, which copies each file, checks its size and only then removes the original. Make a backup first."),
+        ("What if the second file storage cannot be reached?",
+         "New uploads fall back to Supabase so nothing is lost, and backups fall back to the database. Files that already live in the second storage cannot be opened until it is reachable again."),
     ]),
 ]
 
