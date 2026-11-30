@@ -1349,8 +1349,16 @@ def compute_co_attainment(subs, bank_questions=(), threshold=50.0, cuts=CO_DEFAU
 # ======================================================================
 # STORAGE — Persistence layer.
 # ======================================================================
-class StorageError(Exception):
-    """Raised when the storage backend cannot be reached or rejects a request."""
+@st.cache_resource
+def _storage_error_class():
+    # Streamlit re-runs this file on every interaction, which would create a NEW exception class each time. Backends are cached
+    # across runs and keep raising the first class, so "except StorageError" would stop matching. Caching the class fixes that.
+    class StorageError(Exception):
+        """Raised when the storage backend cannot be reached or rejects a request."""
+    return StorageError
+
+
+StorageError = _storage_error_class()
 
 
 @st.cache_resource
@@ -1711,25 +1719,70 @@ class ObjectStore:
         return code in ("404", "NoSuchKey", "NotFound")
 
     def _fail(self, e):
-        raise StorageError(f"{self.name} error: {e}") from e
+        text = str(e)
+        raise StorageError(text if text.startswith(self.name) else f"{self.name} error: {text}") from (e if isinstance(e, BaseException) else None)
+
+    _put_mode = "sdk"          # switches to "presigned" for ever once the normal upload has been rejected by this provider
+    _get_mode = "sdk"
+
+    def _put_presigned(self, key, data, ctype):
+        """Upload through a pre-signed URL with a plain HTTP PUT. Providers such as Backblaze B2 reject the extra headers that
+        recent boto3 versions add to put_object (error IncompleteBody); a plain PUT has none of them."""
+        import requests
+        url = self.client.generate_presigned_url("put_object", Params={"Bucket": self.bucket, "Key": key, "ContentType": ctype},
+                                                 ExpiresIn=600, HttpMethod="PUT")
+        r = requests.put(url, data=data, headers={"Content-Type": ctype}, timeout=120)
+        if r.status_code not in (200, 201, 204):
+            raise StorageError(f"{self.name} error: upload answered HTTP {r.status_code}: {r.text[:200]}")
 
     def put_file(self, key, data, content_type=None):
+        ctype = content_type or "application/octet-stream"
+        first = None
+        if self._put_mode == "sdk":
+            try:
+                self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=ctype)
+                return
+            except StorageError:
+                raise
+            except Exception as e:
+                first = e
         try:
-            self.client.put_object(Bucket=self.bucket, Key=key, Body=data, ContentType=content_type or "application/octet-stream")
+            self._put_presigned(key, data, ctype)
+            self._put_mode = "presigned"
         except StorageError:
             raise
-        except Exception as e:
-            self._fail(e)
+        except Exception as e2:
+            self._fail(e2 if first is None else f"{first}  |  retry with a plain upload also failed: {e2}")
+
+    def _get_presigned(self, key):
+        import requests
+        url = self.client.generate_presigned_url("get_object", Params={"Bucket": self.bucket, "Key": key}, ExpiresIn=600)
+        r = requests.get(url, timeout=120)
+        if r.status_code == 404:
+            return None
+        if r.status_code != 200:
+            raise StorageError(f"{self.name} error: download answered HTTP {r.status_code}: {r.text[:200]}")
+        return r.content
 
     def get_file(self, key):
+        first = None
+        if self._get_mode == "sdk":
+            try:
+                return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
+            except StorageError:
+                raise
+            except Exception as e:
+                if self._missing(e):
+                    return None
+                first = e
         try:
-            return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
+            data = self._get_presigned(key)
+            self._get_mode = "presigned"
+            return data
         except StorageError:
             raise
-        except Exception as e:
-            if self._missing(e):
-                return None
-            self._fail(e)
+        except Exception as e2:
+            self._fail(e2 if first is None else f"{first}  |  retry with a plain download also failed: {e2}")
 
     def size(self, key):
         """Size in bytes, or None when the file is not in this store."""
@@ -1779,9 +1832,10 @@ class ObjectStore:
             self.put_file(probe, b"ok", "text/plain")
             ok = self.get_file(probe) == b"ok"
             self.delete_file(probe)
-        except StorageError as e:
+        except Exception as e:
             return False, f"{self.name} could not be used: {e}"
-        return (True, f"Connected: {self.name} bucket '{self.bucket}' accepts uploads and downloads.") if ok else \
+        how = " (plain upload method)" if self._put_mode == "presigned" else ""
+        return (True, f"Connected: {self.name} bucket '{self.bucket}' accepts uploads and downloads{how}.") if ok else \
                (False, f"{self.name} bucket '{self.bucket}' did not return the test file.")
 
 
@@ -1861,7 +1915,7 @@ class TieredBackend:
         if self._use_second(len(data)):
             try:
                 self.second.put_file(key, data, content_type)
-            except StorageError:
+            except Exception:
                 self.primary.put_file(key, data, content_type)      # second store unreachable: never lose an upload
                 return
             self._quiet(self.primary.delete_file, key)
@@ -1889,7 +1943,7 @@ class TieredBackend:
             return url
         try:
             return self.second.signed_url(key, expires) if self.second.exists(key) else None
-        except StorageError:
+        except Exception:
             return None
 
     def check(self):
@@ -2687,7 +2741,7 @@ def _delete_backup(key):
     if snap.get("external") and second is not None:
         try:
             second.delete_file(snap["external"])
-        except StorageError:
+        except Exception:
             pass
     b.delete(key)
 
@@ -2707,7 +2761,7 @@ def create_backup(kind="auto"):
             second.put_file(ext, gzip.compress(json.dumps(snap, ensure_ascii=False).encode("utf-8")), "application/gzip")
             b.put(key, {"created": snap["created"], "kind": kind, "count": len(docs), "external": ext})
             stored = True
-        except StorageError:
+        except Exception:
             stored = False                      # second storage not reachable: fall back to the database copy
     if not stored:
         b.put(key, snap)
@@ -8399,8 +8453,8 @@ if __name__ == "__main__":
     ensure_admin_bootstrap()
     try:
         maybe_auto_backup()
-    except StorageError:
-        pass
+    except Exception:
+        pass            # a failed automatic backup must never stop the portal from opening
 
     user = current_user()
     dept = st.session_state.get("dept")
@@ -8467,6 +8521,7 @@ if __name__ == "__main__":
         st.error(tr("⛔ Access denied. Administrators only."))
         render_footer()
         st.stop()
+
     try:
         if page == P_HOME:
             render_home()
