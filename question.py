@@ -1145,6 +1145,100 @@ BN = {
     "Largest 15 files": "সবচেয়ে বড় ১৫টি ফাইল",
     "Prepare this backup for download": "এই ব্যাকআপ ডাউনলোডের জন্য প্রস্তুত করুন",
     "A second file storage is connected: new backups are stored there as compressed files, so they no longer fill the database.": "একটি দ্বিতীয় ফাইল সংরক্ষণ সংযুক্ত: নতুন ব্যাকআপ সেখানে সংকুচিত ফাইল হিসেবে রাখা হয়, তাই ডাটাবেস আর ভরে না।",
+    "🔍 Diagnose connection": "🔍 সংযোগ নির্ণয় করুন",
+    "Press Diagnose connection to see which step fails.": "কোন ধাপে সমস্যা হচ্ছে দেখতে \"সংযোগ নির্ণয় করুন\" চাপুন।",
+    "Open **Evidence Locker** to file minutes, circulars, reports, certificates and photographs for the year, tag each with the NAAC attribute it supports, and download a tagged ZIP for the IQAC.": "**প্রমাণ ভান্ডার** খুলে বছরের কার্যবিবরণী, বিজ্ঞপ্তি, প্রতিবেদন, শংসাপত্র ও ছবি জমা রাখুন, প্রতিটিতে সংশ্লিষ্ট NAAC অ্যাট্রিবিউটের ট্যাগ দিন, এবং IQAC-র জন্য ট্যাগ-করা ZIP নামান।",
+    "What is the Evidence Locker?": "প্রমাণ ভান্ডার কী?",
+    "A place for each department to file the documents behind its accreditation claims: minutes, circulars, event reports, certificates, photographs and data sheets. Tag each item with the NAAC attribute it supports and its academic year, then use **Coverage** to spot gaps and **Export** to download a tagged ZIP.": "প্রতিটি বিভাগের স্বীকৃতির দাবির পেছনের নথি জমা রাখার জায়গা: কার্যবিবরণী, বিজ্ঞপ্তি, অনুষ্ঠানের প্রতিবেদন, শংসাপত্র, ছবি ও তথ্যপত্র। প্রতিটিতে সংশ্লিষ্ট NAAC অ্যাট্রিবিউট ও শিক্ষাবর্ষের ট্যাগ দিন, তারপর ঘাটতি খুঁজতে **Coverage** এবং ট্যাগ-করা ZIP নামাতে **Export** ব্যবহার করুন।",
+    "Who can see the Evidence Locker?": "প্রমাণ ভান্ডার কারা দেখতে পারেন?",
+    "Only the faculty of that department and the administrator. Students cannot open it.": "শুধু সেই বিভাগের শিক্ষকরা এবং অ্যাডমিনিস্ট্রেটর। শিক্ষার্থীরা এটি খুলতে পারে না।",
+    "Where are the locker files stored?": "ভান্ডারের ফাইল কোথায় সংরক্ষিত হয়?",
+    "The details are records in Supabase. The files use the same routing as other files, so big ones go to the second file storage (Backblaze B2 or Cloudflare R2) automatically.": "বিবরণ Supabase-এ রেকর্ড হিসেবে থাকে। ফাইলগুলি অন্য ফাইলের মতোই ভাগ হয়, তাই বড় ফাইল নিজে থেকেই দ্বিতীয় ফাইল সংরক্ষণে (Backblaze B2 বা Cloudflare R2) যায়।",
+    "Can the tags be changed?": "ট্যাগ কি বদলানো যায়?",
+    "Yes. The administrator can edit the tag list at the bottom of the **Evidence Locker** page. The default list follows the draft NAAC attributes; change it when the final manual is published. Existing items keep their tags.": "হ্যাঁ। অ্যাডমিনিস্ট্রেটর **প্রমাণ ভান্ডার** পাতার নিচে ট্যাগের তালিকা সম্পাদনা করতে পারেন। ডিফল্ট তালিকা খসড়া NAAC অ্যাট্রিবিউট অনুসরণ করে; চূড়ান্ত ম্যানুয়াল প্রকাশিত হলে বদলে নিন। আগের আইটেম তাদের ট্যাগ রাখে।",
+    "🗄️ Evidence Locker": "🗄️ প্রমাণ ভান্ডার",
+    "{0} — keep minutes, circulars, reports, certificates and photos for IQAC, AQAR and the SSR in one tagged place": "{0} — IQAC, AQAR ও SSR-এর জন্য কার্যবিবরণী, বিজ্ঞপ্তি, প্রতিবেদন, শংসাপত্র ও ছবি এক ট্যাগ-করা জায়গায় রাখুন",
+    "Only faculty of this department and the administrator can open the Evidence Locker.": "শুধু এই বিভাগের শিক্ষকরা এবং অ্যাডমিনিস্ট্রেটর প্রমাণ ভান্ডার খুলতে পারেন।",
+    "File only what you are happy to keep for accreditation. Avoid documents with students' private details unless they are really needed.": "শুধু সেটুকুই জমা রাখুন যা স্বীকৃতির জন্য রাখতে চান। সত্যিই প্রয়োজন না হলে শিক্ষার্থীদের ব্যক্তিগত তথ্যযুক্ত নথি এড়িয়ে চলুন।",
+    "📤 Add Evidence": "📤 প্রমাণ যোগ করুন",
+    "🗂️ Browse & Manage": "🗂️ দেখুন ও পরিচালনা করুন",
+    "🧭 Coverage": "🧭 কভারেজ",
+    "📦 Export": "📦 রপ্তানি",
+    "⚙️ Edit the tag list (administrator)": "⚙️ ট্যাগ তালিকা সম্পাদনা (অ্যাডমিনিস্ট্রেটর)",
+    "One tag per line, shared by all departments. The default list follows the draft NAAC attributes; change it when the final manual is published. Existing items keep their tags.": "প্রতি লাইনে একটি ট্যাগ, সব বিভাগে একই। ডিফল্ট তালিকা খসড়া NAAC অ্যাট্রিবিউট অনুসরণ করে; চূড়ান্ত ম্যানুয়াল প্রকাশিত হলে বদলে নিন। আগের আইটেম তাদের ট্যাগ রাখে।",
+    "Tags": "ট্যাগ",
+    "💾 Save tags": "💾 ট্যাগ সংরক্ষণ",
+    "↩️ Restore default tags": "↩️ ডিফল্ট ট্যাগ ফিরিয়ে আনুন",
+    "Tags saved.": "ট্যাগ সংরক্ষিত হয়েছে।",
+    "At most {0} files per item.": "প্রতি আইটেমে সর্বোচ্চ {0}টি ফাইল।",
+    "Evidence saved.": "প্রমাণ সংরক্ষিত হয়েছে।",
+    "Academic year": "শিক্ষাবর্ষ",
+    "Date of the activity or document (optional)": "কার্যক্রম বা নথির তারিখ (ঐচ্ছিক)",
+    "NAAC attribute / criterion tags": "NAAC অ্যাট্রিবিউট / ক্রাইটেরিয়ন ট্যাগ",
+    "Tags help you find the item later and show which NAAC area it supports.": "ট্যাগ পরে আইটেমটি খুঁজতে সাহায্য করে এবং দেখায় এটি NAAC-র কোন ক্ষেত্রকে সমর্থন করে।",
+    "Files": "ফাইল",
+    "Or a shareable link (Google Drive etc.)": "অথবা শেয়ার-করা লিংক (Google Drive ইত্যাদি)",
+    "⬆️ Save to the locker": "⬆️ ভান্ডারে সংরক্ষণ করুন",
+    "Allowed: PDF, Word, PowerPoint, Excel, CSV, text, images, ZIP · max {0} MB per file, up to {1} files per item": "অনুমোদিত: PDF, Word, PowerPoint, Excel, CSV, টেক্সট, ছবি, ZIP · প্রতি ফাইল সর্বোচ্চ {0} MB, প্রতি আইটেমে {1}টি পর্যন্ত ফাইল",
+    "Please enter a title.": "অনুগ্রহ করে একটি শিরোনাম লিখুন।",
+    "Add at least one file or a link.": "অন্তত একটি ফাইল বা লিংক যোগ করুন।",
+    "The link must start with http:// or https://": "লিংক http:// বা https:// দিয়ে শুরু হতে হবে।",
+    "The locker is empty. Add your first document in the first tab.": "ভান্ডার খালি। প্রথম ট্যাবে আপনার প্রথম নথি যোগ করুন।",
+    "All years": "সব বছর",
+    "All tags": "সব ট্যাগ",
+    "Tag": "ট্যাগ",
+    "Search title or description": "শিরোনাম বা বিবরণে খুঁজুন",
+    "{0} of {1} items shown. Newest first.": "{1}টির মধ্যে {0}টি আইটেম দেখানো হচ্ছে। নতুনগুলি আগে।",
+    "Show more": "আরও দেখান",
+    "Open link": "লিংক খুলুন",
+    "Show {0} file(s)": "{0}টি ফাইল দেখান",
+    "{0} could not be read.": "{0} পড়া যায়নি।",
+    "✏️ Edit this item": "✏️ এই আইটেম সম্পাদনা করুন",
+    "Remove files": "ফাইল সরান",
+    "Add more files": "আরও ফাইল যোগ করুন",
+    "Changes saved.": "পরিবর্তন সংরক্ষিত হয়েছে।",
+    "🗑️ Delete this item": "🗑️ এই আইটেম মুছুন",
+    "This permanently deletes the item and its files.": "এটি আইটেম ও তার ফাইলগুলি স্থায়ীভাবে মুছে ফেলবে।",
+    "Confirm delete": "মোছা নিশ্চিত করুন",
+    "**Number of items by tag and academic year**": "**ট্যাগ ও শিক্ষাবর্ষ অনুযায়ী আইটেমের সংখ্যা**",
+    "No evidence yet in {0} for: {1}": "{0}-এ এখনও কোনো প্রমাণ নেই: {1}",
+    "Every tag has at least one item in {0}.": "{0}-এ প্রতিটি ট্যাগে অন্তত একটি আইটেম আছে।",
+    "Tags (leave empty for all)": "ট্যাগ (সব হলে ফাঁকা রাখুন)",
+    "{0} items, {1} files, about {2}.": "{0}টি আইটেম, {1}টি ফাইল, প্রায় {2}।",
+    "The selection is larger than {0} MB. Narrow it by year or tag.": "বাছাই {0} MB-এর বেশি। বছর বা ট্যাগ দিয়ে ছোট করুন।",
+    "📦 Prepare ZIP": "📦 ZIP প্রস্তুত করুন",
+    "Preparing…": "প্রস্তুত করা হচ্ছে…",
+    "📥 Download evidence ZIP": "📥 প্রমাণ ZIP নামান",
+    "{0} file(s) could not be read and were skipped.": "{0}টি ফাইল পড়া যায়নি এবং বাদ দেওয়া হয়েছে।",
+    "Minutes / resolution": "কার্যবিবরণী / সিদ্ধান্ত",
+    "Circular / notice": "বিজ্ঞপ্তি / নোটিস",
+    "Event / activity report": "অনুষ্ঠান / কার্যক্রমের প্রতিবেদন",
+    "Certificate / award": "শংসাপত্র / পুরস্কার",
+    "Photographs": "ছবি",
+    "Data sheet / statistics": "তথ্যপত্র / পরিসংখ্যান",
+    "Policy / MoU": "নীতি / সমঝোতাপত্র",
+    "Feedback / survey analysis": "মতামত / সমীক্ষা বিশ্লেষণ",
+    "Publication / research": "প্রকাশনা / গবেষণা",
+    "Other": "অন্যান্য",
+    "Curriculum Design": "পাঠ্যক্রম নকশা",
+    "Faculty Resources": "শিক্ষক সম্পদ",
+    "Infrastructure": "পরিকাঠামো",
+    "Financial Resources & Management": "আর্থিক সম্পদ ও ব্যবস্থাপনা",
+    "Learning & Teaching": "শিখন ও শিক্ষণ",
+    "Extended Curricular Engagement": "সম্প্রসারিত পাঠক্রমিক সম্পৃক্ততা",
+    "Governance & Administration": "শাসন ও প্রশাসন",
+    "Student Outcomes": "শিক্ষার্থীর অর্জন",
+    "Research & Innovation Outcomes": "গবেষণা ও উদ্ভাবনের ফলাফল",
+    "Sustainability & Green Initiatives": "স্থায়িত্ব ও সবুজ উদ্যোগ",
+    "Uniqueness / Best Practice": "স্বাতন্ত্র্য / শ্রেষ্ঠ অনুশীলন",
+    "General / Other": "সাধারণ / অন্যান্য",
+    "6. Evidence Locker (documents)": "৬. প্রমাণ ভান্ডার (নথি)",
+    "Documents filed": "জমা-দেওয়া নথি",
+    "Files stored": "সংরক্ষিত ফাইল",
+    "Tags with evidence": "প্রমাণসহ ট্যাগ",
+    "Tags still empty": "এখনও ফাঁকা ট্যাগ",
+    "Items by tag": "ট্যাগ অনুযায়ী আইটেম",
+    "Items by document type": "নথির ধরন অনুযায়ী আইটেম",
 }
 
 BN_PATTERNS = [
@@ -1826,6 +1920,58 @@ class ObjectStore:
             self._fail(e)
         return out
 
+    @staticmethod
+    def _code(e):
+        return str(getattr(e, "response", {}).get("Error", {}).get("Code", ""))
+
+    def diagnose(self):
+        """Step-by-step connection report (never shows the secret key) -> [lines]."""
+        kid, secret = self._keys
+        out = [f"Provider: {self.name}", f"Endpoint: {self.endpoint}", f"Region used for signing: {self.region}",
+               f"Bucket: {self.bucket}", f"Key ID: {kid[:4]}...{kid[-3:]} ({len(kid)} characters)",
+               f"Application key (secret): {len(secret)} characters"]
+        ep = str(self.endpoint or "")
+        m = re.match(r"^https?://s3\.([^./]+)\.backblazeb2\.com", ep)
+        if not ep.startswith(("https://", "http://")):
+            out.append("PROBLEM: the endpoint must start with https:// (for example https://s3.us-west-004.backblazeb2.com).")
+        elif m and m.group(1) != self.region:
+            out.append(f"PROBLEM: the endpoint belongs to region '{m.group(1)}' but the signing region is '{self.region}'. Remove B2_REGION or make it match.")
+        try:
+            client = self.client
+        except Exception as e:
+            return out + [f"Cannot create the connection: {e}"]
+        try:
+            client.get_object(Bucket=self.bucket, Key="_academia_check/none.txt")
+            out.append("1. Read test: OK")
+        except Exception as e:
+            code = self._code(e)
+            if self._missing(e):
+                out.append("1. Read test: OK (the credentials and the bucket were accepted)")
+            elif code == "NoSuchBucket":
+                out.append("1. Read test FAILED: bucket not found. Check B2_BUCKET, and that the endpoint region is the region of this bucket.")
+            elif code == "InvalidAccessKeyId":
+                out.append("1. Read test FAILED: the key ID is not known. Use the keyID (not the key name) as B2_KEY_ID.")
+            elif code in ("SignatureDoesNotMatch", "AccessDenied", "403", "Forbidden"):
+                out.append(f"1. Read test FAILED ({code}): the credentials were rejected. Usual causes: the application key (secret) was copied "
+                           "wrongly, the key belongs to another bucket, or the endpoint is from a different region than the bucket. "
+                           "Create a new application key for this bucket and copy both values again.")
+            else:
+                out.append(f"1. Read test FAILED: {e}")
+        probe = "_academia_check/ping.txt"
+        try:
+            client.put_object(Bucket=self.bucket, Key=probe, Body=b"ok", ContentType="text/plain")
+            client.delete_object(Bucket=self.bucket, Key=probe)
+            out.append("2. Normal upload: OK")
+        except Exception as e:
+            out.append(f"2. Normal upload FAILED: {e}")
+        try:
+            self._put_presigned(probe, b"ok", "text/plain")
+            client.delete_object(Bucket=self.bucket, Key=probe)
+            out.append("3. Plain upload (pre-signed): OK")
+        except Exception as e:
+            out.append(f"3. Plain upload FAILED: {e}")
+        return out
+
     def check(self):
         probe = "_academia_check/ping.txt"
         try:
@@ -2020,6 +2166,7 @@ class DeptStore:
         self._sprefix = f"departments/{self.slug}/submissions/"
         self._fprefix = f"departments/{self.slug}/"
         self._mprefix = f"departments/{self.slug}/materials/"
+        self._eprefix = f"departments/{self.slug}/evidence/"
         self._miprefix = f"departments/{self.slug}/material_indexes/"
         self._mgprefix = f"departments/{self.slug}/material_guides/"
         self._tprefix = f"departments/{self.slug}/tests/"
@@ -2211,6 +2358,83 @@ class DeptStore:
         make = getattr(self.b, "signed_url", None)
         try:
             return make(self._fprefix + m["path"], expires) if make else None
+        except Exception:
+            return None
+
+    # ---------------- Evidence Locker: documents behind the department's accreditation claims ----------------
+    @staticmethod
+    def _safe_evd(rel):
+        return bool(rel) and rel.startswith("evidence/") and ".." not in rel and "\\" not in rel
+
+    def evidence_items(self):
+        return sorted([d for _, d in self.b.docs(self._eprefix)], key=lambda e: e.get("uploaded_at", ""), reverse=True)
+
+    def get_evidence(self, eid):
+        return self.b.get(self._eprefix + eid, None)
+
+    def _evidence_put(self, eid, filename, data):
+        safe = re.sub(r"[^A-Za-z0-9._-]", "_", Path(filename).name)[-90:]
+        rel = f"evidence/{eid}/{secrets.token_hex(3)}_{safe}"
+        self.b.put_file(self._fprefix + rel, data, mimetypes.guess_type(safe)[0] or "application/octet-stream")
+        return {"name": Path(filename).name, "path": rel, "size": len(data)}
+
+    def add_evidence(self, meta, files, user_name=""):
+        """meta: title, year, doc_type, tags, activity_date, description, link.  files: [(filename, bytes)].  Returns the new id."""
+        with _LOCK:
+            seq = max([int(k.rsplit("-", 1)[-1]) for k in self.b.keys(self._eprefix)], default=0) + 1
+            eid = f"EVD-{seq:04d}"
+            stored = []
+            try:
+                for name, data in files:
+                    stored.append(self._evidence_put(eid, name, data))
+            except Exception:
+                for f in stored:                       # do not leave half an upload behind
+                    try:
+                        self.b.delete_file(self._fprefix + f["path"])
+                    except Exception:
+                        pass
+                raise
+            self.b.put(self._eprefix + eid, {**meta, "id": eid, "files": stored, "uploaded_by": user_name, "uploaded_at": now_str()})
+            return eid
+
+    def update_evidence(self, eid, updates, new_files=(), remove_paths=()):
+        with _LOCK:
+            e = self.get_evidence(eid)
+            if e is None:
+                return None
+            for k in ("title", "tags", "year", "doc_type", "activity_date", "description", "link"):
+                if k in updates:
+                    e[k] = updates[k]
+            for p in remove_paths:
+                for f in list(e.get("files", [])):
+                    if f["path"] == p and self._safe_evd(p):
+                        self.b.delete_file(self._fprefix + p)
+                        e["files"].remove(f)
+            for name, data in new_files:
+                e.setdefault("files", []).append(self._evidence_put(eid, name, data))
+            self.b.put(self._eprefix + eid, e)
+            return e
+
+    def delete_evidence(self, eid):
+        with _LOCK:
+            e = self.get_evidence(eid)
+            if e is None:
+                return
+            for f in e.get("files", []):
+                if self._safe_evd(f.get("path")):
+                    self.b.delete_file(self._fprefix + f["path"])
+            self.b.delete(self._eprefix + eid)
+
+    def read_evidence_file(self, rel):
+        return self.b.get_file(self._fprefix + rel) if self._safe_evd(rel) else None
+
+    def evidence_file_link(self, rel, expires=3600):
+        """Temporary link to open one stored file (None on local disk or on any problem)."""
+        make = getattr(self.b, "signed_url", None)
+        if not make or not self._safe_evd(rel):
+            return None
+        try:
+            return make(self._fprefix + rel, expires)
         except Exception:
             return None
 
@@ -3236,7 +3460,9 @@ P_REVIEWS = "⭐ Reviews & Feedback"
 P_LIBRARY = "📖 Department Library"
 P_SURVEY = "📋 Feedback Survey"
 P_NAAC = "📑 NAAC Evidence"
+P_LOCKER = "🗄️ Evidence Locker"
 TEACHER_PAGES.add(P_NAAC)
+TEACHER_PAGES.add(P_LOCKER)
 
 
 def render_footer():
@@ -4229,6 +4455,10 @@ def _storage_tools(be, user):
         if st.button(tr("🔌 Test second storage"), key="r2_test", **STRETCH):
             ok, msg = second.check()
             (st.success if ok else st.error)(msg)
+            if not ok:
+                st.caption(tr("Press Diagnose connection to see which step fails."))
+        if st.button(tr("🔍 Diagnose connection"), key="r2_diag", **STRETCH):
+            st.code("\n".join(second.diagnose()), language=None)
         pol = be.policy()
         mode = st.radio(tr("Where should NEW files be stored?"), list(STORE_MODES), index=STORE_MODES.index(pol["mode"]),
                         format_func=lambda m: tr(STORE_MODE_LABELS[m]), key="r2_mode")
@@ -6136,6 +6366,7 @@ GUIDE = {
         "In **Question Creator**, add **Course Outcome(s)** (for example CO1, CO2) to each question. **Analytics → CO Attainment** then shows how well each outcome was achieved.",
         "Open **Feedback Survey → Results & Action Taken** to see average ratings, read comments and record what the department did about the feedback.",
         "Open **NAAC Evidence** to download a ready summary (PDF and CSV tables) of assessments, CO attainment, study materials, library and feedback for an academic year.",
+        "Open **Evidence Locker** to file minutes, circulars, reports, certificates and photographs for the year, tag each with the NAAC attribute it supports, and download a tagged ZIP for the IQAC.",
         "Sign out from **Account** when you finish, especially on a shared computer.",
     ],
     "admin": [
@@ -6243,6 +6474,14 @@ FAQ = [
          "Open **Feedback Survey** and choose **Results & Action Taken**. You see averages by area and by statement, written comments and a CSV download, and you can record the action taken."),
         ("What is on the NAAC Evidence page?",
          "A summary for one academic year (July to June): assessments and pass percentages, question bank and CO attainment, study materials, library holdings and circulation, and feedback with the action taken. Download it as a PDF or as CSV tables in a ZIP file. It contains no student names or roll numbers and does not calculate a NAAC score."),
+        ("What is the Evidence Locker?",
+         "A place for each department to file the documents behind its accreditation claims: minutes, circulars, event reports, certificates, photographs and data sheets. Tag each item with the NAAC attribute it supports and its academic year, then use **Coverage** to spot gaps and **Export** to download a tagged ZIP."),
+        ("Who can see the Evidence Locker?",
+         "Only the faculty of that department and the administrator. Students cannot open it."),
+        ("Where are the locker files stored?",
+         "The details are records in Supabase. The files use the same routing as other files, so big ones go to the second file storage (Backblaze B2 or Cloudflare R2) automatically."),
+        ("Can the tags be changed?",
+         "Yes. The administrator can edit the tag list at the bottom of the **Evidence Locker** page. The default list follows the draft NAAC attributes; change it when the final manual is published. Existing items keep their tags."),
     ]),
     ("🛡️ Administrators", [
         ("I forgot the admin password.",
@@ -8307,10 +8546,24 @@ def build_naac_evidence(store, year_label):
                    ("Statement-wise results", ["Category", "Statement", "Responses", "Average (1-5)", "Agree %"], fb_rows),
                    ("Action taken", ["Date", "Action", "Recorded by"], [[n.get("date", ""), n.get("note", ""), n.get("by", "")] for n in notes])],
     })
+    # ---- 6. Evidence Locker (documents)
+    items = [e for e in (store.evidence_items() if hasattr(store, "evidence_items") else []) if year_label == "all" or e.get("year") == year_label]
+    all_tags = evidence_tags(getattr(store, "b", None))
+    tag_counts = Counter(t for e in items for t in (e.get("tags") or []))
+    covered = [t for t in all_tags if tag_counts.get(t)]
+    type_counts = Counter(e.get("doc_type") or "Other" for e in items)
+    sections.append({
+        "title": "6. Evidence Locker (documents)",
+        "kpis": [("Documents filed", len(items)), ("Files stored", sum(len(e.get("files", [])) for e in items)),
+                 ("Tags with evidence", len(covered)), ("Tags still empty", len(all_tags) - len(covered))],
+        "tables": [("Items by tag", ["Tag", "Items"], [[t, tag_counts.get(t, 0)] for t in all_tags]),
+                   ("Items by document type", ["Type", "Items"], [[k, v] for k, v in sorted(type_counts.items())])],
+    })
     return {"year": year_label, "dept": store.dept, "sections": sections}
 
 
 NAAC_FIT = [
+    ["All attributes", "Section 6 (documents in the Evidence Locker, tagged by attribute and year); download the locker ZIP as the supporting-documents folder."],
     ["Learning & Teaching", "Section 1 (online assessments, results, grade distribution) and Section 3 (study materials)."],
     ["Student Outcomes", "Section 1 (pass %, score distribution) and Section 2 (CO attainment)."],
     ["Infrastructure", "Section 4 (library holdings, circulation, digital copies, scanned registers)."],
@@ -8444,6 +8697,306 @@ def render_naac_evidence(store, user):
 
 
 # ======================================================================
+# VIEWS/EVIDENCE — Evidence Locker: one tagged document store per department (IQAC / AQAR / SSR support).
+# ======================================================================
+EVIDENCE_TAGS_KEY = "settings/evidence_tags"
+EVIDENCE_TAGS_DEFAULT = [         # follow the draft NAAC attributes; the administrator can edit the list
+    "Curriculum Design", "Faculty Resources", "Infrastructure", "Financial Resources & Management", "Learning & Teaching",
+    "Extended Curricular Engagement", "Governance & Administration", "Student Outcomes", "Research & Innovation Outcomes",
+    "Sustainability & Green Initiatives", "Uniqueness / Best Practice", "General / Other",
+]
+EVIDENCE_TYPES = ["Minutes / resolution", "Circular / notice", "Event / activity report", "Certificate / award", "Photographs",
+                  "Data sheet / statistics", "Policy / MoU", "Feedback / survey analysis", "Publication / research", "Other"]
+EVIDENCE_EXTS = MATERIAL_EXTS + ["csv"]
+EVIDENCE_MAX_MB = 25
+EVIDENCE_MAX_FILES = 10
+EVIDENCE_EXPORT_MAX_MB = 150
+
+
+def evidence_tags(b=None):
+    """The tag list shared by all departments (default: the draft NAAC attributes)."""
+    d = (b if b is not None else backend()).get(EVIDENCE_TAGS_KEY, None)
+    tags = [str(t).strip() for t in d.get("tags", []) if str(t).strip()] if isinstance(d, dict) else []
+    return list(dict.fromkeys(tags)) or list(EVIDENCE_TAGS_DEFAULT)
+
+
+def save_evidence_tags(tags, b=None):
+    clean = list(dict.fromkeys(_clean_text(t, 80) for t in tags if str(t).strip()))
+    (b if b is not None else backend()).put(EVIDENCE_TAGS_KEY, {"tags": clean or list(EVIDENCE_TAGS_DEFAULT)})
+
+
+def evidence_filter(items, year="all", tag="all", dtype="all", text=""):
+    text = (text or "").strip().lower()
+    out = []
+    for e in items:
+        if year != "all" and e.get("year") != year:
+            continue
+        if tag != "all" and tag not in (e.get("tags") or []):
+            continue
+        if dtype != "all" and e.get("doc_type") != dtype:
+            continue
+        if text and text not in f"{e.get('title', '')} {e.get('description', '')}".lower():
+            continue
+        out.append(e)
+    return out
+
+
+def _zip_safe(text, limit=60):
+    return re.sub(r"[^A-Za-z0-9._ -]", "_", str(text or "")).strip(" .")[:limit] or "item"
+
+
+def build_evidence_zip(store, items):
+    """ZIP of the items' files, in folders  year / first tag / ID_title /  plus index.csv. -> (bytes, [names of unreadable files])"""
+    buf, skipped = io.BytesIO(), []
+    head = ["ID", "Title", "Academic year", "Document type", "Tags", "Date", "Description", "Link", "Files", "Added by", "Added on"]
+    rows = []
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+        for e in items:
+            tags = e.get("tags") or ["General / Other"]
+            folder = f"{_zip_safe(e.get('year') or 'no-year')}/{_zip_safe(tags[0])}/{e.get('id', '')}_{_zip_safe(e.get('title'), 40)}"
+            names = []
+            for i, f in enumerate(e.get("files", []), 1):
+                data = store.read_evidence_file(f["path"])
+                if data is None:
+                    skipped.append(f"{e.get('id')}: {f.get('name')}")
+                    continue
+                z.writestr(f"{folder}/{i:02d}_{_zip_safe(f.get('name'), 80)}", data)
+                names.append(f.get("name", ""))
+            rows.append([e.get("id", ""), e.get("title", ""), e.get("year", ""), e.get("doc_type", ""), "; ".join(tags),
+                         e.get("activity_date", ""), e.get("description", ""), e.get("link", ""), "; ".join(names),
+                         e.get("uploaded_by", ""), e.get("uploaded_at", "")])
+        z.writestr("index.csv", pd.DataFrame(rows, columns=head).to_csv(index=False).encode("utf-8-sig"))
+    return buf.getvalue(), skipped
+
+
+def render_locker(store, user):
+    banner(tr("🗄️ Evidence Locker"), trf("{0} — keep minutes, circulars, reports, certificates and photos for IQAC, AQAR and the SSR in one tagged place", store.dept))
+    if not can_manage(user, store.dept):
+        st.info(tr("Only faculty of this department and the administrator can open the Evidence Locker."))
+        return
+    st.info(tr("File only what you are happy to keep for accreditation. Avoid documents with students' private details unless they are really needed."))
+    t_add, t_browse, t_cov, t_exp = st.tabs([tr("📤 Add Evidence"), tr("🗂️ Browse & Manage"), tr("🧭 Coverage"), tr("📦 Export")])
+    with t_add:
+        _locker_add(store, user)
+    with t_browse:
+        _locker_browse(store, user)
+    with t_cov:
+        _locker_coverage(store)
+    with t_exp:
+        _locker_export(store)
+    if is_admin(user):
+        with st.expander(tr("⚙️ Edit the tag list (administrator)")):
+            st.caption(tr("One tag per line, shared by all departments. The default list follows the draft NAAC attributes; change it when the final manual is published. Existing items keep their tags."))
+            txt = st.text_area(tr("Tags"), value="\n".join(evidence_tags(store.b)), height=260, key="evd_tags_txt")
+            c1, c2 = st.columns(2)
+            if c1.button(tr("💾 Save tags"), key="evd_tags_save", **STRETCH):
+                save_evidence_tags(txt.split("\n"), store.b)
+                audit("evidence_tags_saved", user["username"], "")
+                st.success(tr("Tags saved."))
+            if c2.button(tr("↩️ Restore default tags"), key="evd_tags_reset", **STRETCH):
+                save_evidence_tags(EVIDENCE_TAGS_DEFAULT, store.b)
+                audit("evidence_tags_reset", user["username"], "")
+                st.rerun()
+
+
+def _evd_check_files(files, existing=0):
+    """-> list of problem messages for uploaded files."""
+    problems = []
+    if existing + len(files) > EVIDENCE_MAX_FILES:
+        problems.append(trf("At most {0} files per item.", EVIDENCE_MAX_FILES))
+    for f in files:
+        ext = Path(f.name).suffix.lower().lstrip(".")
+        if ext not in EVIDENCE_EXTS:
+            problems.append(trf("'{0}': file type not allowed.", f.name))
+        elif f.size > EVIDENCE_MAX_MB * 1024 * 1024:
+            problems.append(trf("'{0}' is larger than {1} MB and was skipped.", f.name, EVIDENCE_MAX_MB))
+    return problems
+
+
+def _locker_add(store, user):
+    ver = ss.setdefault("evd_ver", 0)
+    if ss.pop("evd_ok", None):
+        st.success(tr("Evidence saved."))
+    all_tags = evidence_tags(store.b)
+    with st.form(f"evd_form_{store.slug}_{ver}"):
+        title = st.text_input(tr("Title"), max_chars=150)
+        c1, c2, c3 = st.columns(3)
+        year = c1.selectbox(tr("Academic year"), [y for y in _academic_years() if y != "all"])
+        dtype = c2.selectbox(tr("Document type"), EVIDENCE_TYPES, format_func=tr)
+        adate = c3.date_input(tr("Date of the activity or document (optional)"), value=None)
+        tags = st.multiselect(tr("NAAC attribute / criterion tags"), all_tags, format_func=tr,
+                              help=tr("Tags help you find the item later and show which NAAC area it supports."))
+        desc = st.text_area(tr("Description (optional)"), max_chars=1000)
+        files = st.file_uploader(tr("Files"), type=EVIDENCE_EXTS, accept_multiple_files=True)
+        link = st.text_input(tr("Or a shareable link (Google Drive etc.)"), placeholder="https://drive.google.com/...")
+        go = st.form_submit_button(tr("⬆️ Save to the locker"), type="primary", **STRETCH)
+    st.caption(trf("Allowed: PDF, Word, PowerPoint, Excel, CSV, text, images, ZIP · max {0} MB per file, up to {1} files per item", EVIDENCE_MAX_MB, EVIDENCE_MAX_FILES))
+    if go:
+        files, link = list(files or []), (link or "").strip()
+        problems = []
+        if not title.strip():
+            problems.append(tr("Please enter a title."))
+        if not files and not link:
+            problems.append(tr("Add at least one file or a link."))
+        if link and not link.lower().startswith(("http://", "https://")):
+            problems.append(tr("The link must start with http:// or https://"))
+        problems += _evd_check_files(files)
+        if problems:
+            for p in problems:
+                st.error(p)
+            return
+        try:
+            eid = store.add_evidence({"title": _clean_text(title, 150), "year": year, "doc_type": dtype, "tags": tags or ["General / Other"],
+                                      "activity_date": adate.isoformat() if adate else "", "description": _clean_text(desc, 1000), "link": link},
+                                     [(f.name, f.getvalue()) for f in files], user["username"])
+        except StorageError as e:
+            st.error(str(e))
+            return
+        audit("evidence_added", user["username"], f"{store.slug}:{eid}")
+        ss["evd_ok"] = True
+        ss["evd_ver"] = ver + 1
+        st.rerun()
+
+
+def _locker_browse(store, user):
+    items = store.evidence_items()
+    if not items:
+        st.info(tr("The locker is empty. Add your first document in the first tab."))
+        return
+    years = sorted({e.get("year", "") for e in items if e.get("year")}, reverse=True)
+    used_tags = sorted({t for e in items for t in (e.get("tags") or [])})
+    c1, c2, c3 = st.columns(3)
+    fy = c1.selectbox(tr("Academic year"), ["all"] + years, format_func=lambda y: tr("All years") if y == "all" else y, key="evd_fy")
+    ft = c2.selectbox(tr("Tag"), ["all"] + used_tags, format_func=lambda t: tr("All tags") if t == "all" else tr(t), key="evd_ft")
+    fd = c3.selectbox(tr("Document type"), ["all"] + EVIDENCE_TYPES, format_func=lambda d: tr("All types") if d == "all" else tr(d), key="evd_fd")
+    q = st.text_input(tr("Search title or description"), key="evd_q")
+    shown = evidence_filter(items, fy, ft, fd, q)
+    st.caption(trf("{0} of {1} items shown. Newest first.", len(shown), len(items)))
+    limit = ss.get("evd_limit", 15)
+    all_tags = evidence_tags(store.b)
+    for e in shown[:limit]:
+        _locker_item(store, user, e, all_tags)
+    if len(shown) > limit and st.button(tr("Show more"), key="evd_more"):
+        ss["evd_limit"] = limit + 15
+        st.rerun()
+
+
+def _locker_item(store, user, e, all_tags):
+    eid = e["id"]
+    files = e.get("files", [])
+    head = f"{eid} · {e.get('title', '')} · {e.get('year', '')} · {', '.join(tr(t) for t in (e.get('tags') or []))}"
+    with st.expander(head):
+        st.markdown(f"**{tr('Type')}:** {tr(e.get('doc_type', ''))} · **{tr('Date')}:** {e.get('activity_date') or '—'} · "
+                    f"{tr('Added')}: {str(e.get('uploaded_at', ''))[:10]} ({e.get('uploaded_by', '')})")
+        if e.get("description"):
+            st.write(e["description"])
+        if e.get("link"):
+            st.markdown(f"🔗 [{tr('Open link')}]({e['link']})")
+        if files and st.checkbox(trf("Show {0} file(s)", len(files)), key=f"evd_show_{eid}"):
+            for i, f in enumerate(files):
+                link = store.evidence_file_link(f["path"])
+                if link:
+                    st.markdown(f"📎 [{f['name']}]({link}) · {_fmt_size(f.get('size', 0))}")
+                else:
+                    data = store.read_evidence_file(f["path"])
+                    if data is None:
+                        st.warning(trf("{0} could not be read.", f["name"]))
+                    else:
+                        st.download_button(f"⬇️ {f['name']} ({_fmt_size(len(data))})", data, file_name=f["name"], key=f"evd_dl_{eid}_{i}")
+        if st.checkbox(tr("✏️ Edit this item"), key=f"evd_edit_{eid}"):
+            year_opts = [y for y in _academic_years() if y != "all"]
+            if e.get("year") and e["year"] not in year_opts:
+                year_opts.append(e["year"])
+            tag_opts = all_tags + [t for t in (e.get("tags") or []) if t not in all_tags]
+            with st.form(f"evd_editform_{eid}"):
+                title = st.text_input(tr("Title"), value=e.get("title", ""), max_chars=150)
+                c1, c2 = st.columns(2)
+                year = c1.selectbox(tr("Academic year"), year_opts, index=year_opts.index(e["year"]) if e.get("year") in year_opts else 0)
+                dtype = c2.selectbox(tr("Document type"), EVIDENCE_TYPES, format_func=tr,
+                                     index=EVIDENCE_TYPES.index(e["doc_type"]) if e.get("doc_type") in EVIDENCE_TYPES else len(EVIDENCE_TYPES) - 1)
+                tags = st.multiselect(tr("NAAC attribute / criterion tags"), tag_opts, default=e.get("tags") or [], format_func=tr)
+                desc = st.text_area(tr("Description (optional)"), value=e.get("description", ""), max_chars=1000)
+                link = st.text_input(tr("Or a shareable link (Google Drive etc.)"), value=e.get("link", ""))
+                remove = st.multiselect(tr("Remove files"), [f["path"] for f in files],
+                                        format_func=lambda p: next((f["name"] for f in files if f["path"] == p), p))
+                add = st.file_uploader(tr("Add more files"), type=EVIDENCE_EXTS, accept_multiple_files=True, key=f"evd_add_{eid}")
+                go = st.form_submit_button(tr("💾 Save changes"), **STRETCH)
+            if go:
+                add, link = list(add or []), (link or "").strip()
+                problems = []
+                if not title.strip():
+                    problems.append(tr("Please enter a title."))
+                if link and not link.lower().startswith(("http://", "https://")):
+                    problems.append(tr("The link must start with http:// or https://"))
+                problems += _evd_check_files(add, existing=len(files) - len(remove))
+                if len(files) - len(remove) + len(add) == 0 and not link:
+                    problems.append(tr("Add at least one file or a link."))
+                if problems:
+                    for p in problems:
+                        st.error(p)
+                else:
+                    store.update_evidence(eid, {"title": _clean_text(title, 150), "year": year, "doc_type": dtype, "tags": tags or ["General / Other"],
+                                                "description": _clean_text(desc, 1000), "link": link},
+                                          [(f.name, f.getvalue()) for f in add], remove)
+                    audit("evidence_edited", user["username"], f"{store.slug}:{eid}")
+                    st.success(tr("Changes saved."))
+                    st.rerun()
+        if st.checkbox(tr("🗑️ Delete this item"), key=f"evd_del_{eid}"):
+            st.warning(tr("This permanently deletes the item and its files."))
+            if st.button(tr("Confirm delete"), key=f"evd_delok_{eid}"):
+                store.delete_evidence(eid)
+                audit("evidence_deleted", user["username"], f"{store.slug}:{eid}")
+                st.rerun()
+
+
+def _locker_coverage(store):
+    items = store.evidence_items()
+    if not items:
+        st.info(tr("The locker is empty. Add your first document in the first tab."))
+        return
+    all_tags = evidence_tags(store.b)
+    years = sorted({e.get("year", "") for e in items if e.get("year")}, reverse=True)
+    st.markdown(tr("**Number of items by tag and academic year**"))
+    rows = [[tr(t)] + [sum(1 for e in items if e.get("year") == y and t in (e.get("tags") or [])) for y in years] for t in all_tags]
+    show_df(pd.DataFrame(rows, columns=[tr("Tag")] + years))
+    sel = st.selectbox(tr("Academic year"), years, key="evd_cov_year")
+    missing = [t for t in all_tags if not any(e.get("year") == sel and t in (e.get("tags") or []) for e in items)]
+    if missing:
+        st.warning(trf("No evidence yet in {0} for: {1}", sel, ", ".join(tr(t) for t in missing)))
+    else:
+        st.success(trf("Every tag has at least one item in {0}.", sel))
+    totals_by_tag = pd.Series({tr(t): sum(1 for e in items if t in (e.get("tags") or [])) for t in all_tags})
+    st.bar_chart(totals_by_tag, color="#7b2ff7")
+
+
+def _locker_export(store):
+    items = store.evidence_items()
+    if not items:
+        st.info(tr("The locker is empty. Add your first document in the first tab."))
+        return
+    years = sorted({e.get("year", "") for e in items if e.get("year")}, reverse=True)
+    c1, c2 = st.columns(2)
+    ey = c1.selectbox(tr("Academic year"), ["all"] + years, format_func=lambda y: tr("All years") if y == "all" else y, key="evd_ex_year")
+    et = c2.multiselect(tr("Tags (leave empty for all)"), sorted({t for e in items for t in (e.get("tags") or [])}), format_func=tr, key="evd_ex_tags")
+    sel = [e for e in evidence_filter(items, ey) if not et or any(t in (e.get("tags") or []) for t in et)]
+    nfiles = sum(len(e.get("files", [])) for e in sel)
+    total = sum(f.get("size", 0) for e in sel for f in e.get("files", []))
+    st.caption(trf("{0} items, {1} files, about {2}.", len(sel), nfiles, _fmt_size(total)))
+    key = (ey, tuple(sorted(et)), len(sel), nfiles)
+    if total > EVIDENCE_EXPORT_MAX_MB * 1024 * 1024:
+        st.warning(trf("The selection is larger than {0} MB. Narrow it by year or tag.", EVIDENCE_EXPORT_MAX_MB))
+    elif sel and st.button(tr("📦 Prepare ZIP"), key="evd_zip_btn", **STRETCH):
+        with st.spinner(tr("Preparing…")):
+            data, skipped = build_evidence_zip(store, sel)
+        ss["evd_zip"] = (key, data, skipped)
+    zipped = ss.get("evd_zip")
+    if zipped and zipped[0] == key:
+        if zipped[2]:
+            st.warning(trf("{0} file(s) could not be read and were skipped.", len(zipped[2])))
+        st.download_button(tr("📥 Download evidence ZIP"), zipped[1], file_name=f"{store.slug}_evidence_{ey}.zip", mime="application/zip", **STRETCH)
+
+
+# ======================================================================
 # APP — Departmental Assessment & Grading Portal - entry point.   Run:  streamlit run question.py
 # ======================================================================
 if __name__ == "__main__":
@@ -8469,7 +9022,7 @@ if __name__ == "__main__":
             pages.append(P_LOGIN)
         else:
             if can_manage(user, dept):
-                pages += [P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS, P_NAAC]
+                pages += [P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS, P_LOCKER, P_NAAC]
             if is_admin(user):
                 pages.append(P_ADMIN)
             pages.append(P_ACCOUNT)
@@ -8563,6 +9116,8 @@ if __name__ == "__main__":
                 render_survey(store, user)
             elif page == P_NAAC:
                 render_naac_evidence(store, user)
+            elif page == P_LOCKER:
+                render_locker(store, user)
     except StorageError as e:
         st.error(trf("💾 Storage problem: {0}", e))
         st.info(tr("Check the Supabase keys in Secrets and the setup SQL (Admin Console → Storage & Backup → Test connection)."))
