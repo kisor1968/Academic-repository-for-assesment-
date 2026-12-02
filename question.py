@@ -5853,16 +5853,21 @@ def _get_section_text(index_doc, start_page, end_page):
 # ------------------------------------------------------------------ Free-Tier Gemini study guide + Mermaid diagram
 def _parse_json_response(raw_text):
     txt = (raw_text or "").strip()
+    if not txt:
+        raise ValueError("Model returned an empty response body.")
     if txt.startswith("```"):
         txt = re.sub(r"^```(?:json)?\s*", "", txt)
         txt = re.sub(r"\s*```$", "", txt)
+        txt = txt.strip()
+    if not txt:
+        raise ValueError("Model returned an empty response after stripping code fences.")
     try:
         return json.loads(txt)
     except json.JSONDecodeError:
         m = re.search(r"\{.*\}", txt, re.S)
         if m:
             return json.loads(m.group(0))
-        raise
+        raise ValueError(f"Model did not return valid JSON: {txt[:200]!r}")
 
 
 def _has_ai_key():
