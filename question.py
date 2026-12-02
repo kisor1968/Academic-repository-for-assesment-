@@ -93,9 +93,21 @@ MATERIAL_CATEGORIES = {
 MATERIAL_EXTS = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "png", "jpg", "jpeg", "zip"]
 MAX_MATERIAL_MB = 25
 
-# Chapter search & Free-Tier Gemini study guide settings
-GEMINI_DEFAULT_MODEL = "gemini-3.8-flash"
-GEMINI_FALLBACK_MODELS = ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"]
+# Chapter search, Vision OCR & AI study guide settings (OpenRouter + Gemini)
+GEMINI_DEFAULT_MODEL = "gemini-2.5-flash"
+GEMINI_FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"]
+OPENROUTER_FREE_MODELS = [
+    "openrouter/free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "nvidia/nemotron-3.5-super-vl:free",
+]
+OPENROUTER_FREE_VISION_MODELS = [
+    "nvidia/nemotron-3.5-super-vl:free",
+    "google/gemma-4-31b-it:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "openrouter/free",
+]
 MAX_PAGE_INDEX_CHARS = 8000
 MAX_SECTION_CHARS = 24000
 GUIDE_COOLDOWN_SEC = 15
@@ -5853,9 +5865,14 @@ def _parse_json_response(raw_text):
         raise
 
 
+def _has_ai_key():
+    """Return True if either OpenRouter or Gemini API key is configured in Secrets / env."""
+    return bool((_secret("OPENROUTER_API_KEY") or "").strip() or (_secret("GEMINI_API_KEY") or "").strip())
+
+
 def _call_gemini_study_guide(material_title, section_title, section_text, out_lang="en"):
-    """Call Gemini Free Tier REST API to produce a summary, Mermaid diagram, and worked-example guide."""
-    api_key = _secret("GEMINI_API_KEY")
+    """Call Gemini REST API to produce a summary, Mermaid diagram, and worked-example guide."""
+    api_key = (_secret("GEMINI_API_KEY") or "").strip()
     if not api_key:
         raise RuntimeError("GEMINI_API_KEY_MISSING")
 
@@ -5896,7 +5913,7 @@ Section text:
         try:
             r = requests.post(
                 url,
-                headers={"Content-Type": "application/json", "x-goog-api-key": str(api_key)},
+                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
                 json=payload,
                 timeout=45,
             )
@@ -5907,7 +5924,7 @@ Section text:
             last_err = f"Model {model} unavailable"
             continue
         if r.status_code == 429:
-            raise RuntimeError("Gemini Free Tier rate limit reached (HTTP 429). Please wait a minute and try again.")
+            raise RuntimeError("Gemini rate limit reached (HTTP 429). Please wait a minute and try again.")
         if r.status_code >= 400:
             raise RuntimeError(f"Gemini API error {r.status_code}: {r.text[:250]}")
         data = r.json()
@@ -5926,6 +5943,118 @@ Section text:
         }
     raise RuntimeError(last_err or "Could not reach any Gemini model.")
 
+
+def _call_openrouter_study_guide(material_title, section_title, section_text, out_lang="en"):
+    """Call OpenRouter chat completions using free-tier models to produce a study guide."""
+    api_key = (_secret("OPENROUTER_API_KEY") or "").strip()
+    if not api_key:
+        raise RuntimeError("OPENROUTER_API_KEY_MISSING")
+
+    lang_instr = (
+        "Write all explanations, headings, and example prose in clear Bengali (বাংলা), keeping technical terms and LaTeX math standard."
+        if out_lang == "bn"
+        else "Write in clear, student-friendly English."
+    )
+    prompt = f"""You are a helpful college professor creating a study guide from a textbook/material section.
+{lang_instr}
+
+Book / Material: {material_title}
+Section: {section_title}
+
+Return ONLY valid JSON with these exact 4 string keys:
+1. "summary_markdown": Concise bullet-point summary of the section, including key definitions and formulas in LaTeX ($...$ or $$...$$).
+2. "illustration_title": A short title for a conceptual diagram illustrating this section.
+3. "mermaid_diagram": Valid Mermaid syntax (flowchart TD or flowchart LR or sequenceDiagram) visualizing the core concepts, workflow, or relationships in this section. Always quote node labels like A["Step 1 (Formula)"] and avoid HTML tags so it renders cleanly.
+4. "study_guide_markdown": A structured guide containing:
+   - Intuitive explanation ("Big Picture")
+   - 2 or 3 worked examples with step-by-step solutions (basic to exam level)
+   - 2 quick self-check practice questions with brief answers at the bottom.
+
+Section text:
+{section_text}
+"""
+    configured = _secret("OPENROUTER_MODEL")
+    models = ([str(configured)] if configured else []) + [
+        m for m in OPENROUTER_FREE_MODELS if m != str(configured)
+    ]
+
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+        "X-Title": "Academia Study Guide",
+    }
+    referer = _secret("OPENROUTER_REFERER")
+    if referer:
+        headers["HTTP-Referer"] = str(referer).strip()
+
+    last_err = None
+    for model in models:
+        payload = {
+            "model": model,
+            "temperature": 0.3,
+            "messages": [
+                {
+                    "role": "system",
+                    "content": "You return only valid JSON with keys summary_markdown, illustration_title, mermaid_diagram, and study_guide_markdown.",
+                },
+                {"role": "user", "content": prompt},
+            ],
+        }
+        try:
+            r = requests.post(
+                "https://openrouter.ai/api/v1/chat/completions",
+                headers=headers,
+                json=payload,
+                timeout=60,
+            )
+        except requests.RequestException as exc:
+            last_err = f"Network error: {exc}"
+            continue
+
+        if r.status_code in (404, 429, 502, 503):
+            last_err = f"Model {model} returned HTTP {r.status_code}"
+            continue
+        if r.status_code >= 400:
+            raise RuntimeError(f"OpenRouter API error {r.status_code}: {r.text[:250]}")
+
+        data = r.json()
+        choices = data.get("choices") or []
+        msg = choices[0].get("message", {}) if choices else {}
+        content = msg.get("content", "")
+        if isinstance(content, list):
+            content = "".join(
+                part.get("text", "") for part in content if isinstance(part, dict)
+            )
+        parsed = _parse_json_response(content)
+        used_model = data.get("model") or model
+        return {
+            "model": used_model,
+            "summary_markdown": str(parsed.get("summary_markdown") or "").strip(),
+            "illustration_title": str(parsed.get("illustration_title") or section_title).strip(),
+            "mermaid_diagram": str(parsed.get("mermaid_diagram") or "").strip(),
+            "study_guide_markdown": str(parsed.get("study_guide_markdown") or "").strip(),
+            "created_at": now_str(),
+        }
+
+    raise RuntimeError(last_err or "Could not reach any OpenRouter free model.")
+
+
+def _generate_study_guide(material_title, section_title, section_text, out_lang="en"):
+    """Try OpenRouter first when configured, else fall back to Gemini."""
+    errors = []
+    if (_secret("OPENROUTER_API_KEY") or "").strip():
+        try:
+            return _call_openrouter_study_guide(material_title, section_title, section_text, out_lang=out_lang)
+        except Exception as exc:
+            errors.append(f"OpenRouter: {exc}")
+    if (_secret("GEMINI_API_KEY") or "").strip():
+        try:
+            return _call_gemini_study_guide(material_title, section_title, section_text, out_lang=out_lang)
+        except Exception as exc:
+            errors.append(f"Gemini: {exc}")
+    if errors:
+        raise RuntimeError(" | ".join(errors))
+    raise RuntimeError("NO_AI_KEY_CONFIGURED")
 
 def _render_mermaid(mermaid_code, height=380):
     """Render a Mermaid diagram safely in an iframe using dark neon-friendly styling."""
@@ -6159,23 +6288,23 @@ def _render_study_assistant(store, m, mid, idx):
 
         if cached:
             st.caption(f"Loaded saved study guide ({cached.get('created_at', '')[:16]} · {cached.get('model', 'cached')} — 0 API calls used)")
-        elif not _secret("GEMINI_API_KEY"):
+        elif not _has_ai_key():
             st.info(
-                "To unlock AI summaries, Mermaid diagrams, and worked examples using Google's **Free Tier**, "
-                "get a free key from Google AI Studio (`aistudio.google.com`) and add `GEMINI_API_KEY` to Streamlit Secrets. "
+                "To unlock AI summaries, Mermaid diagrams, and worked examples, "
+                "add `OPENROUTER_API_KEY` or `GEMINI_API_KEY` to Streamlit Secrets. "
                 "Showing a local extractive preview below in the meantime."
             )
             st.markdown(_local_extractive_summary(section_text, sec_title))
 
         btn_label = "🔄 Regenerate Study Guide" if cached else tr("✨ Generate Summary, Illustration & Guide")
-        if _secret("GEMINI_API_KEY") and st.button(btn_label, type="primary", key=f"sg_go_{mid}_{guide_key}", **STRETCH):
+        if _has_ai_key() and st.button(btn_label, type="primary", key=f"sg_go_{mid}_{guide_key}", **STRETCH):
             wait = GUIDE_COOLDOWN_SEC - (time.time() - ss.get("sg_last_call", 0))
             if wait > 0:
                 st.warning(f"Please wait {int(wait) + 1}s before generating another uncached guide (protects the Free Tier quota).")
             else:
                 try:
                     with st.spinner(tr("Generating summary, illustration and worked examples…")):
-                        guide = _call_gemini_study_guide(m["title"], sec_title, section_text, out_lang=lang())
+                        guide = _generate_study_guide(m["title"], sec_title, section_text, out_lang=lang())
                     store.save_study_guide(mid, guide_key, guide)
                     ss["sg_last_call"] = time.time()
                     cached = guide
@@ -7543,127 +7672,24 @@ def _pil_to_png_bytes(image):
     return buf.getvalue()
 
 
-def _tesseract_langs(pytesseract):
-    """Prefer eng+ben when both are installed (college notices are often bilingual)."""
+def _ocr_image(image, pytesseract):
+    """Upscale and enhance a scanned page before OCR. Returns plain text only."""
+    from PIL import ImageOps, ImageEnhance, ImageFilter
+    work = ImageOps.exif_transpose(image).convert("L")
+    work = ImageOps.autocontrast(work)
+    if work.width < 2400:
+        scale = min(3.0, 2400 / max(1, work.width))
+        work = work.resize((int(work.width * scale), int(work.height * scale)))
+    work = ImageEnhance.Contrast(work).enhance(1.7)
+    work = ImageEnhance.Sharpness(work).enhance(1.4)
+    work = work.filter(ImageFilter.SHARPEN)
     try:
-        available = set(pytesseract.get_languages(config=""))
+        return pytesseract.image_to_string(work, config="--oem 3 --psm 4 -l eng")
     except Exception:
-        available = set()
-    if "eng" in available and "ben" in available:
-        return "eng+ben"
-    if "eng" in available:
-        return "eng"
-    if "ben" in available:
-        return "ben"
-    return "eng"
+        return pytesseract.image_to_string(work, config="--oem 3 --psm 6")
 
 
-def _prepare_ocr_variants(image):
-    """Build several preprocessed grayscale variants tuned for printed *and* handwritten text."""
-    from PIL import ImageOps, ImageEnhance, ImageFilter, Image
-    base = ImageOps.exif_transpose(image).convert("L")
-    # Upscale small / low-res scans (handwriting needs higher effective DPI)
-    target_w = 2800
-    if base.width < target_w:
-        scale = min(4.0, target_w / max(1, base.width))
-        base = base.resize((int(base.width * scale), int(base.height * scale)), Image.Resampling.LANCZOS)
-
-    variants = []
-
-    # 1) Autocontrast + mild sharpen (good for clean printed text)
-    v1 = ImageOps.autocontrast(base)
-    v1 = ImageEnhance.Contrast(v1).enhance(1.6)
-    v1 = ImageEnhance.Sharpness(v1).enhance(1.5)
-    v1 = v1.filter(ImageFilter.SHARPEN)
-    variants.append(v1)
-
-    # 2) Stronger contrast + unsharp (helps faint pencil / light ink handwriting)
-    v2 = ImageOps.autocontrast(base, cutoff=1)
-    v2 = ImageEnhance.Contrast(v2).enhance(2.2)
-    v2 = ImageEnhance.Sharpness(v2).enhance(2.0)
-    v2 = v2.filter(ImageFilter.UnsharpMask(radius=2, percent=150, threshold=3))
-    variants.append(v2)
-
-    # 3) Adaptive-style binarisation via local mean approximation (handwriting on yellowed paper)
-    try:
-        import numpy as np
-        arr = np.asarray(base, dtype=np.float32)
-        # crude local contrast: subtract blurred background
-        blur = np.asarray(base.filter(ImageFilter.GaussianBlur(radius=12)), dtype=np.float32)
-        local = arr - blur + 128
-        local = np.clip(local, 0, 255).astype(np.uint8)
-        # Otsu-like global threshold on the local image
-        hist, _ = np.histogram(local.ravel(), bins=256, range=(0, 256))
-        total = local.size
-        sum_total = np.dot(np.arange(256), hist)
-        sum_b, w_b, max_var, thresh = 0.0, 0.0, 0.0, 128
-        for t in range(256):
-            w_b += hist[t]
-            if w_b == 0:
-                continue
-            w_f = total - w_b
-            if w_f == 0:
-                break
-            sum_b += t * hist[t]
-            m_b = sum_b / w_b
-            m_f = (sum_total - sum_b) / w_f
-            var = w_b * w_f * (m_b - m_f) ** 2
-            if var > max_var:
-                max_var, thresh = var, t
-        binary = ((local > thresh) * 255).astype(np.uint8)
-        variants.append(Image.fromarray(binary, mode="L"))
-    except Exception:
-        # Fallback: simple point threshold after autocontrast
-        v3 = ImageOps.autocontrast(base)
-        v3 = v3.point(lambda p: 255 if p > 140 else 0)
-        variants.append(v3)
-
-    return variants
-
-
-def _ocr_image(image, pytesseract, prefer_handwriting=False):
-    """Upscale and enhance a scanned page before OCR. Robust for printed and handwritten text.
-
-    Tries several preprocessing variants and Tesseract page-segmentation modes, then returns
-    the longest non-empty result (best practical heuristic without confidence scores).
-    """
-    langs = _tesseract_langs(pytesseract)
-    # PSM 6 = uniform block of text; 4 = single column; 3 = fully automatic; 11 = sparse text
-    # PSM 8 = single word (rarely useful alone); for handwriting 6 and 3 often win
-    if prefer_handwriting:
-        psms = (6, 3, 4, 11)
-    else:
-        psms = (4, 6, 3)
-
-    variants = _prepare_ocr_variants(image)
-    best = ""
-    for work in variants:
-        for psm in psms:
-            config = f"--oem 3 --psm {psm} -l {langs}"
-            try:
-                text = pytesseract.image_to_string(work, config=config) or ""
-            except Exception:
-                try:
-                    text = pytesseract.image_to_string(work, config=f"--oem 3 --psm {psm} -l eng") or ""
-                except Exception:
-                    text = ""
-            # Prefer the result with the most alphanumeric content
-            score = len(re.sub(r"\s+", "", text))
-            if score > len(re.sub(r"\s+", "", best)):
-                best = text
-            # Early exit if we already have a solid amount of text
-            if score >= 400:
-                return best
-    return best
-
-
-def _extract_question_paper(data, filename, force_ocr=False, prefer_handwriting=False):
-    """Render PDF/image pages and OCR them.
-
-    force_ocr: always run image OCR even when a text layer exists (useful for mixed
-               scanned+digital PDFs of resolutions / notices).
-    prefer_handwriting: use preprocessing & PSM modes better suited to handwritten text.
-    """
+def _extract_question_paper(data, filename):
     import pytesseract
     from PIL import Image
     from io import BytesIO
@@ -7672,25 +7698,17 @@ def _extract_question_paper(data, filename, force_ocr=False, prefer_handwriting=
 
     def add_page(img, ocr_text=None):
         images.append(_pil_to_png_bytes(img))
-        texts.append(
-            ocr_text if ocr_text is not None
-            else _ocr_image(img, pytesseract, prefer_handwriting=prefer_handwriting)
-        )
+        texts.append(ocr_text if ocr_text is not None else _ocr_image(img, pytesseract))
 
     if filename.lower().endswith(".pdf"):
         try:
             import fitz
             pdf = fitz.open(stream=data, filetype="pdf")
-            # Higher matrix for handwriting / faint scans
-            matrix = fitz.Matrix(3.0, 3.0) if prefer_handwriting or force_ocr else fitz.Matrix(2.5, 2.5)
             for page in pdf:
-                pix = page.get_pixmap(matrix=matrix, alpha=False)
+                pix = page.get_pixmap(matrix=fitz.Matrix(2.5, 2.5), alpha=False)
                 image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
                 native = (page.get_text("text") or "").strip()
-                native_chars = len(re.sub(r"\s", "", native))
-                # Use native text only when it is substantial *and* we are not forcing OCR.
-                # Scanned handwritten resolutions almost always have native_chars ≈ 0.
-                if (not force_ocr) and native_chars >= 80:
+                if len(re.sub(r"\s", "", native)) >= 80:
                     images.append(_pil_to_png_bytes(image))
                     texts.append(native)
                 else:
@@ -7700,8 +7718,7 @@ def _extract_question_paper(data, filename, force_ocr=False, prefer_handwriting=
             pass
         try:
             from pdf2image import convert_from_bytes
-            dpi = 350 if prefer_handwriting or force_ocr else 300
-            for img in convert_from_bytes(data, dpi=dpi):
+            for img in convert_from_bytes(data, dpi=300):
                 add_page(img)
             return "\n\n".join(texts), images
         except Exception as exc:
@@ -9316,33 +9333,139 @@ def save_evidence_tags(tags, b=None):
 
 EVIDENCE_OCR_EXTS = ("pdf", "png", "jpg", "jpeg")
 
+_HANDWRITING_OCR_PROMPT = (
+    "Transcribe all handwritten and printed text from this official document or resolution verbatim. "
+    "Preserve headings, resolution numbers, dates, signatures/names, and any Bengali or English text accurately. "
+    "Mark genuinely illegible words as [illegible] without guessing. Return plain text only, with no markdown fences."
+)
+
+
+def _vision_ocr_png_bytes(png_bytes):
+    """Transcribe a PNG page image using OpenRouter Vision or Gemini Vision when configured."""
+    import base64
+    b64 = base64.b64encode(png_bytes).decode("ascii")
+
+    or_key = (_secret("OPENROUTER_API_KEY") or "").strip()
+    if or_key:
+        headers = {
+            "Authorization": f"Bearer {or_key}",
+            "Content-Type": "application/json",
+            "X-Title": "Academia Evidence OCR",
+        }
+        configured_v = _secret("OPENROUTER_VISION_MODEL")
+        v_models = ([str(configured_v)] if configured_v else []) + [
+            m for m in OPENROUTER_FREE_VISION_MODELS if m != str(configured_v)
+        ]
+        for model in v_models:
+            payload = {
+                "model": model,
+                "temperature": 0.1,
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": [
+                            {"type": "text", "text": _HANDWRITING_OCR_PROMPT},
+                            {"type": "image_url", "image_url": {"url": f"data:image/png;base64,{b64}"}},
+                        ],
+                    }
+                ],
+            }
+            try:
+                r = requests.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers=headers,
+                    json=payload,
+                    timeout=60,
+                )
+                if r.status_code == 200:
+                    choices = r.json().get("choices") or []
+                    txt = (choices[0].get("message", {}).get("content") or "").strip() if choices else ""
+                    if txt:
+                        return txt
+            except Exception:
+                continue
+
+    gem_key = (_secret("GEMINI_API_KEY") or "").strip()
+    if gem_key:
+        configured = _secret("GEMINI_MODEL")
+        models = ([str(configured)] if configured else []) + [
+            m for m in GEMINI_FALLBACK_MODELS if m != str(configured)
+        ]
+        payload = {
+            "contents": [
+                {
+                    "parts": [
+                        {"text": _HANDWRITING_OCR_PROMPT},
+                        {"inline_data": {"mime_type": "image/png", "data": b64}},
+                    ]
+                }
+            ],
+            "generationConfig": {"temperature": 0.1},
+        }
+        for model in models:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            try:
+                r = requests.post(
+                    url,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": gem_key},
+                    json=payload,
+                    timeout=45,
+                )
+                if r.status_code == 200:
+                    parts = r.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                    txt = "".join(p.get("text", "") for p in parts).strip()
+                    if txt:
+                        return txt
+            except Exception:
+                continue
+
+    return ""
+
 
 def _extract_evidence_ocr(file_pairs):
-    """Extract searchable text from uploaded evidence files (resolutions, notices, scans).
-
-    Always prefers image OCR over a weak PDF text layer so handwritten / scanned
-    departmental resolutions become searchable. Tries eng+ben when available.
-    """
+    """Extract searchable text from uploaded evidence files using Vision OCR (if keyed) with Tesseract fallback."""
+    from PIL import Image, ImageOps
     chunks = []
+    use_vision = _has_ai_key()
+
     for name, data in file_pairs:
         ext = Path(name).suffix.lower().lstrip(".")
         extracted = ""
         try:
             if ext in EVIDENCE_OCR_EXTS:
-                # force_ocr + prefer_handwriting: notices & resolutions are often
-                # handwritten or poorly scanned; native PDF text is usually empty.
-                extracted, _ = _extract_question_paper(
-                    data, name, force_ocr=True, prefer_handwriting=True
-                )
+                if use_vision:
+                    page_pngs = []
+                    if ext == "pdf":
+                        import fitz
+                        pdf = fitz.open(stream=data, filetype="pdf")
+                        for page in pdf[:12]:
+                            pix = page.get_pixmap(matrix=fitz.Matrix(2.0, 2.0), alpha=False)
+                            page_pngs.append(pix.tobytes("png"))
+                    else:
+                        img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGB")
+                        buf = io.BytesIO()
+                        img.save(buf, format="PNG")
+                        page_pngs.append(buf.getvalue())
+
+                    vision_pages = []
+                    for idx, png_bytes in enumerate(page_pngs, start=1):
+                        v_txt = _vision_ocr_png_bytes(png_bytes)
+                        if v_txt:
+                            prefix = f"[Page {idx}]\n" if len(page_pngs) > 1 else ""
+                            vision_pages.append(prefix + v_txt)
+                    if vision_pages:
+                        extracted = "\n\n".join(vision_pages)
+
+                if not extracted.strip():
+                    extracted, _ = _extract_question_paper(data, name)
             elif ext in ("txt", "md", "csv"):
                 extracted = data.decode("utf-8", errors="ignore")
             elif ext in ("docx", "pptx", "xlsx"):
                 extracted = _office_text(data, ext)
         except Exception:
             extracted = ""
-        # Keep line structure for keyword search / snippets; only collapse runs of spaces
+
         cleaned = re.sub(r"[ \t]+", " ", (extracted or "").replace("\r", "\n")).strip()
-        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
         if cleaned:
             chunks.append(f"[{name}]\n{cleaned}")
     return "\n\n".join(chunks)[:100000]
