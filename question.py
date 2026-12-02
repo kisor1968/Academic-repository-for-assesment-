@@ -87,6 +87,7 @@ MATERIAL_CATEGORIES = {
     "notes": "Lecture Notes",
     "pyq": "Previous Year Questions",
     "assignment": "Assignments / Question Banks",
+    "videos": "Videos",
     "reference": "Reference Books & Other",
 }
 MATERIAL_EXTS = ["pdf", "doc", "docx", "ppt", "pptx", "xls", "xlsx", "txt", "png", "jpg", "jpeg", "zip"]
@@ -924,6 +925,15 @@ BN = {
     "Please paste a valid http(s) link.": "একটি বৈধ http(s) লিংক পেস্ট করুন।",
     "Open on Google Drive / external site": "Google Drive / বাহ্যিক সাইটে খুলুন",
     "This item is stored on Google Drive (or another external site). Nothing large is kept in the college portal database.": "এই আইটেম Google Drive (বা অন্য বাহ্যিক সাইটে) রাখা আছে। কলেজ পোর্টালের ডাটাবেসে বড় ফাইল নেই।",
+    "Videos": "ভিডিও",
+    "🎬 Video link (YouTube)": "🎬 ভিডিও লিংক (YouTube)",
+    "Add video link (YouTube / external)": "ভিডিও লিংক যোগ করুন (YouTube / বাহ্যিক)",
+    "Paste a YouTube or video link. Only the link is saved in the portal (uses no storage space).": "YouTube বা ভিডিও লিংক পেস্ট করুন। পোর্টালে শুধু লিংকটি সংরক্ষিত হয় (কোনো স্টোরেজ খরচ হয় না)।",
+    "YouTube / video link": "YouTube / ভিডিও লিংক",
+    "Add video link": "ভিডিও লিংক যোগ করুন",
+    "Video link saved in the “Videos” folder.": "“ভিডিও” ফোল্ডারে ভিডিও লিংক সংরক্ষিত হয়েছে।",
+    "🎬 Watch Video": "🎬 ভিডিও দেখুন",
+    "This item is an external video link (such as YouTube).": "এই আইটেমটি একটি বাহ্যিক ভিডিও লিংক (যেমন YouTube)।",
     "External link": "বাহ্যিক লিংক",
     "File upload (uses Supabase space — keep small)": "ফাইল আপলোড (Supabase জায়গা ব্যবহার করে — ছোট রাখুন)",
     "Add scanned register by Google Drive link": "Google Drive লিংক দিয়ে স্ক্যান রেজিস্টার যোগ করুন",
@@ -1239,6 +1249,35 @@ BN = {
     "Tags still empty": "এখনও ফাঁকা ট্যাগ",
     "Items by tag": "ট্যাগ অনুযায়ী আইটেম",
     "Items by document type": "নথির ধরন অনুযায়ী আইটেম",
+    "In **Storage & Backup**, connect Google Drive as an off-site copy: backups are copied there automatically, so a problem at Supabase or the second storage cannot lose them.": "**সংরক্ষণ ও ব্যাকআপ**-এ Google Drive-কে অফ-সাইট কপি হিসেবে সংযুক্ত করুন: ব্যাকআপ সেখানে নিজে থেকেই কপি হয়, ফলে Supabase বা দ্বিতীয় সংরক্ষণে সমস্যা হলেও তা হারায় না।",
+    "Why connect Google Drive as well?": "Google Drive-ও কেন সংযুক্ত করব?",
+    "As an off-site safety copy. Backups (and, if you choose, Evidence Locker files or every file) are copied to a folder in a Google Drive, so a problem at Supabase or the second storage cannot lose them. It is read only when a file is missing everywhere else.": "অফ-সাইট নিরাপত্তা-কপি হিসেবে। ব্যাকআপ (এবং আপনি চাইলে প্রমাণ ভান্ডারের ফাইল বা সব ফাইল) একটি Google Drive-এর ফোল্ডারে কপি হয়, ফলে Supabase বা দ্বিতীয় সংরক্ষণে সমস্যা হলেও তা হারায় না। অন্য কোথাও ফাইল না পাওয়া গেলেই কেবল এটি পড়া হয়।",
+    "Which Google account's space is used, and who can see the files?": "কোন Google অ্যাকাউন্টের জায়গা ব্যবহৃত হয়, আর ফাইল কারা দেখতে পারে?",
+    "The account that signed in when the refresh token was created. The portal asks only for the drive.file permission, so it can see only the folder and files it created itself, never the rest of that Drive. Use an account the department controls, such as an official college account.": "রিফ্রেশ টোকেন তৈরির সময় যে অ্যাকাউন্টে সাইন-ইন করা হয়েছিল সেটির। পোর্টাল শুধু drive.file অনুমতি চায়, তাই এটি নিজের তৈরি ফোল্ডার ও ফাইলই দেখতে পায়, ওই Drive-এর বাকি কিছু নয়। বিভাগ নিয়ন্ত্রণ করে এমন অ্যাকাউন্ট (যেমন কলেজের অফিসিয়াল অ্যাকাউন্ট) ব্যবহার করুন।",
+    "Why must the Google app be published, and what if the authorisation stops working?": "Google অ্যাপ কেন প্রকাশ (publish) করতে হবে, আর অনুমোদন কাজ বন্ধ করলে কী হবে?",
+    "If the OAuth consent screen stays in 'Testing', Google ends the authorisation after 7 days; setting it to 'In production' for your own use avoids that. If it still stops, the portal keeps working on Supabase and the second storage, copies to Drive pause and the panel shows the error. Create a new refresh token with `get_drive_token.py` and replace the secret.": "OAuth সম্মতি-পর্দা 'Testing'-এ থাকলে Google ৭ দিন পর অনুমোদন শেষ করে দেয়; নিজের ব্যবহারের জন্য 'In production' করলে তা হয় না। তবু বন্ধ হলে পোর্টাল Supabase ও দ্বিতীয় সংরক্ষণে চলতে থাকে, Drive-এ কপি থেমে যায় এবং প্যানেলে ত্রুটি দেখায়। `get_drive_token.py` দিয়ে নতুন রিফ্রেশ টোকেন তৈরি করে সিক্রেটটি বদলে দিন।",
+    "##### 🛡️ Off-site copy (Google Drive)": "##### 🛡️ অফ-সাইট কপি (Google Drive)",
+    "No off-site copy is connected. Google Drive can keep a second copy of your backups (and, if you choose, of Evidence Locker files or every file), so a problem at Supabase or the second storage cannot lose your data.": "কোনো অফ-সাইট কপি সংযুক্ত নেই। Google Drive আপনার ব্যাকআপের (এবং আপনি চাইলে প্রমাণ ভান্ডারের ফাইল বা সব ফাইলের) একটি দ্বিতীয় কপি রাখতে পারে, ফলে Supabase বা দ্বিতীয় সংরক্ষণে সমস্যা হলেও আপনার তথ্য হারায় না।",
+    "How to connect Google Drive": "Google Drive কীভাবে সংযুক্ত করবেন",
+    "In the Google Cloud Console create a project and switch on the **Google Drive API**.": "Google Cloud Console-এ একটি প্রকল্প তৈরি করে **Google Drive API** চালু করুন।",
+    "Set up the **OAuth consent screen** (user type External), add the scope `.../auth/drive.file` and your Google account as a test user. Then set the publishing status to **In production**: if it stays in Testing, Google ends the authorisation after 7 days. The 'unverified app' warning is normal for your own use.": "**OAuth consent screen** তৈরি করুন (ব্যবহারকারীর ধরন External), `.../auth/drive.file` স্কোপ এবং আপনার Google অ্যাকাউন্টকে টেস্ট ব্যবহারকারী হিসেবে যোগ করুন। তারপর publishing status **In production** করুন: Testing-এ থাকলে Google ৭ দিন পর অনুমোদন শেষ করে দেয়। নিজের ব্যবহারে 'unverified app' সতর্কতা স্বাভাবিক।",
+    "Create an **OAuth client ID** of type **Desktop app** and copy the **Client ID** and the **Client secret**.": "**Desktop app** ধরনের একটি **OAuth client ID** তৈরি করুন এবং **Client ID** ও **Client secret** কপি করুন।",
+    "On your own computer run `python get_drive_token.py` (supplied with the portal), paste the Client ID and Client secret, sign in with the Google account whose Drive space you want to use, and copy the **refresh token** it prints.": "আপনার নিজের কম্পিউটারে `python get_drive_token.py` (পোর্টালের সঙ্গে দেওয়া) চালান, Client ID ও Client secret পেস্ট করুন, যে Google অ্যাকাউন্টের Drive-এর জায়গা ব্যবহার করতে চান তাতে সাইন-ইন করুন, এবং যে **refresh token** ছাপা হবে তা কপি করুন।",
+    "In Streamlit **Secrets** add the three lines shown below, then reboot the app and press **Test Google Drive**.": "Streamlit **Secrets**-এ নিচের তিনটি লাইন যোগ করুন, তারপর অ্যাপ রিবুট করে **Test Google Drive** চাপুন।",
+    "{0} is connected (folder **{1}**). It keeps an extra copy and is read only when a file is missing everywhere else.": "{0} সংযুক্ত আছে (ফোল্ডার **{1}**)। এটি একটি অতিরিক্ত কপি রাখে এবং অন্য কোথাও ফাইল না পাওয়া গেলেই কেবল পড়া হয়।",
+    "🔌 Test Google Drive": "🔌 Google Drive পরীক্ষা করুন",
+    "🔍 Diagnose Google Drive": "🔍 Google Drive নির্ণয় করুন",
+    "What should be copied to Google Drive?": "Google Drive-এ কী কপি হবে?",
+    "Copy nothing to Google Drive": "Google Drive-এ কিছুই কপি করবেন না",
+    "Backups only (recommended)": "শুধু ব্যাকআপ (প্রস্তাবিত)",
+    "Backups and Evidence Locker files": "ব্যাকআপ ও প্রমাণ ভান্ডারের ফাইল",
+    "Every file: backups, materials, answer uploads and evidence": "প্রতিটি ফাইল: ব্যাকআপ, সামগ্রী, উত্তরপত্রের আপলোড ও প্রমাণ",
+    "💾 Save off-site copy settings": "💾 অফ-সাইট কপি সেটিংস সংরক্ষণ করুন",
+    "Off-site copy settings saved.": "অফ-সাইট কপি সেটিংস সংরক্ষিত হয়েছে।",
+    "🔄 Copy missing files to Google Drive now": "🔄 অনুপস্থিত ফাইল এখনই Google Drive-এ কপি করুন",
+    "Copying…": "কপি করা হচ্ছে…",
+    "Copied {0} files ({1:.1f} MB). {2} more files are waiting.": "{0}টি ফাইল কপি হয়েছে ({1:.1f} MB)। আরও {2}টি ফাইল অপেক্ষায়।",
+    "Recent problems copying to Google Drive": "Google Drive-এ কপি করার সাম্প্রতিক সমস্যা",
 }
 
 BN_PATTERNS = [
@@ -2005,28 +2044,258 @@ def second_store_from_secrets(get=None):
     return None
 
 
+class GoogleDriveStore:
+    """Google Drive used as an OFF-SITE COPY. Every object is one Drive file inside a single folder that the portal creates itself
+    (name = the object's key). Access is by OAuth refresh token with the narrow 'drive.file' permission, so the portal can only see
+    the folder and files it created: nothing else in the Drive. (Service accounts cannot be used: they have no storage quota on a
+    normal Drive.)"""
+    name = "Google Drive"
+
+    def __init__(self, client_id, client_secret, refresh_token, folder_name="ACADEMIA-offsite-copy",
+                 api="https://www.googleapis.com/drive/v3", upload="https://www.googleapis.com/upload/drive/v3",
+                 token_url="https://oauth2.googleapis.com/token"):
+        self.client_id, self.client_secret, self.refresh_token = client_id, client_secret, refresh_token
+        self.folder_name, self.bucket = folder_name, folder_name
+        self.api, self.upload, self.token_url = api.rstrip("/"), upload.rstrip("/"), token_url
+        self._tok, self._tok_exp, self._folder = None, 0.0, None
+
+    # ---- sign-in
+    def _access_token(self, force=False):
+        if not force and self._tok and time.time() < self._tok_exp - 60:
+            return self._tok
+        import requests
+        try:
+            r = requests.post(self.token_url, data={"client_id": self.client_id, "client_secret": self.client_secret,
+                                                    "refresh_token": self.refresh_token, "grant_type": "refresh_token"}, timeout=30)
+        except Exception as e:
+            raise StorageError(f"Google Drive: cannot reach Google ({e})") from e
+        if r.status_code != 200:
+            try:
+                err = r.json()
+                code, desc = err.get("error", ""), err.get("error_description", "")
+            except Exception:
+                code, desc = "", r.text[:150]
+            hint = ""
+            if code == "invalid_grant":
+                hint = (" The authorisation was revoked or has expired. If the OAuth consent screen is still in 'Testing', publish it "
+                        "('In production') and create a new refresh token.")
+            elif code in ("invalid_client", "unauthorized_client"):
+                hint = " Check GDRIVE_CLIENT_ID and GDRIVE_CLIENT_SECRET."
+            raise StorageError(f"Google Drive sign-in failed ({code}: {desc}).{hint}")
+        d = r.json()
+        self._tok, self._tok_exp = d["access_token"], time.time() + int(d.get("expires_in", 3600))
+        return self._tok
+
+    @staticmethod
+    def _explain(r):
+        try:
+            e = r.json().get("error", {})
+            msg = e.get("message", "") if isinstance(e, dict) else str(e)
+            reason = (e.get("errors") or [{}])[0].get("reason", "") if isinstance(e, dict) else ""
+        except Exception:
+            msg, reason = r.text[:200], ""
+        hint = ""
+        if reason == "storageQuotaExceeded":
+            hint = " The Google account's storage is full."
+        elif reason in ("accessNotConfigured", "SERVICE_DISABLED") or "has not been used" in msg:
+            hint = " Switch on the Google Drive API in the Google Cloud project."
+        elif reason in ("insufficientPermissions", "forbidden") or r.status_code == 403:
+            hint = " Check that the authorisation includes the drive.file permission."
+        return f"Google Drive error {r.status_code}: {msg}{hint}"
+
+    def _call(self, method, url, ok=(200,), **kw):
+        import requests
+        base = kw.pop("headers", None) or {}
+        refreshed = False
+        for attempt in range(4):
+            headers = {**base, "Authorization": f"Bearer {self._access_token()}"}
+            try:
+                r = requests.request(method, url, headers=headers, timeout=120, **kw)
+            except Exception as e:
+                if attempt == 3:
+                    raise StorageError(f"Google Drive: request failed ({e})") from e
+                time.sleep(1 + attempt)
+                continue
+            if r.status_code in ok:
+                return r
+            if r.status_code == 401 and not refreshed:
+                self._access_token(force=True)
+                refreshed = True
+                continue
+            if r.status_code in (429, 500, 502, 503, 504) and attempt < 3:
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            raise StorageError(self._explain(r))
+        raise StorageError("Google Drive: too many retries")
+
+    # ---- folder and files
+    @staticmethod
+    def _q(text):
+        return str(text).replace("\\", "\\\\").replace("'", "\\'")
+
+    def _root(self):
+        if self._folder:
+            return self._folder
+        q = f"name = '{self._q(self.folder_name)}' and mimeType = 'application/vnd.google-apps.folder' and trashed = false"
+        found = self._call("GET", f"{self.api}/files", params={"q": q, "fields": "files(id,name)", "pageSize": 10, "spaces": "drive"}).json().get("files", [])
+        if found:
+            self._folder = found[0]["id"]
+        else:
+            self._folder = self._call("POST", f"{self.api}/files", params={"fields": "id"},
+                                      json={"name": self.folder_name, "mimeType": "application/vnd.google-apps.folder"}).json()["id"]
+        return self._folder
+
+    def _find(self, key):
+        q = f"name = '{self._q(key)}' and '{self._root()}' in parents and trashed = false"
+        found = self._call("GET", f"{self.api}/files", params={"q": q, "fields": "files(id,name,size)", "pageSize": 2, "spaces": "drive"}).json().get("files", [])
+        return found[0] if found else None
+
+    def put_file(self, key, data, content_type=None):
+        ctype = content_type or "application/octet-stream"
+        existing = self._find(key)
+        if len(data) <= 4 * 1024 * 1024:
+            if existing:
+                self._call("PATCH", f"{self.upload}/files/{existing['id']}", params={"uploadType": "media", "fields": "id"},
+                           data=data, headers={"Content-Type": ctype})
+            else:
+                boundary = "acad" + secrets.token_hex(8)
+                meta = json.dumps({"name": key, "parents": [self._root()]})
+                body = (f"--{boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n{meta}\r\n"
+                        f"--{boundary}\r\nContent-Type: {ctype}\r\n\r\n").encode("utf-8") + data + f"\r\n--{boundary}--".encode("utf-8")
+                self._call("POST", f"{self.upload}/files", params={"uploadType": "multipart", "fields": "id,size"},
+                           data=body, headers={"Content-Type": f"multipart/related; boundary={boundary}"})
+            return
+        # bigger files: resumable upload (start a session, then send the bytes in one request)
+        start_hdr = {"Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": ctype, "X-Upload-Content-Length": str(len(data))}
+        if existing:
+            r = self._call("PATCH", f"{self.upload}/files/{existing['id']}", params={"uploadType": "resumable", "fields": "id"}, json={}, headers=start_hdr)
+        else:
+            r = self._call("POST", f"{self.upload}/files", params={"uploadType": "resumable", "fields": "id"},
+                           json={"name": key, "parents": [self._root()]}, headers=start_hdr)
+        session = r.headers.get("Location")
+        if not session:
+            raise StorageError("Google Drive: no upload session was returned")
+        self._call("PUT", session, ok=(200, 201), data=data, headers={"Content-Type": ctype})
+
+    def get_file(self, key):
+        f = self._find(key)
+        if not f:
+            return None
+        return self._call("GET", f"{self.api}/files/{f['id']}", params={"alt": "media"}).content
+
+    def size(self, key):
+        f = self._find(key)
+        return int(f.get("size") or 0) if f else None
+
+    def exists(self, key):
+        return self._find(key) is not None
+
+    def delete_file(self, key):
+        f = self._find(key)
+        if f:
+            self._call("DELETE", f"{self.api}/files/{f['id']}", ok=(200, 204, 404))
+
+    def list_files(self, prefix=""):
+        out, token = [], None
+        while True:
+            params = {"q": f"'{self._root()}' in parents and trashed = false", "fields": "nextPageToken,files(id,name,size)", "pageSize": 1000, "spaces": "drive"}
+            if token:
+                params["pageToken"] = token
+            d = self._call("GET", f"{self.api}/files", params=params).json()
+            out += [(f["name"], int(f.get("size") or 0)) for f in d.get("files", []) if f["name"].startswith(prefix)]
+            token = d.get("nextPageToken")
+            if not token:
+                return out
+
+    def quota(self):
+        """{'usage': bytes, 'limit': bytes or None, 'email': str} of the Google account (empty dict if Google does not say)."""
+        try:
+            d = self._call("GET", f"{self.api}/about", params={"fields": "storageQuota,user(emailAddress)"}).json()
+        except StorageError:
+            return {}
+        q = d.get("storageQuota", {})
+        return {"usage": int(q.get("usage") or 0), "limit": int(q["limit"]) if q.get("limit") else None, "email": (d.get("user") or {}).get("emailAddress", "")}
+
+    def check(self):
+        probe = "_academia_check/ping.txt"
+        try:
+            self.put_file(probe, b"ok", "text/plain")
+            ok = self.get_file(probe) == b"ok"
+            self.delete_file(probe)
+        except Exception as e:
+            return False, f"Google Drive could not be used: {e}"
+        if not ok:
+            return False, "Google Drive did not return the test file."
+        msg = f"Connected: Google Drive folder '{self.folder_name}' accepts uploads and downloads."
+        q = self.quota()
+        if q:
+            lim = f" of {_fmt_size(q['limit'])}" if q.get("limit") else ""
+            msg += f" Account {q.get('email', '')}: {_fmt_size(q['usage'])} used{lim}."
+        return True, msg
+
+    def diagnose(self):
+        cid = str(self.client_id)
+        out = [f"Client ID: {cid[:8]}...{cid[-6:]} ({len(cid)} characters)", f"Client secret: {len(str(self.client_secret))} characters",
+               f"Refresh token: {len(str(self.refresh_token))} characters", f"Folder: {self.folder_name}"]
+        try:
+            self._access_token(force=True)
+            out.append("1. Sign-in with the refresh token: OK")
+        except Exception as e:
+            return out + [f"1. Sign-in FAILED: {e}"]
+        try:
+            out.append(f"2. Folder: OK (id {self._root()[:10]}...)")
+        except Exception as e:
+            return out + [f"2. Folder FAILED: {e}"]
+        probe = "_academia_check/ping.txt"
+        try:
+            self.put_file(probe, b"ok", "text/plain")
+            out.append("3. Upload: OK")
+            out.append("4. Download: OK" if self.get_file(probe) == b"ok" else "4. Download FAILED: different content")
+            self.delete_file(probe)
+        except Exception as e:
+            out.append(f"3/4. Upload or download FAILED: {e}")
+        q = self.quota()
+        if q:
+            out.append(f"5. Account {q.get('email', '')}: {_fmt_size(q['usage'])} used" + (f" of {_fmt_size(q['limit'])}" if q.get("limit") else ""))
+        return out
+
+
+def drive_store_from_secrets(get=None):
+    def g(name):
+        v = (get or _secret)(name)
+        return str(v).strip() if v else ""
+    cid, csec, tok = g("GDRIVE_CLIENT_ID"), g("GDRIVE_CLIENT_SECRET"), g("GDRIVE_REFRESH_TOKEN")
+    if cid and csec and tok:
+        return GoogleDriveStore(cid, csec, tok, g("GDRIVE_FOLDER_NAME") or "ACADEMIA-offsite-copy")
+    return None
+
+
 STORAGE_SETTINGS_KEY = "settings/storage"
 SECOND_DEFAULT_THRESHOLD_KB = 1024
 STORE_MODES = ("large", "all", "off")
+MIRROR_MODES = ("off", "backups", "evidence", "all")
 
 
 class TieredBackend:
     """Records (JSON) and the audit log always live in the primary backend (Supabase / local disk).
-    BINARY FILES are routed: big files (or all new files, or none) go to the second file storage (Backblaze B2 / Cloudflare R2)
-    according to the admin's storage settings. Reads look in the primary store first and then in the second store, so files
-    stored before it was switched on keep working; an overwritten file is removed from the other store so only one copy exists."""
+    FILES are routed: big files (or all new files, or none) go to the second file storage (Backblaze B2 / Cloudflare R2) according to
+    the admin's settings. An optional MIRROR (Google Drive) keeps an OFF-SITE COPY of backups and, if chosen, of Evidence Locker files
+    or of every file. Reads look in the primary store, then the second store, and only as a last resort in the mirror; an overwritten
+    file is removed from the other stores so only one live copy exists. Nothing here may ever stop the portal from working:
+    problems with the second store or the mirror are absorbed (and noted for the admin)."""
 
-    def __init__(self, primary, second):
-        self.primary, self.second, self._pol = primary, second, None
+    def __init__(self, primary, second=None, mirror=None):
+        self.primary, self.second, self.mirror = primary, second, mirror
+        self._pol, self.mirror_errors = None, []
 
     def __getattr__(self, name):
-        if name in ("primary", "second", "_pol"):
+        if name in ("primary", "second", "mirror", "_pol", "mirror_errors"):
             raise AttributeError(name)
         return getattr(self.primary, name)
 
     @property
     def name(self):
-        return f"{self.primary.name} + {self.second.name}"
+        return " + ".join([self.primary.name] + [x.name for x in (self.second, self.mirror) if x is not None])
 
     # ---- storage settings (kept in the primary database, cached for 30 s)
     def policy(self):
@@ -2037,17 +2306,34 @@ class TieredBackend:
         except Exception:
             d = {}
         pol = {"mode": d.get("mode") if d.get("mode") in STORE_MODES else "large",
-               "threshold_kb": max(1, int(d.get("threshold_kb") or SECOND_DEFAULT_THRESHOLD_KB))}
+               "threshold_kb": max(1, int(d.get("threshold_kb") or SECOND_DEFAULT_THRESHOLD_KB)),
+               "mirror_mode": d.get("mirror_mode") if d.get("mirror_mode") in MIRROR_MODES else "backups"}
         self._pol = (time.time(), pol)
         return pol
 
-    def set_policy(self, mode, threshold_kb):
-        self.primary.put(STORAGE_SETTINGS_KEY, {"mode": mode if mode in STORE_MODES else "large", "threshold_kb": int(threshold_kb)})
+    def set_policy(self, mode, threshold_kb, mirror_mode=None):
+        cur = self.policy()
+        self.primary.put(STORAGE_SETTINGS_KEY, {"mode": mode if mode in STORE_MODES else "large", "threshold_kb": int(threshold_kb),
+                                                "mirror_mode": mirror_mode if mirror_mode in MIRROR_MODES else cur["mirror_mode"]})
         self._pol = None
 
     def _use_second(self, size):
+        if self.second is None:
+            return False
         pol = self.policy()
         return pol["mode"] == "all" or (pol["mode"] == "large" and size >= pol["threshold_kb"] * 1024)
+
+    def mirror_wanted(self, key):
+        """Should this file also be copied to the off-site mirror?"""
+        if self.mirror is None:
+            return False
+        mode = self.policy()["mirror_mode"]
+        if mode == "off":
+            return False
+        return key.startswith("backups/") or mode == "all" or (mode == "evidence" and "/evidence/" in key)
+
+    def _mirror_note(self, action, key, err):
+        self.mirror_errors = ([f"{now_str()}  {action}  {key}: {err}"] + self.mirror_errors)[:10]
 
     @staticmethod
     def _quiet(fn, *a):
@@ -2056,26 +2342,48 @@ class TieredBackend:
         except Exception:
             pass
 
-    # ---- binary files
+    # ---- files
     def put_file(self, key, data, content_type=None):
+        placed = False
         if self._use_second(len(data)):
             try:
                 self.second.put_file(key, data, content_type)
+                placed = True
+                self._quiet(self.primary.delete_file, key)
             except Exception:
-                self.primary.put_file(key, data, content_type)      # second store unreachable: never lose an upload
-                return
-            self._quiet(self.primary.delete_file, key)
-        else:
+                placed = False                                      # second store unreachable: never lose an upload
+        if not placed:
             self.primary.put_file(key, data, content_type)
-            self._quiet(self.second.delete_file, key)
+            if self.second is not None:
+                self._quiet(self.second.delete_file, key)
+        if self.mirror_wanted(key):
+            try:
+                self.mirror.put_file(key, data, content_type)
+            except Exception as e:
+                self._mirror_note("copy", key, e)
 
     def get_file(self, key):
         data = self.primary.get_file(key)
-        return data if data is not None else self.second.get_file(key)
+        err = None
+        if data is None and self.second is not None:
+            try:
+                data = self.second.get_file(key)
+            except Exception as e:
+                err = e
+        if data is None and self.mirror is not None:
+            try:
+                data = self.mirror.get_file(key)                    # last resort: the off-site copy
+            except Exception:
+                data = None
+        if data is None and err is not None:
+            raise err
+        return data
 
     def delete_file(self, key):
         self._quiet(self.primary.delete_file, key)
-        self._quiet(self.second.delete_file, key)
+        for store in (self.second, self.mirror):
+            if store is not None:
+                self._quiet(store.delete_file, key)
 
     def signed_url(self, key, expires=3600):
         make = getattr(self.primary, "signed_url", None)
@@ -2087,15 +2395,20 @@ class TieredBackend:
                 url = None
         if url:
             return url
+        if self.second is None:
+            return None
         try:
             return self.second.signed_url(key, expires) if self.second.exists(key) else None
         except Exception:
             return None
 
     def check(self):
-        ok1, msg1 = self.primary.check()
-        ok2, msg2 = self.second.check()
-        return ok1 and ok2, f"{msg1}\n\n{msg2}"
+        ok, msgs = True, []
+        for store in (self.primary, self.second, self.mirror):
+            if store is not None:
+                o, m = store.check()
+                ok, msgs = ok and o, msgs + [m]
+        return ok, "\n\n".join(msgs)
 
 
 def migrate_files_to_second(be, min_bytes, limit=25):
@@ -2119,6 +2432,28 @@ def migrate_files_to_second(be, min_bytes, limit=25):
     return moved, moved_bytes, errors, max(0, len(cand) - moved)
 
 
+def mirror_sync(be, limit=20):
+    """Copy the files that the off-site mirror should hold but does not yet (smallest first).
+    -> (files copied, bytes copied, error messages, files still waiting)"""
+    have = dict(be.mirror.list_files())
+    cand = {k: sz for k, sz in be.primary.list_files()}
+    if be.second is not None:
+        cand.update({k: sz for k, sz in be.second.list_files()})
+    todo = sorted([(k, sz) for k, sz in cand.items() if be.mirror_wanted(k) and have.get(k) != sz], key=lambda x: x[1])
+    copied, nbytes, errors = 0, 0, []
+    for key, _ in todo[:limit]:
+        try:
+            data = be.get_file(key)
+            if data is None:
+                continue
+            be.mirror.put_file(key, data, mimetypes.guess_type(key)[0] or "application/octet-stream")
+            copied += 1
+            nbytes += len(data)
+        except Exception as e:
+            errors.append(f"{key}: {e}")
+    return copied, nbytes, errors, max(0, len(todo) - copied)
+
+
 def storage_report(be):
     """-> (database bytes by group, [(store name, key, size)]). Database size is estimated from the JSON of every record."""
     prim = getattr(be, "primary", be)
@@ -2138,8 +2473,8 @@ def storage_report(be):
 def _make_backend():
     url, key = _secret("SUPABASE_URL"), _secret("SUPABASE_SERVICE_KEY")
     primary = SupabaseBackend(str(url), str(key)) if url and key else LocalBackend(DATA_DIR)
-    second = second_store_from_secrets()
-    return TieredBackend(primary, second) if second is not None else primary
+    second, mirror = second_store_from_secrets(), drive_store_from_secrets()
+    return TieredBackend(primary, second, mirror) if (second is not None or mirror is not None) else primary
 
 
 def backend():
@@ -2946,14 +3281,25 @@ def list_backups():
 
 
 def load_backup(key):
-    """The full snapshot {"created", "kind", "count", "docs"} wherever it is stored (database row or compressed file in R2)."""
+    """The full snapshot {"created", "kind", "count", "docs"} wherever it is kept (database row, second storage or Google Drive copy)."""
     b = backend()
     snap = b.get(key, None)
     if snap and snap.get("external"):
-        second = getattr(b, "second", None)
-        raw = second.get_file(snap["external"]) if second is not None else None
+        stores = [getattr(b, "second", None), getattr(b, "mirror", None)]
+        if snap.get("store") == "mirror":
+            stores.reverse()
+        raw = None
+        for st_ in stores:
+            if st_ is None:
+                continue
+            try:
+                raw = st_.get_file(snap["external"])
+            except Exception:
+                raw = None
+            if raw is not None:
+                break
         if raw is None:
-            raise StorageError("This backup file is stored in the second file storage, which is not reachable or no longer holds it.")
+            raise StorageError("This backup file is stored outside the database (second storage or Google Drive), which is not reachable or no longer holds it.")
         snap = json.loads(gzip.decompress(raw).decode("utf-8"))
     return snap
 
@@ -2961,33 +3307,46 @@ def load_backup(key):
 def _delete_backup(key):
     b = backend()
     snap = b.get(key, None) or {}
-    second = getattr(b, "second", None)
-    if snap.get("external") and second is not None:
-        try:
-            second.delete_file(snap["external"])
-        except Exception:
-            pass
+    if snap.get("external"):
+        for st_ in (getattr(b, "second", None), getattr(b, "mirror", None)):
+            if st_ is not None:
+                try:
+                    st_.delete_file(snap["external"])
+                except Exception:
+                    pass
     b.delete(key)
 
 
 @locked
 def create_backup(kind="auto"):
-    """With a second file storage connected the snapshot is stored there as a compressed file and the database keeps only a tiny
-    pointer row, so backups no longer multiply the database size. Without R2 it is stored in the database as before."""
+    """With a second file storage and/or a Google Drive copy connected, the snapshot is stored there as a compressed file and the
+    database keeps only a tiny pointer row, so backups no longer multiply the database size. Otherwise it stays in the database."""
     b = backend()
     docs = {k: v for k, v in b.all_docs().items() if not k.startswith(BACKUP_PREFIX)}
     key = f"{BACKUP_PREFIX}{now():%Y%m%d-%H%M%S}-{kind}"
     snap = {"created": now_str(), "kind": kind, "count": len(docs), "docs": docs}
-    second, stored = getattr(b, "second", None), False
+    second, mirror = getattr(b, "second", None), getattr(b, "mirror", None)
+    ext, packed, where = f"backups/{key.split('/')[-1]}.json.gz", [], None
+
+    def gz():
+        if not packed:
+            packed.append(gzip.compress(json.dumps(snap, ensure_ascii=False).encode("utf-8")))
+        return packed[0]
     if second is not None:
         try:
-            ext = f"backups/{key.split('/')[-1]}.json.gz"
-            second.put_file(ext, gzip.compress(json.dumps(snap, ensure_ascii=False).encode("utf-8")), "application/gzip")
-            b.put(key, {"created": snap["created"], "kind": kind, "count": len(docs), "external": ext})
-            stored = True
+            second.put_file(ext, gz(), "application/gzip")
+            where = "second"
         except Exception:
-            stored = False                      # second storage not reachable: fall back to the database copy
-    if not stored:
+            where = None                        # second storage not reachable: use another place
+    if mirror is not None and b.policy().get("mirror_mode", "backups") != "off":
+        try:
+            mirror.put_file(ext, gz(), "application/gzip")
+            where = where or "mirror"
+        except Exception as e:
+            b._mirror_note("backup copy", ext, e)
+    if where:
+        b.put(key, {"created": snap["created"], "kind": kind, "count": len(docs), "external": ext, "store": where})
+    else:
         b.put(key, snap)
     for old_key, _, _ in list_backups()[KEEP_BACKUPS:]:
         _delete_backup(old_key)
@@ -4353,6 +4712,7 @@ def render_admin(user):
         with st.expander(tr("One-time Supabase setup SQL (SQL Editor → New query → Run)")):
             st.code(SETUP_SQL, language="sql")
         _storage_tools(be, user)
+        _mirror_tools(be, user)
         st.markdown(tr("##### 💾 Backup"))
         st.caption(tr("Exports all records (accounts, questions, submissions, marks, audit log) as one JSON file. "
                    "Uploaded files and report PDFs are not included — keep that file somewhere safe and export regularly."))
@@ -4495,6 +4855,66 @@ def _storage_tools(be, user):
                     st.error(msg)
             except StorageError as e:
                 st.error(str(e))
+
+
+DRIVE_SECRETS_EXAMPLE = """GDRIVE_CLIENT_ID = "your-client-id.apps.googleusercontent.com"
+GDRIVE_CLIENT_SECRET = "your-client-secret"
+GDRIVE_REFRESH_TOKEN = "your-refresh-token"
+"""
+DRIVE_SETUP_STEPS = [
+    "In the Google Cloud Console create a project and switch on the **Google Drive API**.",
+    "Set up the **OAuth consent screen** (user type External), add the scope `.../auth/drive.file` and your Google account as a test user. Then set the publishing status to **In production**: if it stays in Testing, Google ends the authorisation after 7 days. The 'unverified app' warning is normal for your own use.",
+    "Create an **OAuth client ID** of type **Desktop app** and copy the **Client ID** and the **Client secret**.",
+    "On your own computer run `python get_drive_token.py` (supplied with the portal), paste the Client ID and Client secret, sign in with the Google account whose Drive space you want to use, and copy the **refresh token** it prints.",
+    "In Streamlit **Secrets** add the three lines shown below, then reboot the app and press **Test Google Drive**.",
+]
+MIRROR_MODE_LABELS = {
+    "off": "Copy nothing to Google Drive",
+    "backups": "Backups only (recommended)",
+    "evidence": "Backups and Evidence Locker files",
+    "all": "Every file: backups, materials, answer uploads and evidence",
+}
+
+
+def _mirror_tools(be, user):
+    st.markdown("---")
+    st.markdown(tr("##### 🛡️ Off-site copy (Google Drive)"))
+    mirror = getattr(be, "mirror", None)
+    if mirror is None:
+        st.info(tr("No off-site copy is connected. Google Drive can keep a second copy of your backups (and, if you choose, of Evidence Locker files or every file), so a problem at Supabase or the second storage cannot lose your data."))
+        with st.expander(tr("How to connect Google Drive")):
+            for i, step in enumerate(DRIVE_SETUP_STEPS, 1):
+                st.markdown(f"{i}. {tr(step)}")
+            st.code(DRIVE_SECRETS_EXAMPLE, language="toml")
+        return
+    st.success(trf("{0} is connected (folder **{1}**). It keeps an extra copy and is read only when a file is missing everywhere else.", mirror.name, mirror.folder_name))
+    c1, c2 = st.columns(2)
+    if c1.button(tr("🔌 Test Google Drive"), key="gd_test", **STRETCH):
+        ok, msg = mirror.check()
+        (st.success if ok else st.error)(msg)
+    if c2.button(tr("🔍 Diagnose Google Drive"), key="gd_diag", **STRETCH):
+        st.code("\n".join(mirror.diagnose()), language=None)
+    pol = be.policy()
+    mode = st.radio(tr("What should be copied to Google Drive?"), list(MIRROR_MODES), index=MIRROR_MODES.index(pol["mirror_mode"]),
+                    format_func=lambda m: tr(MIRROR_MODE_LABELS[m]), key="gd_mode")
+    if st.button(tr("💾 Save off-site copy settings"), key="gd_save", **STRETCH):
+        be.set_policy(pol["mode"], pol["threshold_kb"], mode)
+        audit("mirror_policy", user["username"], mode)
+        st.success(tr("Off-site copy settings saved."))
+    if mode != "off" and st.button(tr("🔄 Copy missing files to Google Drive now"), key="gd_sync", **STRETCH):
+        try:
+            with st.spinner(tr("Copying…")):
+                copied, nbytes, errs, left = mirror_sync(be, 20)
+            audit("mirror_sync", user["username"], f"{copied} files, {nbytes} bytes")
+            st.success(trf("Copied {0} files ({1:.1f} MB). {2} more files are waiting.", copied, nbytes / 1048576, left))
+            for msg in errs[:5]:
+                st.error(msg)
+        except StorageError as e:
+            st.error(str(e))
+    if be.mirror_errors:
+        with st.expander(tr("Recent problems copying to Google Drive")):
+            for line in be.mirror_errors:
+                st.caption(line)
 
 
 def _show_usage(db, files, second_name=None):
@@ -5866,8 +6286,21 @@ def render_study_materials(store):
 
     data = None
     if m.get("external_url") or m.get("storage") == "external":
-        st.info(tr("This item is stored on Google Drive (or another external site). Nothing large is kept in the college portal database."))
-        st.link_button(tr("Open on Google Drive / external site"), m.get("external_url") or "#", **STRETCH)
+        ext_url = m.get("external_url") or "#"
+        is_video = m.get("category") == "videos" or any(
+            h in ext_url.lower() for h in ("youtube.com", "youtu.be", "vimeo.com")
+        )
+        if is_video:
+            st.info(tr("This item is an external video link (such as YouTube)."))
+            if "youtube.com" in ext_url.lower() or "youtu.be" in ext_url.lower():
+                try:
+                    st.video(ext_url)
+                except Exception:
+                    pass
+            st.link_button(tr("🎬 Watch Video"), ext_url, **STRETCH)
+        else:
+            st.info(tr("This item is stored on Google Drive (or another external site). Nothing large is kept in the college portal database."))
+            st.link_button(tr("Open on Google Drive / external site"), ext_url, **STRETCH)
     else:
         data = _material_bytes(store.dept, mid, m["uploaded_at"])
         if data is None:
@@ -5892,8 +6325,9 @@ def render_materials_manager(store, user):
         st.success(trf("Uploaded {0} file(s) to the “{1}” folder.", n, _cat_label(cat)))
     if "mat_msg" in ss:
         st.success(tr(ss.pop("mat_msg")))
-    t_up, t_link, t_manage = st.tabs([
+    t_up, t_video, t_link, t_manage = st.tabs([
         tr("File upload (uses Supabase space — keep small)"),
+        tr("🎬 Video link (YouTube)"),
         tr("🔗 Google Drive / external link"),
         tr("🗂️ Manage uploaded files"),
     ])
@@ -5943,6 +6377,42 @@ def render_materials_manager(store, user):
                     ss["mat_ok"] = (done, cat)
                     ss["mat_ver"] = ver + 1
                     st.rerun()
+
+    with t_video:
+        st.markdown(tr("Add video link (YouTube / external)"))
+        st.caption(tr("Paste a YouTube or video link. Only the link is saved in the portal (uses no storage space)."))
+        with st.form("mat_video_form"):
+            v_title = st.text_input(tr("Title"), key="mat_vid_title")
+            vc1, vc2 = st.columns(2)
+            v_subject = vc1.text_input(tr("Subject / Paper (optional)"), key="mat_vid_subj")
+            v_sem = vc2.selectbox(tr("Semester"), SEMESTERS, format_func=_sem_label, key="mat_vid_sem")
+            v_desc = st.text_area(tr("Description (optional)"), key="mat_vid_desc")
+            v_url = st.text_input(tr("YouTube / video link"),
+                                  placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/...",
+                                  key="mat_vid_url")
+            go_vid = st.form_submit_button(tr("Add video link"), type="primary", **STRETCH)
+        if go_vid:
+            v_url = (v_url or "").strip()
+            if not v_title.strip():
+                st.error(tr("Title") + " — required")
+            elif not (v_url.startswith("http://") or v_url.startswith("https://")):
+                st.error(tr("Please paste a valid http(s) link."))
+            else:
+                mid = store.add_material_link(
+                    {
+                        "title": v_title.strip(),
+                        "category": "videos",
+                        "subject": (v_subject or "").strip(),
+                        "semester": v_sem,
+                        "description": (v_desc or "").strip(),
+                        "uploaded_by": user.get("username", ""),
+                    },
+                    v_url,
+                    user_name=user.get("username", ""),
+                )
+                audit("material_video_added", user["username"], f"{store.dept}/{mid}")
+                ss["mat_msg"] = "Video link saved in the “Videos” folder."
+                st.rerun()
 
     with t_link:
         st.markdown(tr("Add material by Google Drive link"))
@@ -6377,6 +6847,7 @@ GUIDE = {
         "You can manage the library of any department: select it on **Home**, then open **Department Library**.",
         "To switch on AI study guides, add `GEMINI_API_KEY` (a free key from Google AI Studio) to Streamlit Secrets. Without it, students see only a basic extract.",
         "In **Storage & Backup**, connect a second file storage (Backblaze B2 or Cloudflare R2, 10 GB free each) so big files do not fill Supabase, and use **Show storage usage** to watch the limits.",
+        "In **Storage & Backup**, connect Google Drive as an off-site copy: backups are copied there automatically, so a problem at Supabase or the second storage cannot lose them.",
         "Check the **Audit Log** now and then for failed sign-ins and other security events.",
         "Remove inappropriate entries from **Reviews**.",
     ],
@@ -6498,6 +6969,12 @@ FAQ = [
          "Get a free key from Google AI Studio and add it as `GEMINI_API_KEY` in Streamlit Secrets (`GEMINI_MODEL` is optional). A guide is saved after it is first made, and there is a short wait between new ones to protect the free quota. Without a key, students see a basic extract."),
         ("Where is the feedback survey data stored?",
          "In the same Supabase project as the rest of the portal, under each department. Backups include it."),
+        ("Why connect Google Drive as well?",
+         "As an off-site safety copy. Backups (and, if you choose, Evidence Locker files or every file) are copied to a folder in a Google Drive, so a problem at Supabase or the second storage cannot lose them. It is read only when a file is missing everywhere else."),
+        ("Which Google account's space is used, and who can see the files?",
+         "The account that signed in when the refresh token was created. The portal asks only for the drive.file permission, so it can see only the folder and files it created itself, never the rest of that Drive. Use an account the department controls, such as an official college account."),
+        ("Why must the Google app be published, and what if the authorisation stops working?",
+         "If the OAuth consent screen stays in 'Testing', Google ends the authorisation after 7 days; setting it to 'In production' for your own use avoids that. If it still stops, the portal keeps working on Supabase and the second storage, copies to Drive pause and the panel shows the error. Create a new refresh token with `get_drive_token.py` and replace the secret."),
         ("Why connect a second file storage?",
          "Supabase's free plan allows 1 GB of files and a 500 MB database. A second file storage (Backblaze B2 or Cloudflare R2, 10 GB free each) is a larger place for big files such as study materials, books and answer scans. Records always stay in Supabase; only files are routed."),
         ("Backblaze B2 or Cloudflare R2: which should we use?",
