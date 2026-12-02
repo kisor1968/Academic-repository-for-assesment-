@@ -5925,9 +5925,13 @@ Section text:
             continue
         if r.status_code == 429:
             raise RuntimeError("Gemini rate limit reached (HTTP 429). Please wait a minute and try again.")
-        if r.status_code >= 400:
-            raise RuntimeError(f"Gemini API error {r.status_code}: {r.text[:250]}")
-        data = r.json()
+        if r.status_code != 200 or not r.text.strip():
+            raise RuntimeError(f"Gemini HTTP {r.status_code}: {r.text[:300]}")
+        try:
+            data = r.json()
+        except ValueError as exc:
+            last_err = f"Gemini model {model} returned invalid JSON: {exc}"
+            continue
         text = "".join(
             p.get("text", "")
             for p in data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
@@ -6014,10 +6018,14 @@ Section text:
         if r.status_code in (404, 429, 502, 503):
             last_err = f"Model {model} returned HTTP {r.status_code}"
             continue
-        if r.status_code >= 400:
-            raise RuntimeError(f"OpenRouter API error {r.status_code}: {r.text[:250]}")
+        if r.status_code != 200 or not r.text.strip():
+            raise RuntimeError(f"OpenRouter HTTP {r.status_code}: {r.text[:300]}")
 
-        data = r.json()
+        try:
+            data = r.json()
+        except ValueError as exc:
+            last_err = f"Model {model} returned invalid JSON: {exc}"
+            continue
         choices = data.get("choices") or []
         msg = choices[0].get("message", {}) if choices else {}
         content = msg.get("content", "")
