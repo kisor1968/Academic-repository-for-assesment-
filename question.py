@@ -2737,7 +2737,7 @@ class DeptStore:
             e = self.get_evidence(eid)
             if e is None:
                 return None
-            for k in ("title", "tags", "year", "doc_type", "activity_date", "description", "link"):
+            for k in ("title", "tags", "year", "doc_type", "activity_date", "description", "link", "ocr_text"):
                 if k in updates:
                     e[k] = updates[k]
             for p in remove_paths:
@@ -9202,8 +9202,49 @@ def save_evidence_tags(tags, b=None):
     (b if b is not None else backend()).put(EVIDENCE_TAGS_KEY, {"tags": clean or list(EVIDENCE_TAGS_DEFAULT)})
 
 
+EVIDENCE_OCR_EXTS = ("pdf", "png", "jpg", "jpeg")
+
+
+def _extract_evidence_ocr(file_pairs):
+    """Extract searchable text from uploaded evidence files (reuses Question Creator OCR for PDFs & scans)."""
+    chunks = []
+    for name, data in file_pairs:
+        ext = Path(name).suffix.lower().lstrip(".")
+        extracted = ""
+        try:
+            if ext in EVIDENCE_OCR_EXTS:
+                extracted, _ = _extract_question_paper(data, name)
+            elif ext in ("txt", "md", "csv"):
+                extracted = data.decode("utf-8", errors="ignore")
+            elif ext in ("docx", "pptx", "xlsx"):
+                extracted = _office_text(data, ext)
+        except Exception:
+            extracted = ""
+        cleaned = re.sub(r"[ \t]+", " ", (extracted or "").replace("\r", "\n")).strip()
+        if cleaned:
+            chunks.append(f"[{name}]\n{cleaned}")
+    return "\n\n".join(chunks)[:100000]
+
+
+def _evidence_match_snippet(e, query, width=240):
+    """Return a short context snippet from ocr_text matching any keyword in query."""
+    ocr = e.get("ocr_text") or ""
+    terms = [t for t in re.split(r"\s+", (query or "").strip().lower()) if t]
+    if not ocr or not terms:
+        return ""
+    low = ocr.lower()
+    positions = [low.find(t) for t in terms if low.find(t) != -1]
+    if not positions:
+        return ""
+    pos = min(positions)
+    start = max(0, pos - width // 3)
+    end = min(len(ocr), start + width)
+    snippet = re.sub(r"\s+", " ", ocr[start:end]).strip()
+    return ("…" if start > 0 else "") + snippet + ("…" if end < len(ocr) else "")
+
+
 def evidence_filter(items, year="all", tag="all", dtype="all", text=""):
-    text = (text or "").strip().lower()
+    terms = [t for t in re.split(r"\s+", (text or "").strip().lower()) if t]
     out = []
     for e in items:
         if year != "all" and e.get("year") != year:
@@ -9212,8 +9253,11 @@ def evidence_filter(items, year="all", tag="all", dtype="all", text=""):
             continue
         if dtype != "all" and e.get("doc_type") != dtype:
             continue
-        if text and text not in f"{e.get('title', '')} {e.get('description', '')}".lower():
-            continue
+        if terms:
+            file_names = " ".join(f.get("name", "") for f in (e.get("files") or []))
+            haystack = f"{e.get('title', '')} {e.get('description', '')} {file_names} {e.get('ocr_text', '')}".lower()
+            if not all(t in haystack for t in terms):
+                continue
         out.append(e)
     return out
 
@@ -9305,6 +9349,10 @@ def _locker_add(store, user):
                               help=tr("Tags help you find the item later and show which NAAC area it supports."))
         desc = st.text_area(tr("Description (optional)"), max_chars=1000)
         files = st.file_uploader(tr("Files"), type=EVIDENCE_EXTS, accept_multiple_files=True)
+        run_ocr = st.checkbox(
+            tr("Extract searchable text with OCR (recommended for minutes, resolutions, circulars and scanned PDFs/images)"),
+            value=True,
+        )
         link = st.text_input(tr("Or a shareable link (Google Drive etc.)"), placeholder="https://drive.google.com/...")
         go = st.form_submit_button(tr("⬆️ Save to the locker"), type="primary", **STRETCH)
     st.caption(trf("Allowed: PDF, Word, PowerPoint, Excel, CSV, text, images, ZIP · max {0} MB per file, up to {1} files per item", EVIDENCE_MAX_MB, EVIDENCE_MAX_FILES))
@@ -9322,10 +9370,26 @@ def _locker_add(store, user):
             for p in problems:
                 st.error(p)
             return
+        file_pairs = [(f.name, f.getvalue()) for f in files]
+        ocr_text = ""
+        if run_ocr and file_pairs:
+            with st.spinner(tr("Running OCR to index document text…")):
+                ocr_text = _extract_evidence_ocr(file_pairs)
         try:
-            eid = store.add_evidence({"title": _clean_text(title, 150), "year": year, "doc_type": dtype, "tags": tags or ["General / Other"],
-                                      "activity_date": adate.isoformat() if adate else "", "description": _clean_text(desc, 1000), "link": link},
-                                     [(f.name, f.getvalue()) for f in files], user["username"])
+            eid = store.add_evidence(
+                {
+                    "title": _clean_text(title, 150),
+                    "year": year,
+                    "doc_type": dtype,
+                    "tags": tags or ["General / Other"],
+                    "activity_date": adate.isoformat() if adate else "",
+                    "description": _clean_text(desc, 1000),
+                    "link": link,
+                    "ocr_text": ocr_text,
+                },
+                file_pairs,
+                user["username"],
+            )
         except StorageError as e:
             st.error(str(e))
             return
@@ -9346,29 +9410,64 @@ def _locker_browse(store, user):
     fy = c1.selectbox(tr("Academic year"), ["all"] + years, format_func=lambda y: tr("All years") if y == "all" else y, key="evd_fy")
     ft = c2.selectbox(tr("Tag"), ["all"] + used_tags, format_func=lambda t: tr("All tags") if t == "all" else tr(t), key="evd_ft")
     fd = c3.selectbox(tr("Document type"), ["all"] + EVIDENCE_TYPES, format_func=lambda d: tr("All types") if d == "all" else tr(d), key="evd_fd")
-    q = st.text_input(tr("Search title or description"), key="evd_q")
+    q = st.text_input(
+        tr("Keyword search (title, description & OCR text of resolutions/documents)"),
+        placeholder=tr("e.g. BoS resolution, syllabus revision, committee, budget…"),
+        key="evd_q",
+    )
     shown = evidence_filter(items, fy, ft, fd, q)
     st.caption(trf("{0} of {1} items shown. Newest first.", len(shown), len(items)))
     limit = ss.get("evd_limit", 15)
     all_tags = evidence_tags(store.b)
     for e in shown[:limit]:
-        _locker_item(store, user, e, all_tags)
+        _locker_item(store, user, e, all_tags, query=q)
     if len(shown) > limit and st.button(tr("Show more"), key="evd_more"):
         ss["evd_limit"] = limit + 15
         st.rerun()
 
 
-def _locker_item(store, user, e, all_tags):
+def _locker_item(store, user, e, all_tags, query=""):
     eid = e["id"]
     files = e.get("files", [])
-    head = f"{eid} · {e.get('title', '')} · {e.get('year', '')} · {', '.join(tr(t) for t in (e.get('tags') or []))}"
-    with st.expander(head):
+    ocr_badge = " · 🔍 OCR" if (e.get("ocr_text") or "").strip() else ""
+    head = f"{eid} · {e.get('title', '')} · {e.get('year', '')} · {', '.join(tr(t) for t in (e.get('tags') or []))}{ocr_badge}"
+    with st.expander(head, expanded=bool(query and _evidence_match_snippet(e, query))):
         st.markdown(f"**{tr('Type')}:** {tr(e.get('doc_type', ''))} · **{tr('Date')}:** {e.get('activity_date') or '—'} · "
                     f"{tr('Added')}: {str(e.get('uploaded_at', ''))[:10]} ({e.get('uploaded_by', '')})")
         if e.get("description"):
             st.write(e["description"])
+        snippet = _evidence_match_snippet(e, query)
+        if snippet:
+            st.info(f"**{tr('Matched text')}:** {snippet}")
         if e.get("link"):
             st.markdown(f"🔗 [{tr('Open link')}]({e['link']})")
+
+        if (e.get("ocr_text") or "").strip():
+            if st.checkbox(tr("📄 View extracted OCR text"), key=f"evd_ocr_view_{eid}"):
+                st.text_area(
+                    tr("Extracted text"),
+                    value=e["ocr_text"],
+                    height=220,
+                    disabled=True,
+                    key=f"evd_ocr_ro_{eid}",
+                )
+        elif files:
+            if st.button(tr("🔍 Extract searchable text (OCR)"), key=f"evd_ocr_run_{eid}"):
+                pairs = []
+                for f in files:
+                    data = store.read_evidence_file(f["path"])
+                    if data is not None:
+                        pairs.append((f["name"], data))
+                with st.spinner(tr("Running OCR on stored files…")):
+                    extracted = _extract_evidence_ocr(pairs)
+                if not extracted:
+                    st.warning(tr("OCR could not extract readable text."))
+                else:
+                    store.update_evidence(eid, {"ocr_text": extracted})
+                    audit("evidence_ocr_indexed", user["username"], f"{store.slug}:{eid}")
+                    st.success(tr("Searchable text extracted."))
+                    st.rerun()
+
         if files and st.checkbox(trf("Show {0} file(s)", len(files)), key=f"evd_show_{eid}"):
             for i, f in enumerate(files):
                 link = store.evidence_file_link(f["path"])
@@ -9393,6 +9492,7 @@ def _locker_item(store, user, e, all_tags):
                                      index=EVIDENCE_TYPES.index(e["doc_type"]) if e.get("doc_type") in EVIDENCE_TYPES else len(EVIDENCE_TYPES) - 1)
                 tags = st.multiselect(tr("NAAC attribute / criterion tags"), tag_opts, default=e.get("tags") or [], format_func=tr)
                 desc = st.text_area(tr("Description (optional)"), value=e.get("description", ""), max_chars=1000)
+                ocr_edit = st.text_area(tr("Extracted OCR text (editable for keyword search)"), value=e.get("ocr_text", ""), height=180)
                 link = st.text_input(tr("Or a shareable link (Google Drive etc.)"), value=e.get("link", ""))
                 remove = st.multiselect(tr("Remove files"), [f["path"] for f in files],
                                         format_func=lambda p: next((f["name"] for f in files if f["path"] == p), p))
@@ -9412,9 +9512,27 @@ def _locker_item(store, user, e, all_tags):
                     for p in problems:
                         st.error(p)
                 else:
-                    store.update_evidence(eid, {"title": _clean_text(title, 150), "year": year, "doc_type": dtype, "tags": tags or ["General / Other"],
-                                                "description": _clean_text(desc, 1000), "link": link},
-                                          [(f.name, f.getvalue()) for f in add], remove)
+                    add_pairs = [(f.name, f.getvalue()) for f in add]
+                    merged_ocr = ocr_edit.strip()
+                    if add_pairs:
+                        with st.spinner(tr("Running OCR on newly added files…")):
+                            extra_ocr = _extract_evidence_ocr(add_pairs)
+                        if extra_ocr:
+                            merged_ocr = f"{merged_ocr}\n\n{extra_ocr}".strip() if merged_ocr else extra_ocr
+                    store.update_evidence(
+                        eid,
+                        {
+                            "title": _clean_text(title, 150),
+                            "year": year,
+                            "doc_type": dtype,
+                            "tags": tags or ["General / Other"],
+                            "description": _clean_text(desc, 1000),
+                            "ocr_text": merged_ocr[:100000],
+                            "link": link,
+                        },
+                        add_pairs,
+                        remove,
+                    )
                     audit("evidence_edited", user["username"], f"{store.slug}:{eid}")
                     st.success(tr("Changes saved."))
                     st.rerun()
