@@ -7543,24 +7543,127 @@ def _pil_to_png_bytes(image):
     return buf.getvalue()
 
 
-def _ocr_image(image, pytesseract):
-    """Upscale and enhance a scanned page before OCR. Returns plain text only."""
-    from PIL import ImageOps, ImageEnhance, ImageFilter
-    work = ImageOps.exif_transpose(image).convert("L")
-    work = ImageOps.autocontrast(work)
-    if work.width < 2400:
-        scale = min(3.0, 2400 / max(1, work.width))
-        work = work.resize((int(work.width * scale), int(work.height * scale)))
-    work = ImageEnhance.Contrast(work).enhance(1.7)
-    work = ImageEnhance.Sharpness(work).enhance(1.4)
-    work = work.filter(ImageFilter.SHARPEN)
+def _tesseract_langs(pytesseract):
+    """Prefer eng+ben when both are installed (college notices are often bilingual)."""
     try:
-        return pytesseract.image_to_string(work, config="--oem 3 --psm 4 -l eng")
+        available = set(pytesseract.get_languages(config=""))
     except Exception:
-        return pytesseract.image_to_string(work, config="--oem 3 --psm 6")
+        available = set()
+    if "eng" in available and "ben" in available:
+        return "eng+ben"
+    if "eng" in available:
+        return "eng"
+    if "ben" in available:
+        return "ben"
+    return "eng"
 
 
-def _extract_question_paper(data, filename):
+def _prepare_ocr_variants(image):
+    """Build several preprocessed grayscale variants tuned for printed *and* handwritten text."""
+    from PIL import ImageOps, ImageEnhance, ImageFilter, Image
+    base = ImageOps.exif_transpose(image).convert("L")
+    # Upscale small / low-res scans (handwriting needs higher effective DPI)
+    target_w = 2800
+    if base.width < target_w:
+        scale = min(4.0, target_w / max(1, base.width))
+        base = base.resize((int(base.width * scale), int(base.height * scale)), Image.Resampling.LANCZOS)
+
+    variants = []
+
+    # 1) Autocontrast + mild sharpen (good for clean printed text)
+    v1 = ImageOps.autocontrast(base)
+    v1 = ImageEnhance.Contrast(v1).enhance(1.6)
+    v1 = ImageEnhance.Sharpness(v1).enhance(1.5)
+    v1 = v1.filter(ImageFilter.SHARPEN)
+    variants.append(v1)
+
+    # 2) Stronger contrast + unsharp (helps faint pencil / light ink handwriting)
+    v2 = ImageOps.autocontrast(base, cutoff=1)
+    v2 = ImageEnhance.Contrast(v2).enhance(2.2)
+    v2 = ImageEnhance.Sharpness(v2).enhance(2.0)
+    v2 = v2.filter(ImageFilter.UnsharpMask(radius=2, percent=150, threshold=3))
+    variants.append(v2)
+
+    # 3) Adaptive-style binarisation via local mean approximation (handwriting on yellowed paper)
+    try:
+        import numpy as np
+        arr = np.asarray(base, dtype=np.float32)
+        # crude local contrast: subtract blurred background
+        blur = np.asarray(base.filter(ImageFilter.GaussianBlur(radius=12)), dtype=np.float32)
+        local = arr - blur + 128
+        local = np.clip(local, 0, 255).astype(np.uint8)
+        # Otsu-like global threshold on the local image
+        hist, _ = np.histogram(local.ravel(), bins=256, range=(0, 256))
+        total = local.size
+        sum_total = np.dot(np.arange(256), hist)
+        sum_b, w_b, max_var, thresh = 0.0, 0.0, 0.0, 128
+        for t in range(256):
+            w_b += hist[t]
+            if w_b == 0:
+                continue
+            w_f = total - w_b
+            if w_f == 0:
+                break
+            sum_b += t * hist[t]
+            m_b = sum_b / w_b
+            m_f = (sum_total - sum_b) / w_f
+            var = w_b * w_f * (m_b - m_f) ** 2
+            if var > max_var:
+                max_var, thresh = var, t
+        binary = ((local > thresh) * 255).astype(np.uint8)
+        variants.append(Image.fromarray(binary, mode="L"))
+    except Exception:
+        # Fallback: simple point threshold after autocontrast
+        v3 = ImageOps.autocontrast(base)
+        v3 = v3.point(lambda p: 255 if p > 140 else 0)
+        variants.append(v3)
+
+    return variants
+
+
+def _ocr_image(image, pytesseract, prefer_handwriting=False):
+    """Upscale and enhance a scanned page before OCR. Robust for printed and handwritten text.
+
+    Tries several preprocessing variants and Tesseract page-segmentation modes, then returns
+    the longest non-empty result (best practical heuristic without confidence scores).
+    """
+    langs = _tesseract_langs(pytesseract)
+    # PSM 6 = uniform block of text; 4 = single column; 3 = fully automatic; 11 = sparse text
+    # PSM 8 = single word (rarely useful alone); for handwriting 6 and 3 often win
+    if prefer_handwriting:
+        psms = (6, 3, 4, 11)
+    else:
+        psms = (4, 6, 3)
+
+    variants = _prepare_ocr_variants(image)
+    best = ""
+    for work in variants:
+        for psm in psms:
+            config = f"--oem 3 --psm {psm} -l {langs}"
+            try:
+                text = pytesseract.image_to_string(work, config=config) or ""
+            except Exception:
+                try:
+                    text = pytesseract.image_to_string(work, config=f"--oem 3 --psm {psm} -l eng") or ""
+                except Exception:
+                    text = ""
+            # Prefer the result with the most alphanumeric content
+            score = len(re.sub(r"\s+", "", text))
+            if score > len(re.sub(r"\s+", "", best)):
+                best = text
+            # Early exit if we already have a solid amount of text
+            if score >= 400:
+                return best
+    return best
+
+
+def _extract_question_paper(data, filename, force_ocr=False, prefer_handwriting=False):
+    """Render PDF/image pages and OCR them.
+
+    force_ocr: always run image OCR even when a text layer exists (useful for mixed
+               scanned+digital PDFs of resolutions / notices).
+    prefer_handwriting: use preprocessing & PSM modes better suited to handwritten text.
+    """
     import pytesseract
     from PIL import Image
     from io import BytesIO
@@ -7569,17 +7672,25 @@ def _extract_question_paper(data, filename):
 
     def add_page(img, ocr_text=None):
         images.append(_pil_to_png_bytes(img))
-        texts.append(ocr_text if ocr_text is not None else _ocr_image(img, pytesseract))
+        texts.append(
+            ocr_text if ocr_text is not None
+            else _ocr_image(img, pytesseract, prefer_handwriting=prefer_handwriting)
+        )
 
     if filename.lower().endswith(".pdf"):
         try:
             import fitz
             pdf = fitz.open(stream=data, filetype="pdf")
+            # Higher matrix for handwriting / faint scans
+            matrix = fitz.Matrix(3.0, 3.0) if prefer_handwriting or force_ocr else fitz.Matrix(2.5, 2.5)
             for page in pdf:
-                pix = page.get_pixmap(matrix=fitz.Matrix(2.5, 2.5), alpha=False)
+                pix = page.get_pixmap(matrix=matrix, alpha=False)
                 image = Image.frombytes("RGB", [pix.width, pix.height], pix.samples)
                 native = (page.get_text("text") or "").strip()
-                if len(re.sub(r"\s", "", native)) >= 80:
+                native_chars = len(re.sub(r"\s", "", native))
+                # Use native text only when it is substantial *and* we are not forcing OCR.
+                # Scanned handwritten resolutions almost always have native_chars ≈ 0.
+                if (not force_ocr) and native_chars >= 80:
                     images.append(_pil_to_png_bytes(image))
                     texts.append(native)
                 else:
@@ -7589,7 +7700,8 @@ def _extract_question_paper(data, filename):
             pass
         try:
             from pdf2image import convert_from_bytes
-            for img in convert_from_bytes(data, dpi=300):
+            dpi = 350 if prefer_handwriting or force_ocr else 300
+            for img in convert_from_bytes(data, dpi=dpi):
                 add_page(img)
             return "\n\n".join(texts), images
         except Exception as exc:
@@ -9206,21 +9318,31 @@ EVIDENCE_OCR_EXTS = ("pdf", "png", "jpg", "jpeg")
 
 
 def _extract_evidence_ocr(file_pairs):
-    """Extract searchable text from uploaded evidence files (reuses Question Creator OCR for PDFs & scans)."""
+    """Extract searchable text from uploaded evidence files (resolutions, notices, scans).
+
+    Always prefers image OCR over a weak PDF text layer so handwritten / scanned
+    departmental resolutions become searchable. Tries eng+ben when available.
+    """
     chunks = []
     for name, data in file_pairs:
         ext = Path(name).suffix.lower().lstrip(".")
         extracted = ""
         try:
             if ext in EVIDENCE_OCR_EXTS:
-                extracted, _ = _extract_question_paper(data, name)
+                # force_ocr + prefer_handwriting: notices & resolutions are often
+                # handwritten or poorly scanned; native PDF text is usually empty.
+                extracted, _ = _extract_question_paper(
+                    data, name, force_ocr=True, prefer_handwriting=True
+                )
             elif ext in ("txt", "md", "csv"):
                 extracted = data.decode("utf-8", errors="ignore")
             elif ext in ("docx", "pptx", "xlsx"):
                 extracted = _office_text(data, ext)
         except Exception:
             extracted = ""
+        # Keep line structure for keyword search / snippets; only collapse runs of spaces
         cleaned = re.sub(r"[ \t]+", " ", (extracted or "").replace("\r", "\n")).strip()
+        cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
         if cleaned:
             chunks.append(f"[{name}]\n{cleaned}")
     return "\n\n".join(chunks)[:100000]
