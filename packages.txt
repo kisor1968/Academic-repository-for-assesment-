@@ -3,4 +3,6 @@ poppler-utils
 fonts-freefont-ttf
 libgl1
 libglib2.0-0
+tesseract-ocr-eng
+tesseract-ocr-ben
 
