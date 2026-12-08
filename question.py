@@ -9852,6 +9852,12 @@ def _locker_export(store):
 # VIEWS/MENTORING — Mentor-Mentee Diary (meetings, goals, private concerns).
 # ======================================================================
 P_MENTOR = "🧭 Mentor-Mentee Diary"
+P_GRIEVANCE = "📮 Grievance Box"
+GRIEVANCE_CATEGORIES = ["Academics", "Attendance", "Examination", "Fees / scholarship", "Library", "Laboratory / infrastructure", "Harassment / discrimination", "Other"]
+GRIEVANCE_STATUS = ["New", "Under review", "Action taken", "Resolved", "Closed"]
+
+P_EPORTFOLIO = "🎓 e-Portfolio"
+EPORTFOLIO_PROGRAMMES = ["Undergraduate", "Postgraduate", "Diploma", "Certificate", "Other"]
 MENTOR_MODES = ["In person", "Phone / video", "Group meeting"]
 MENTOR_TOPICS = ["Academics", "Attendance", "Career / higher studies", "Personal / wellbeing",
                  "Finance / scholarship", "Other"]
@@ -10092,6 +10098,265 @@ def _mt_teacher_view(store, user):
                                file_name=f"{store.slug}_mentoring_meetings.csv", mime="text/csv")
 
 
+def _grievance_key(store):
+    return f"departments/{store.slug}/grievances/{now():%Y%m%d%H%M%S%f}-{secrets.token_hex(3)}"
+
+
+def _grievance_docs(store, roll_key=None):
+    rows = sorted(store.b.docs(f"departments/{store.slug}/grievances/"), key=lambda kv: kv[0], reverse=True)
+    if roll_key is None:
+        return rows
+    return [(k, d) for k, d in rows if d.get("roll_key") == roll_key]
+
+
+def _grievance_put(store, key, doc):
+    if not key.startswith(f"departments/{store.slug}/grievances/"):
+        return
+    with _LOCK:
+        store.b.put(key, doc)
+
+
+def render_grievance(store, user):
+    banner(tr("📮 Grievance Box"),
+           trf("{0} — submit, track and resolve departmental grievances", store.dept))
+    if can_manage(user, store.dept):
+        docs = _grievance_docs(store)
+        c1, c2, c3 = st.columns([2, 1.4, 1.4])
+        status = c1.selectbox(tr("Filter by status"), ["all"] + GRIEVANCE_STATUS, format_func=lambda x: tr("All statuses") if x == "all" else tr(x), key="grv_status")
+        category = c2.selectbox(tr("Filter by category"), ["all"] + GRIEVANCE_CATEGORIES, format_func=lambda x: tr("All categories") if x == "all" else tr(x), key="grv_category")
+        query = c3.text_input(tr("Search"), key="grv_search").strip().lower()
+        shown = [(k, d) for k, d in docs
+                 if (status == "all" or d.get("status") == status)
+                 and (category == "all" or d.get("category") == category)
+                 and (not query or query in (d.get("message", "") + " " + d.get("name", "") + " " + d.get("roll", "")).lower())]
+        st.caption(trf("{0} grievance(s) shown.", len(shown)))
+        if not shown:
+            st.info(tr("No grievances match this filter."))
+        for key, g in shown:
+            with st.container(border=True):
+                head = f"**{g.get('category', 'Other')}** · {g.get('created', '')[:10]} · {tr(g.get('status', 'New'))}"
+                if g.get("name") or g.get("roll"):
+                    head += f" · {g.get('name') or '—'} ({g.get('roll') or '—'})"
+                else:
+                    head += f" · {tr('Anonymous')}"
+                st.markdown(head)
+                st.markdown(g.get("message", ""))
+                if g.get("reply"):
+                    st.info(trf("**Department response:** {0}", g.get("reply")))
+                col1, col2 = st.columns([1.2, 2])
+                new_status = col1.selectbox(tr("Update status"), GRIEVANCE_STATUS,
+                                            index=GRIEVANCE_STATUS.index(g.get("status", "New")) if g.get("status", "New") in GRIEVANCE_STATUS else 0,
+                                            format_func=tr, key=f"grv_st_{key}")
+                reply = col2.text_area(tr("Department response"), value=g.get("reply", ""), max_chars=1000, key=f"grv_rp_{key}")
+                if st.button(tr("💾 Save response"), key=f"grv_save_{key}", **STRETCH):
+                    g["status"] = new_status
+                    g["reply"] = _clean_text(reply, 1000)
+                    g["updated"] = now_str()
+                    g["updated_by"] = user.get("username", "") if user else ""
+                    _grievance_put(store, key, g)
+                    audit("grievance_updated", user.get("username", "") if user else "", f"{store.slug}/{key}")
+                    st.success(tr("Grievance updated."))
+                    st.rerun()
+        return
+
+    stu = current_student(store.dept)
+    with st.form("grievance_form", clear_on_submit=True):
+        anonymous = st.checkbox(tr("Submit anonymously"), value=not bool(stu), key="grv_anon")
+        name = "" if anonymous or not stu else stu.get("name", "")
+        roll = "" if anonymous or not stu else stu.get("roll", "")
+        if not anonymous and not stu:
+            name = st.text_input(tr("Your name (optional)"), max_chars=80)
+            roll = st.text_input(tr("Roll number (optional)"), max_chars=30)
+        category = st.selectbox(tr("Grievance category"), GRIEVANCE_CATEGORIES, format_func=tr, key="grv_cat")
+        message = st.text_area(tr("Describe your grievance"), max_chars=2000, height=180)
+        send = st.form_submit_button(tr("📨 Submit grievance"), type="primary", **STRETCH)
+    if send:
+        if not message.strip():
+            st.error(tr("Please describe your grievance first."))
+        else:
+            key = _grievance_key(store)
+            doc = {"category": category, "message": _clean_text(message, 2000), "status": "New", "reply": "",
+                   "name": _clean_text(name, 80), "roll": _clean_text(roll, 30),
+                   "roll_key": norm_roll(roll) if roll else "", "created": now_str()}
+            _grievance_put(store, key, doc)
+            audit("grievance_submitted", user.get("username", "") if user else (stu.get("roll", "") if stu else "guest"), f"{store.slug}/{key}")
+            st.success(trf("Grievance submitted. Reference: `{0}`", key.rsplit('/', 1)[-1]))
+            st.rerun()
+    if stu:
+        mine = _grievance_docs(store, norm_roll(stu.get("roll", "")))
+        st.markdown(tr("### My grievances"))
+        if not mine:
+            st.info(tr("You have not submitted any grievance yet."))
+        for key, g in mine:
+            with st.container(border=True):
+                st.markdown(f"**{g.get('category', 'Other')}** · {g.get('created', '')[:10]} · {tr(g.get('status', 'New'))}")
+                st.markdown(g.get("message", ""))
+                if g.get("reply"):
+                    st.info(trf("**Department response:** {0}", g.get("reply")))
+    else:
+        st.caption(tr("Anonymous grievances cannot be linked to your student login. Save the reference number shown after submission."))
+
+
+def _ep_profile_key(store, rk):
+    return f"departments/{store.slug}/eportfolio/profile/{rk}"
+
+
+def _ep_photo_key(store, rk, ext="png"):
+    return f"departments/{store.slug}/eportfolio/files/{rk}_photo.{ext}"
+
+
+def _ep_get_profile(store, rk):
+    return store.b.get(_ep_profile_key(store, rk), None) or {}
+
+
+def _ep_save_profile(store, rk, profile):
+    with _LOCK:
+        store.b.put(_ep_profile_key(store, rk), profile)
+
+
+def _ep_academic_rows(store, rk):
+    """Academic record pulled from this department's assessment submissions."""
+    rows = []
+    for sub in store.submissions:
+        if norm_roll(sub.get("roll_no", "")) != rk:
+            continue
+        finalised = sub.get("status") == "finalized"
+        t = totals(sub) if finalised else {"obtained": None, "max": None, "percent": None, "grade": "", "passed": None}
+        rows.append({
+            "Assessment": sub.get("test_title") or "General assessment",
+            "Submitted": (sub.get("timestamp") or "")[:10],
+            "Status": "Finalised" if finalised else "Pending",
+            "Marks": t.get("obtained"),
+            "Max": t.get("max"),
+            "Percent": t.get("percent"),
+            "Grade": t.get("grade") or "",
+            "Result": ("PASS" if t.get("passed") else "FAIL") if finalised else "",
+        })
+    return rows
+
+
+def _ep_profile_panel(store, rk, stu, user, can_edit):
+    profile = _ep_get_profile(store, rk)
+    photo_key = profile.get("photo_key") or ""
+    c1, c2 = st.columns([1, 2.2])
+    with c1:
+        if photo_key:
+            try:
+                data = store.b.get_file(photo_key)
+                if data:
+                    st.image(data, use_container_width=True)
+            except Exception:
+                st.info(tr("Profile photo is not available."))
+        else:
+            st.info(tr("No profile photo uploaded yet."))
+    with c2:
+        st.markdown(f"### {profile.get('name') or stu.get('name', '')}")
+        st.caption(trf("Roll No. {0} · Department of {1}", stu.get('roll', ''), store.dept))
+        info = [
+            (tr("Programme"), profile.get("programme") or "—"),
+            (tr("Semester"), profile.get("semester") or stu.get("semester") or "—"),
+            (tr("Email"), profile.get("email") or "—"),
+            (tr("Phone"), profile.get("phone") or "—"),
+            (tr("Date of birth"), profile.get("dob") or "—"),
+        ]
+        for label, value in info:
+            st.markdown(trf("**{0}:** {1}", label, value))
+        if profile.get("bio"):
+            st.markdown(tr("**About me**"))
+            st.write(profile.get("bio"))
+    if not can_edit:
+        return
+    st.markdown("---")
+    st.markdown(tr("### Edit student profile"))
+    with st.form(f"ep_profile_form_{rk}", clear_on_submit=False):
+        e1, e2 = st.columns(2)
+        name = e1.text_input(tr("Full name"), value=profile.get("name") or stu.get("name", ""), max_chars=100)
+        programme = e2.selectbox(tr("Programme"), EPORTFOLIO_PROGRAMMES,
+                                 index=EPORTFOLIO_PROGRAMMES.index(profile.get("programme")) if profile.get("programme") in EPORTFOLIO_PROGRAMMES else 0,
+                                 format_func=tr)
+        e3, e4 = st.columns(2)
+        semester = e3.text_input(tr("Semester"), value=profile.get("semester") or stu.get("semester", ""), max_chars=30)
+        email = e4.text_input(tr("Email"), value=profile.get("email", ""), max_chars=120)
+        e5, e6 = st.columns(2)
+        phone = e5.text_input(tr("Phone"), value=profile.get("phone", ""), max_chars=20)
+        dob = e6.date_input(tr("Date of birth"), value=None, min_value=None)
+        bio = st.text_area(tr("About me"), value=profile.get("bio", ""), max_chars=1000, height=140)
+        photo = st.file_uploader(tr("Profile photo (PNG or JPG)"), type=["png", "jpg", "jpeg"], key=f"ep_photo_{rk}")
+        save = st.form_submit_button(tr("💾 Save profile"), type="primary", **STRETCH)
+    if save:
+        doc = dict(profile)
+        doc.update({
+            "roll_key": rk, "roll": stu.get("roll", ""), "name": _clean_text(name, 100),
+            "programme": programme, "semester": _clean_text(semester, 30),
+            "email": _clean_text(email, 120), "phone": _clean_text(phone, 20),
+            "dob": dob.isoformat() if dob else profile.get("dob", ""),
+            "bio": _clean_text(bio, 1000), "updated": now_str(),
+            "updated_by": user.get("username", "") if user else "student",
+        })
+        if photo is not None:
+            ext = Path(photo.name).suffix.lower().lstrip(".") or "png"
+            key = _ep_photo_key(store, rk, ext)
+            try:
+                store.b.put_file(key, photo.getvalue(), photo.type or "image/png")
+                doc["photo_key"] = key
+            except Exception as exc:
+                st.error(trf("Could not save the photo: {0}", exc))
+        _ep_save_profile(store, rk, doc)
+        audit("eportfolio_profile_saved", user.get("username", "") if user else stu.get("roll", ""), f"{store.slug}/{rk}")
+        st.success(tr("Profile saved."))
+        st.rerun()
+
+
+def _ep_academic_panel(store, rk, stu):
+    rows = _ep_academic_rows(store, rk)
+    st.markdown(tr("### Academic record"))
+    finalised = [r for r in rows if r["Status"] == "Finalised"]
+    percents = [float(r["Percent"]) for r in finalised if r["Percent"] is not None]
+    c1, c2, c3, c4 = st.columns(4)
+    c1.metric(tr("Assessments"), len(rows))
+    c2.metric(tr("Finalised"), len(finalised))
+    c3.metric(tr("Average score"), f"{(sum(percents) / len(percents)):.1f}%" if percents else "—")
+    c4.metric(tr("Best score"), f"{max(percents):.1f}%" if percents else "—")
+    if not rows:
+        st.info(tr("No assessment records are linked to this roll number yet."))
+        return
+    df = pd.DataFrame(rows)
+    show_df(df)
+    st.download_button(
+        tr("⬇️ Download academic record CSV"), df.to_csv(index=False).encode("utf-8-sig"),
+        file_name=f"{store.slug}_{rk}_academic_record.csv", mime="text/csv", key=f"ep_csv_{rk}", **STRETCH,
+    )
+    st.caption(tr("Open My Report Card to download the official report card for any finalised assessment."))
+
+
+def render_eportfolio(store, user):
+    banner(tr("🎓 e-Portfolio"),
+           trf("{0} — student profile and academic record", store.dept))
+    if can_manage(user, store.dept):
+        roster = store.roster()
+        if not roster:
+            st.info(tr("No student roster yet. Import students under Students to build e-Portfolios."))
+            return
+        pick = st.selectbox(tr("Select student"), sorted(roster.keys()), format_func=lambda k: f"{roster[k].get('name', '')} ({roster[k].get('roll', '')})", key="ep_pick")
+        stu = roster[pick]
+        t1, t2 = st.tabs([tr("👤 Student profile"), tr("📚 Academic record")])
+        with t1:
+            _ep_profile_panel(store, pick, stu, user, can_edit=True)
+        with t2:
+            _ep_academic_panel(store, pick, stu)
+        return
+    stu = current_student(store.dept)
+    if not stu:
+        _mt_student_login(store)
+        return
+    rk = stu.get("key") or norm_roll(stu.get("roll", ""))
+    t1, t2 = st.tabs([tr("👤 My profile"), tr("📚 My academic record")])
+    with t1:
+        _ep_profile_panel(store, rk, stu, user, can_edit=True)
+    with t2:
+        _ep_academic_panel(store, rk, stu)
+
+
 def render_mentoring(store, user):
     banner(tr("🧭 Mentor-Mentee Diary"),
            trf("{0} — meetings, goals and a private place to raise concerns", store.dept))
@@ -10124,7 +10389,7 @@ if __name__ == "__main__":
     def allowed_pages():
         pages = [P_HOME, P_FAQ, P_REVIEWS]
         if dept:
-            pages += [P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY, P_SURVEY, P_MENTOR]
+            pages += [P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY, P_SURVEY, P_MENTOR, P_GRIEVANCE, P_EPORTFOLIO]
         if user is None:
             pages.append(P_LOGIN)
         else:
@@ -10227,6 +10492,10 @@ if __name__ == "__main__":
                 render_locker(store, user)
             elif page == P_MENTOR:
                 render_mentoring(store, user)   
+            elif page == P_GRIEVANCE:
+                render_grievance(store, user)
+            elif page == P_EPORTFOLIO:
+                render_eportfolio(store, user)
     except StorageError as e:
         st.error(trf("💾 Storage problem: {0}", e))
         st.info(tr("Check the Supabase keys in Secrets and the setup SQL (Admin Console → Storage & Backup → Test connection)."))
