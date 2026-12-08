@@ -67,7 +67,7 @@ INSTITUTION_ADDRESS = "Jhorehat, Andul-Mouri, Howrah, West Bengal - 711302"
 
 DEPARTMENTS = [
     "Bengali", "English", "Philosophy", "Political Science", "History", "Geography",
-    "Sanskrit", "Economics", "Sociology", "Education", "Physics", "Chemistry",
+    "Sanskrit", "Economics", "Sociology", "Education", "Physical Education", "Physics", "Chemistry",
     "Mathematics", "Electronics", "Computer Science", "Botany", "Zoology",
     "Food & Nutrition", "Commerce", "Library Science",
 ]
@@ -1314,6 +1314,7 @@ DEPT_BN = {
     "Economics": "অর্থনীতি",
     "Sociology": "সমাজবিজ্ঞান",
     "Education": "শিক্ষাবিজ্ঞান",
+    "Physical Education": "শারীরিক শিক্ষা",
     "Physics": "পদার্থবিদ্যা",
     "Chemistry": "রসায়নবিদ্যা",
     "Mathematics": "গণিত",
