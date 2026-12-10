@@ -2889,76 +2889,6 @@ class DeptStore:
         self.b.delete(self._rkey)
 
 
-    # ---------------- departmental stock / asset register ----------------
-    def _stock_key(self, name):
-        return f"departments/{self.slug}/stock/{name}"
-
-    def stock_items(self):
-        return self.b.get(self._stock_key("items"), []) or []
-
-    def save_stock_items(self, items):
-        self.b.put(self._stock_key("items"), items)
-
-    def stock_movements(self):
-        return self.b.get(self._stock_key("movements"), []) or []
-
-    def add_stock_item(self, item, user_name=""):
-        with _LOCK:
-            items = self.stock_items()
-            code = (item.get("asset_code") or "").strip()
-            if code and any(str(x.get("asset_code", "")).casefold() == code.casefold() for x in items):
-                return None, "Asset / inventory code already exists."
-            name = (item.get("name") or "").strip()
-            if not name:
-                return None, "Item name is required."
-            qty = max(0, int(item.get("quantity") or 0))
-            rec = {**item, "id": max([int(x.get("id", 0)) for x in items], default=0) + 1,
-                   "asset_code": code or f"{self.slug[:3].upper()}-STK-{max([int(x.get('id', 0)) for x in items], default=0)+1:04d}",
-                   "name": name, "quantity": qty, "created_at": now_str(), "created_by": user_name or ""}
-            items.append(rec)
-            self.save_stock_items(items)
-            moves = self.stock_movements()
-            moves.append({"id": max([int(x.get("id", 0)) for x in moves], default=0) + 1,
-                          "item_id": rec["id"], "item_name": name, "movement": "Opening balance",
-                          "change": qty, "balance": qty, "date": now_str(), "reference": "", "notes": "Initial entry", "by": user_name or ""})
-            self.b.put(self._stock_key("movements"), moves)
-            return rec, None
-
-    def update_stock_item(self, item_id, updates):
-        with _LOCK:
-            items = self.stock_items()
-            for i, old in enumerate(items):
-                if int(old.get("id", -1)) == int(item_id):
-                    rec = dict(old)
-                    for k, v in updates.items():
-                        if k in {"asset_code", "name", "category", "item_type", "quantity", "unit", "condition", "status", "location", "custodian", "purchase_date", "vendor", "unit_cost", "serial_no", "model", "notes"}:
-                            rec[k] = v
-                    rec["quantity"] = max(0, int(rec.get("quantity") or 0))
-                    items[i] = rec
-                    self.save_stock_items(items)
-                    return rec
-            return None
-
-    def adjust_stock(self, item_id, change, movement, reference="", notes="", user_name=""):
-        with _LOCK:
-            items = self.stock_items()
-            item = next((x for x in items if int(x.get("id", -1)) == int(item_id)), None)
-            if not item:
-                return False, "Stock item not found."
-            change = int(change)
-            balance = int(item.get("quantity") or 0) + change
-            if balance < 0:
-                return False, "The adjustment cannot make the stock quantity negative."
-            item["quantity"] = balance
-            self.save_stock_items(items)
-            moves = self.stock_movements()
-            moves.append({"id": max([int(x.get("id", 0)) for x in moves], default=0) + 1,
-                          "item_id": item["id"], "item_name": item.get("name", ""), "movement": movement,
-                          "change": change, "balance": balance, "date": now_str(),
-                          "reference": reference, "notes": notes, "by": user_name or ""})
-            self.b.put(self._stock_key("movements"), moves)
-            return True, balance
-
     # ---------------- departmental library ----------------
     def _lib_key(self, name):
         return f"departments/{self.slug}/library/{name}"
@@ -3899,11 +3829,9 @@ P_FAQ = "❓ FAQ"
 P_REVIEWS = "⭐ Reviews & Feedback"
 
 P_LIBRARY = "📖 Department Library"
-P_STOCK = "📦 Department Stock Register"
 P_SURVEY = "📋 Feedback Survey"
 P_NAAC = "📑 NAAC Evidence"
 P_LOCKER = "🗄️ Evidence Locker"
-TEACHER_PAGES.add(P_STOCK)
 TEACHER_PAGES.add(P_NAAC)
 TEACHER_PAGES.add(P_LOCKER)
 
@@ -4672,9 +4600,27 @@ def render_home():
     _role_card(c1, "##### 🎓 Students\nTake assessments, review and edit answers, then download your report card.")
     _role_card(c2, "##### 👨‍🏫 Faculty\nSign in from the sidebar to create questions, evaluate and view analytics.")
     _role_card(c3, "##### 🛡️ Administrators\nManage departmental faculty credentials and monitor all departments.")
-    if current_user() is None:
+    signed_in = current_user()
+    if signed_in is None:
         st.info(tr("🔐 Faculty and administrators: open **Faculty Login** from the sidebar. "
                 "Teacher pages are never shown to students."))
+    elif current and can_manage(signed_in, current):
+        st.markdown("---")
+        st.subheader(tr("👨‍🏫 Faculty Quick Access"))
+        quick_links = [
+            (P_CREATOR, "✍️ Question Creator"),
+            (P_TESTS, "🧪 Tests"),
+            (P_ROSTER, "👥 Students"),
+            (P_UPLOAD, "📤 Upload Materials"),
+            (P_EVAL, "👨‍🏫 Evaluation"),
+            (P_ANALYTICS, "📊 Analytics"),
+        ]
+        quick_cols = st.columns(3)
+        for i, (target, label) in enumerate(quick_links):
+            with quick_cols[i % 3]:
+                if st.button(tr(label), key=f"home_quick_{i}", use_container_width=True):
+                    goto(target)
+                    st.rerun()
 
 
 # ======================================================================
@@ -8192,155 +8138,6 @@ def _report_download(store, sub):
 
 
 # ======================================================================
-# VIEWS/STOCK — Department-wise furniture, equipment and laboratory apparatus.
-def render_stock_register(store, user):
-    banner(tr("📦 Department Stock Register"), trf("{0} — furniture, fixtures, equipment and laboratory apparatus", store.dept))
-    if not can_manage(user, store.dept):
-        st.info(tr("Only faculty of this department and the administrator can manage this register."))
-        return
-    items = store.stock_items()
-    moves = store.stock_movements()
-    t_over, t_add, t_move, t_log, t_export = st.tabs([
-        tr("📊 Stock Overview"), tr("➕ Add / Edit Item"), tr("🔄 Stock Movement"),
-        tr("📜 Movement History"), tr("📥 Import / Export")])
-    with t_over:
-        if not items:
-            st.info(tr("No stock items have been registered for this department yet."))
-        else:
-            df = pd.DataFrame(items)
-            q = st.text_input(tr("Search stock by item, code, category or location"), key="stock_search")
-            cat_opts = [tr("All categories")] + sorted({str(x.get("category") or "Other") for x in items})
-            c1, c2 = st.columns(2)
-            cat = c1.selectbox(tr("Category"), cat_opts, key="stock_cat")
-            status = c2.selectbox(tr("Status"), [tr("All statuses"), "In use", "In store", "Under repair", "Condemned", "Disposed"], key="stock_status")
-            if q:
-                mask = df.astype(str).apply(lambda col: col.str.contains(q, case=False, na=False)).any(axis=1)
-                df = df[mask]
-            if cat != tr("All categories"):
-                df = df[df["category"].fillna("Other") == cat]
-            if status != tr("All statuses"):
-                df = df[df["status"].fillna("In use") == status]
-            cols = [c for c in ["asset_code", "name", "category", "item_type", "quantity", "unit", "condition", "status", "location", "custodian", "serial_no"] if c in df]
-            show_df(df[cols].rename(columns={"asset_code":"Asset Code", "name":"Item", "category":"Category", "item_type":"Type", "quantity":"Quantity", "unit":"Unit", "condition":"Condition", "status":"Status", "location":"Location", "custodian":"Custodian", "serial_no":"Serial No."}))
-            total_units = sum(max(0, int(x.get("quantity") or 0)) for x in items)
-            st.caption(trf("{0} registered item types · {1} total units", len(items), total_units))
-            edit_choice = st.selectbox(tr("Select an item to edit"), [None] + [int(x["id"]) for x in items], format_func=lambda v: tr("Choose") if v is None else next((f"{x.get('asset_code')} · {x.get('name')}" for x in items if int(x["id"]) == v), str(v)), key="stock_edit_choice")
-            if edit_choice is not None:
-                rec = next(x for x in items if int(x["id"]) == edit_choice)
-                with st.form("stock_edit_form"):
-                    st.caption(tr("Edit item details. Use Stock Movement to change quantities so the movement history remains complete."))
-                    e1, e2, e3 = st.columns(3)
-                    code = e1.text_input(tr("Asset / Inventory Code"), value=rec.get("asset_code", ""))
-                    name = e2.text_input(tr("Item name"), value=rec.get("name", ""))
-                    category = e3.selectbox(tr("Category"), STOCK_CATEGORIES, index=STOCK_CATEGORIES.index(rec.get("category")) if rec.get("category") in STOCK_CATEGORIES else len(STOCK_CATEGORIES)-1)
-                    e4, e5, e6 = st.columns(3)
-                    item_type = e4.text_input(tr("Type / Specification"), value=rec.get("item_type", ""))
-                    condition = e5.selectbox(tr("Condition"), STOCK_CONDITIONS, index=STOCK_CONDITIONS.index(rec.get("condition")) if rec.get("condition") in STOCK_CONDITIONS else 0)
-                    status_val = e6.selectbox(tr("Status"), STOCK_STATUSES, index=STOCK_STATUSES.index(rec.get("status")) if rec.get("status") in STOCK_STATUSES else 0)
-                    e7, e8, e9 = st.columns(3)
-                    unit = e7.text_input(tr("Unit"), value=rec.get("unit", "Nos."))
-                    location = e8.text_input(tr("Room / Location"), value=rec.get("location", ""))
-                    custodian = e9.text_input(tr("Custodian"), value=rec.get("custodian", ""))
-                    serial = st.text_input(tr("Serial number"), value=rec.get("serial_no", ""))
-                    model = st.text_input(tr("Model / Make"), value=rec.get("model", ""))
-                    purchase = st.text_input(tr("Purchase date (YYYY-MM-DD)"), value=rec.get("purchase_date", ""))
-                    vendor = st.text_input(tr("Supplier / Vendor"), value=rec.get("vendor", ""))
-                    cost = st.number_input(tr("Unit cost (₹)"), min_value=0.0, value=float(rec.get("unit_cost") or 0), step=100.0)
-                    notes = st.text_area(tr("Notes"), value=rec.get("notes", ""))
-                    if st.form_submit_button(tr("💾 Save item details"), **STRETCH):
-                        if not name.strip(): st.error(tr("Item name is required."))
-                        elif any(int(x["id"]) != edit_choice and str(x.get("asset_code", "")).casefold() == code.strip().casefold() for x in items): st.error(tr("Asset / inventory code already exists."))
-                        else:
-                            store.update_stock_item(edit_choice, {"asset_code":code, "name":name, "category":category, "item_type":item_type, "condition":condition, "status":status_val, "unit":unit, "location":location, "custodian":custodian, "serial_no":serial, "model":model, "purchase_date":purchase, "vendor":vendor, "unit_cost":cost, "notes":notes})
-                            audit("stock_item_updated", user["username"], f"{store.dept}/{code}")
-                            st.success(tr("Stock item updated.")); st.rerun()
-    with t_add:
-        with st.form("stock_add_form", clear_on_submit=True):
-            st.caption(tr("Register furniture, fixtures, general equipment or subject-specific laboratory instruments and apparatus."))
-            a1, a2, a3 = st.columns(3)
-            name = a1.text_input(tr("Item name"), placeholder=tr("e.g. Laboratory table, microscope, chair"))
-            category = a2.selectbox(tr("Category"), STOCK_CATEGORIES)
-            item_type = a3.text_input(tr("Type / Specification"), placeholder=tr("e.g. compound microscope, LED tube"))
-            b1, b2, b3 = st.columns(3)
-            code = b1.text_input(tr("Asset / Inventory Code"), placeholder=tr("Leave blank for automatic code"))
-            qty = b2.number_input(tr("Opening quantity"), min_value=0, value=1, step=1)
-            unit = b3.text_input(tr("Unit"), value="Nos.")
-            c1, c2, c3 = st.columns(3)
-            condition = c1.selectbox(tr("Condition"), STOCK_CONDITIONS)
-            status_val = c2.selectbox(tr("Status"), STOCK_STATUSES)
-            location = c3.text_input(tr("Room / Location"))
-            d1, d2, d3 = st.columns(3)
-            custodian = d1.text_input(tr("Custodian"))
-            serial = d2.text_input(tr("Serial number"))
-            model = d3.text_input(tr("Model / Make"))
-            e1, e2 = st.columns(2)
-            purchase = e1.text_input(tr("Purchase date (YYYY-MM-DD)"))
-            vendor = e2.text_input(tr("Supplier / Vendor"))
-            cost = st.number_input(tr("Unit cost (₹)"), min_value=0.0, value=0.0, step=100.0)
-            notes = st.text_area(tr("Notes / Remarks"))
-            if st.form_submit_button(tr("➕ Add to stock register"), **STRETCH):
-                rec, err = store.add_stock_item({"asset_code":code, "name":name, "category":category, "item_type":item_type, "quantity":qty, "unit":unit, "condition":condition, "status":status_val, "location":location, "custodian":custodian, "serial_no":serial, "model":model, "purchase_date":purchase, "vendor":vendor, "unit_cost":cost, "notes":notes}, user.get("username", ""))
-                if err: st.error(tr(err))
-                else:
-                    audit("stock_item_added", user["username"], f"{store.dept}/{rec['asset_code']}")
-                    st.success(trf("Added {0} to the departmental stock register.", rec["name"])); st.rerun()
-    with t_move:
-        if not items:
-            st.info(tr("Add an item before recording stock movements."))
-        else:
-            with st.form("stock_move_form"):
-                selected = st.selectbox(tr("Item"), [int(x["id"]) for x in items], format_func=lambda v: next((f"{x.get('asset_code')} · {x.get('name')} (current: {x.get('quantity',0)})" for x in items if int(x["id"]) == v), str(v)))
-                movement = st.selectbox(tr("Movement type"), ["Purchase / Received", "Found / Returned", "Issued / Transferred out", "Written off / Disposed", "Correction"])
-                amount = st.number_input(tr("Quantity change (+/-)"), value=1, step=1, help=tr("Use a positive number for additions and a negative number for reductions."))
-                reference = st.text_input(tr("Voucher / Reference number"))
-                notes = st.text_area(tr("Reason / Remarks"))
-                if st.form_submit_button(tr("💾 Record stock movement"), **STRETCH):
-                    if amount == 0: st.error(tr("Enter a non-zero quantity change."))
-                    else:
-                        ok, result = store.adjust_stock(selected, int(amount), movement, reference, notes, user.get("username", ""))
-                        if ok:
-                            audit("stock_movement", user["username"], f"{store.dept}/item {selected}/{movement}/{amount:+d}")
-                            st.success(trf("Stock movement recorded. New balance: {0}", result)); st.rerun()
-                        else: st.error(tr(result))
-    with t_log:
-        if moves:
-            log = pd.DataFrame(sorted(moves, key=lambda x: x.get("id", 0), reverse=True))
-            cols = [c for c in ["date", "item_name", "movement", "change", "balance", "reference", "notes", "by"] if c in log]
-            show_df(log[cols].rename(columns={"date":"Date", "item_name":"Item", "movement":"Movement", "change":"Change", "balance":"Balance", "reference":"Reference", "notes":"Remarks", "by":"Recorded By"}))
-        else: st.info(tr("No stock movements recorded yet."))
-    with t_export:
-        st.caption(tr("Export the full register and movement ledger as CSV. CSV import accepts item name, category, item_type, quantity, unit, condition, status, location, custodian, asset_code, serial_no, model, purchase_date, vendor, unit_cost and notes."))
-        if items:
-            out = pd.DataFrame(items).to_csv(index=False).encode("utf-8-sig")
-            st.download_button(tr("⬇️ Download stock register (CSV)"), out, file_name=f"{store.slug}_stock_register.csv", mime="text/csv", **STRETCH)
-        if moves:
-            out_moves = pd.DataFrame(moves).to_csv(index=False).encode("utf-8-sig")
-            st.download_button(tr("⬇️ Download movement history (CSV)"), out_moves, file_name=f"{store.slug}_stock_movements.csv", mime="text/csv", **STRETCH)
-        uploaded = st.file_uploader(tr("Import stock items (CSV)"), type=["csv"], key="stock_import_csv")
-        if uploaded is not None and st.button(tr("📥 Import stock items"), key="stock_import_btn", **STRETCH):
-            try:
-                frame = pd.read_csv(uploaded).fillna("")
-                required = {"name"}
-                if not required.issubset(set(frame.columns)): raise ValueError("CSV must contain a 'name' column.")
-                added, skipped = 0, 0
-                for _, row in frame.iterrows():
-                    data = row.to_dict()
-                    if not data.get("category"): data["category"] = "Other"
-                    if not data.get("quantity"): data["quantity"] = 0
-                    rec, err = store.add_stock_item(data, user.get("username", ""))
-                    if err: skipped += 1
-                    else: added += 1
-                audit("stock_csv_import", user["username"], f"{store.dept}/{added} added/{skipped} skipped")
-                st.success(trf("Imported {0} items; skipped {1} duplicate or invalid rows.", added, skipped)); st.rerun()
-            except Exception as e: st.error(trf("Could not import CSV: {0}", e))
-
-
-STOCK_CATEGORIES = ["Furniture", "Electrical", "IT / Computer", "Teaching Aids", "Laboratory Instruments / Apparatus", "Sports", "Safety", "Office Supplies", "Other"]
-STOCK_CONDITIONS = ["Good", "Usable", "Needs Repair", "Unserviceable"]
-STOCK_STATUSES = ["In use", "In store", "Under repair", "Condemned", "Disposed"]
-
-
-# ======================================================================
 # VIEWS/LIBRARY — Departmental library: catalogue, circulation, fines.
 # ======================================================================
 def _open_linked_material(mid, lcode):
@@ -11036,7 +10833,7 @@ if __name__ == "__main__":
             pages.append(P_LOGIN)
         else:
             if can_manage(user, dept):
-                pages += [P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS, P_STOCK, P_LOCKER, P_NAAC]
+                pages += [P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS, P_LOCKER, P_NAAC]
             if is_admin(user):
                 pages.append(P_ADMIN)
             pages.append(P_ACCOUNT)
@@ -11078,7 +10875,63 @@ if __name__ == "__main__":
                 for k in [k for k in st.session_state if k.startswith("w_") or k.startswith("stu_")]:
                     del st.session_state[k]
                 st.rerun()
-        page = st.radio(tr("Navigate"), pages, key="nav", label_visibility="collapsed", format_func=tr)
+        # Compact, role-aware navigation. Page routing and RBAC remain unchanged.
+        nav_groups = []
+        if user is None:
+            nav_groups.append((tr("🎓 Student Zone"), "student", [
+                P_TAKE, P_CARD, P_MATERIALS, P_LIBRARY, P_SURVEY,
+                P_MENTOR, P_GRIEVANCE, P_EPORTFOLIO, P_EVENTS,
+            ]))
+        if user is not None and can_manage(user, dept):
+            nav_groups.append((tr("👨‍🏫 Faculty Workspace"), "faculty", [
+                P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS,
+            ]))
+            nav_groups.append((tr("🏢 Department Management"), "department", [
+                P_LOCKER, P_NAAC,
+            ]))
+        if user is not None and is_admin(user):
+            nav_groups.append((tr("🛡️ Administration"), "admin", [P_ADMIN]))
+
+        nav_groups.append((tr("ℹ️ Help & Information"), "help", [P_FAQ, P_REVIEWS]))
+        access_pages = [P_LOGIN] if user is None else [P_ACCOUNT]
+        nav_groups.append((tr("🔐 Account & Access"), "access", access_pages))
+
+        visible_nav_pages = [P_HOME] if P_HOME in pages else []
+        for _, _, group_pages in nav_groups:
+            visible_nav_pages.extend(p for p in group_pages if p in pages)
+        # Keep deep links and the account password-change flow valid.
+        if user and user.get("must_change"):
+            visible_nav_pages = [P_ACCOUNT] if P_ACCOUNT in pages else []
+        if not visible_nav_pages:
+            visible_nav_pages = pages[:1]
+        if st.session_state.get("nav") not in visible_nav_pages:
+            st.session_state["nav"] = visible_nav_pages[0]
+
+        if P_HOME in visible_nav_pages:
+            if st.button(
+                tr(P_HOME), key="nav_home_button",
+                type="primary" if st.session_state.get("nav") == P_HOME else "secondary",
+                use_container_width=True,
+            ):
+                st.session_state["nav"] = P_HOME
+                st.rerun()
+
+        for group_label, group_key, group_pages in nav_groups:
+            available = [p for p in group_pages if p in visible_nav_pages]
+            if not available:
+                continue
+            active_in_group = st.session_state.get("nav") in available
+            with st.expander(group_label, expanded=active_in_group):
+                for i, target in enumerate(available):
+                    if st.button(
+                        tr(target), key=f"nav_{group_key}_{i}",
+                        type="primary" if st.session_state.get("nav") == target else "secondary",
+                        use_container_width=True,
+                    ):
+                        st.session_state["nav"] = target
+                        st.rerun()
+
+        page = st.session_state.get("nav", visible_nav_pages[0])
         sidebar_guide(user, dept)
         if user:
             st.caption(tr("Session auto-expires after 30 idle minutes."))
@@ -11132,8 +10985,6 @@ if __name__ == "__main__":
                 render_analytics(store, user)
             elif page == P_LIBRARY:
                 render_library(store, user)
-            elif page == P_STOCK:
-                render_stock_register(store, user)
             elif page == P_SURVEY:
                 render_survey(store, user)
             elif page == P_NAAC:
