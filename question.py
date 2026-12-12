@@ -3997,16 +3997,16 @@ def visitor_stats():
 
 _VISITOR_CSS = """<style>
 @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Source+Sans+3:wght@600;700&display=swap');
-.visitor-card{max-width:520px;margin:18px auto 10px;padding:17px 12px 14px;text-align:center;border-radius:22px;
-background:linear-gradient(135deg,#07291c 0%,#0b3d27 50%,#115336 100%);border:1px solid #2f6b4c;
-box-shadow:0 12px 28px rgba(0,0,0,.28);font-family:'Source Sans 3','Source Sans Pro',sans-serif}
-.visitor-title{color:#f4e29a;font-size:14px;font-weight:700;letter-spacing:2.5px;line-height:1.2}
-.visitor-digits{display:flex;justify-content:center;gap:5px;margin:12px 0 10px;direction:ltr}
-.visitor-digit{width:37px;height:54px;line-height:50px;border-radius:8px;color:#f7c93e;
-font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:900;
-background:linear-gradient(180deg,#14482f 0%,#10402a 49%,#061d13 50%,#0a2c1d 100%);
-border-top:1px solid #2c6648;box-shadow:inset 0 -4px 0 #03150d,0 3px 6px rgba(0,0,0,.3)}
-.visitor-thanks{color:#e8f0ea;font-size:14px;font-weight:600;line-height:1.4}
+.visitor-card{max-width:340px;margin:14px auto 8px;padding:10px 10px 9px;text-align:center;border-radius:16px;
+background:linear-gradient(135deg,#0d1636 0%,#142457 50%,#1d3575 100%);border:1px solid #35519c;
+box-shadow:0 8px 20px rgba(0,0,0,.28);font-family:'Source Sans 3','Source Sans Pro',sans-serif}
+.visitor-title{color:#bfe6ff;font-size:11px;font-weight:700;letter-spacing:2px;line-height:1.2}
+.visitor-digits{display:flex;justify-content:center;gap:4px;margin:7px 0 6px;direction:ltr}
+.visitor-digit{width:26px;height:36px;line-height:33px;border-radius:6px;color:#f7c93e;
+font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:900;
+background:linear-gradient(180deg,#223a7a 0%,#1d326b 49%,#0b1433 50%,#14234f 100%);
+border-top:1px solid #4766b8;box-shadow:inset 0 -3px 0 #060b20,0 2px 4px rgba(0,0,0,.3)}
+.visitor-thanks{color:#e6ecff;font-size:12px;font-weight:600;line-height:1.35}
 </style>"""
 
 
