@@ -1289,6 +1289,7 @@ BN = {
     "Copying…": "কপি করা হচ্ছে…",
     "Copied {0} files ({1:.1f} MB). {2} more files are waiting.": "{0}টি ফাইল কপি হয়েছে ({1:.1f} MB)। আরও {2}টি ফাইল অপেক্ষায়।",
     "Recent problems copying to Google Drive": "Google Drive-এ কপি করার সাম্প্রতিক সমস্যা",
+    "👁️ Visitors: {0} · Today: {1}": "👁️ দর্শনার্থী: {0} · আজ: {1}",
 }
 
 BN_PATTERNS = [
@@ -3836,13 +3837,48 @@ TEACHER_PAGES.add(P_NAAC)
 TEACHER_PAGES.add(P_LOCKER)
 
 
+VISITOR_KEY = "stats/visitors"
+
+
+@locked
+def _visitor_hit():
+    """Add one visit to the stored counter (total + per day, last 60 days kept) and return the record."""
+    b = backend()
+    d = b.get(VISITOR_KEY, None) or {}
+    today = now().strftime("%Y-%m-%d")
+    days = dict(d.get("days") or {})
+    days[today] = int(days.get(today, 0)) + 1
+    d = {"total": int(d.get("total", 0)) + 1, "since": d.get("since") or today, "days": dict(sorted(days.items())[-60:])}
+    b.put(VISITOR_KEY, d)
+    return d
+
+
+def visitor_stats():
+    """(total visits, visits today) or None. A visit is counted once for every new browser session; the numbers are kept in the
+    database. Between counts the values are cached for 5 minutes so that ordinary clicks cause no extra database requests."""
+    try:
+        cached = ss.get("_visitors")
+        if cached is None:
+            d = _visitor_hit()                                      # first run of this browser session = one visit
+        elif time.time() - cached[0] > 300:
+            d = backend().get(VISITOR_KEY, None) or {}
+        else:
+            return cached[1], cached[2]
+        today = int((d.get("days") or {}).get(now().strftime("%Y-%m-%d"), 0))
+        ss["_visitors"] = (time.time(), int(d.get("total", 0)), today)
+        return ss["_visitors"][1], today
+    except Exception:
+        return None                                                 # the counter must never break a page
+
+
 def render_footer():
-    """Copyright line shown at the bottom of every page."""
+    """Copyright line and the visitor counter, shown at the bottom of every page."""
+    stats = visitor_stats()
+    counter = trf("👁️ Visitors: {0} · Today: {1}", f"{stats[0]:,}", f"{stats[1]:,}") if stats else ""
     st.markdown(
         "<div class='site-footer'>"
         + trf("© {0} {1}. All rights reserved.", COPYRIGHT_YEAR, DEVELOPER_NAME, DEVELOPER_ROLE, )
-        + "<br>"
-        # + trf("Developed and maintained by {0}, {1}.", DEVELOPER_NAME, DEVELOPER_ROLE)
+        + ("<br>" + counter if counter else "")
         + "</div>",
         unsafe_allow_html=True,
     )
