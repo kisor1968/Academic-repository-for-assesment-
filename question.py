@@ -37,6 +37,7 @@ from zoneinfo import ZoneInfo
 from functools import wraps
 from pathlib import Path
 from urllib.parse import quote
+import base64
 from html import escape as html_escape
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
@@ -4077,6 +4078,24 @@ def _math_img_tag(tex, display, size_pt, tmpdir, cache, max_w):
     return tag
 
 
+def _logo_path():
+    return next((p for p in (BASE_DIR / n for n in LOGO_FILES) if p.exists()), None)
+
+
+def _pdf_logo(size):
+    """Page callback: draw the college logo in the top-left corner, inside a square of `size` points."""
+    def draw(canvas, doc):
+        path = _logo_path()
+        if path:
+            try:
+                top = doc.pagesize[1] - doc.topMargin
+                canvas.drawImage(str(path), doc.leftMargin, top - size, width=size, height=size,
+                                 preserveAspectRatio=True, anchor="nw", mask="auto")
+            except Exception:
+                pass        # an unreadable logo file must not stop the PDF from being made
+    return draw
+
+
 def build_report_pdf(sub, dept):
     """Return the report card of a (finalised) submission as PDF bytes."""
     from reportlab.lib import colors
@@ -4196,7 +4215,7 @@ def build_report_pdf(sub, dept):
               Paragraph("<i>This is a computer-generated report card issued after faculty evaluation was finalised.</i>",
                         ParagraphStyle("f", parent=body, fontSize=7, alignment=1, textColor=colors.grey))]
     try:
-        doc.build(story)
+        doc.build(story, onFirstPage=_pdf_logo(22 * mm))
     finally:
         _tmp.cleanup()
     return buf.getvalue()
@@ -4244,12 +4263,19 @@ def build_report_html(sub, dept):
     result = "<b class='ok'>PASS / পাস</b>" if t["passed"] else "<b class='bad'>FAIL / ফেল</b>"
     feedback = (f"<h3>{lab('Overall Feedback', 'সামগ্রিক মন্তব্য')}</h3><p>{rich(sub['overall_feedback'])}</p>" if sub.get("overall_feedback") else "")
 
+    logo, path = "", _logo_path()
+    if path:        # embedded, so the downloaded file still shows it offline
+        kind = "png" if path.suffix.lower() == ".png" else "jpeg"
+        data = base64.b64encode(path.read_bytes()).decode()
+        logo = f'<img class="logo" alt="College logo" src="data:image/{kind};base64,{data}">'
+
     return f"""<!DOCTYPE html><html lang="bn"><head><meta charset="utf-8">
 <title>Report Card {e(sub['submission_id'])}</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
  .tex.disp {{ display:block; text-align:center; margin:4px 0; }}
  @page {{ size: A4; margin: 14mm; }}
+ .head {{ position:relative; padding:0 90px; min-height:80px; }} .logo {{ position:absolute; left:0; top:0; width:80px; height:80px; object-fit:contain; object-position:left top; }}
  body {{ font-family: 'Noto Sans Bengali','Nirmala UI','Vrinda','Segoe UI',Arial,sans-serif; color:#1b0a3d; max-width:190mm; margin:0 auto; padding:10px; }}
  h1 {{ text-align:center; margin:0; font-size:22px; }} .addr {{ text-align:center; color:#666; font-size:12px; }}
  h2 {{ text-align:center; color:#7b2ff7; font-size:15px; margin:6px 0; }} h2.t {{ color:#1b0a3d; font-size:18px; margin:10px 0 14px; }}
@@ -4265,9 +4291,11 @@ def build_report_html(sub, dept):
  @media print {{ .noprint {{ display:none; }} }}
 </style></head><body>
 <div class="noprint"><button onclick="window.print()">🖨️ Print / Save as PDF</button></div>
+<div class="head">{logo}
 <h1>{e(INSTITUTION_NAME)} <span class="bn">/ প্রভু জগদ্বন্ধু কলেজ</span></h1>
 <div class="addr">{e(INSTITUTION_ADDRESS)}</div>
 <h2>Department of {e(dept)}{(" / " + e(bn_dept) + " বিভাগ") if bn_dept else ""}</h2>
+</div>
 <h2 class="t">OFFICIAL REPORT CARD <span class="bn">/ অফিসিয়াল রিপোর্ট কার্ড</span></h2>
 <table class="info">{info_rows}</table>
 <h3>{lab("Marks Statement", "নম্বরের বিবরণ")}</h3>
@@ -10673,7 +10701,7 @@ def _ev_certificate_pdf(cert, event, qr_bytes):
         story.append(Paragraph("Scan this QR code to verify this certificate.", small))
     story += [Spacer(1, 6 * mm),
               Paragraph("This certificate is computer-generated and can be verified using the QR code or Certificate ID.", small)]
-    doc.build(story)
+    doc.build(story, onFirstPage=_pdf_logo(28 * mm))
     return buf.getvalue()
 
 
