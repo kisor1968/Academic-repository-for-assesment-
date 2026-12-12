@@ -1357,6 +1357,15 @@ BN.update({
 })
 
 
+BN.update({
+    "Grievance submitted. Copy and keep this reference number:": "অভিযোগ জমা হয়েছে। এই রেফারেন্স নম্বরটি কপি করে রেখে দিন:",
+    "I have saved it": "আমি সংরক্ষণ করেছি",
+    "🔎 Track a grievance by reference number": "🔎 রেফারেন্স নম্বর দিয়ে অভিযোগের অবস্থা দেখুন",
+    "Reference number": "রেফারেন্স নম্বর",
+    "No grievance with this reference number in this department.": "এই বিভাগে এই রেফারেন্স নম্বরের কোনো অভিযোগ নেই।",
+    "No response yet.": "এখনও কোনো উত্তর দেওয়া হয়নি।",
+})
+
 BN_PATTERNS = [
     (re.compile(r"Password must be at least (\d+) characters\."), "পাসওয়ার্ড কমপক্ষে \\1টি অক্ষরের হতে হবে।"),
     (re.compile(r"Too many failed attempts\. Try again in (\d+) minute\(s\)\."), "অনেকবার ভুল হয়েছে। \\1 মিনিট পরে আবার চেষ্টা করুন।"),
@@ -2568,6 +2577,9 @@ def doc_put(key, data):
 
 
 # ====================================================================== department store
+DEPT_CODES = {"physical-education": "PED"}   # would otherwise clash with Physics
+
+
 class DeptStore:
     """Questions, submissions, uploads and report cards of ONE department."""
 
@@ -2642,7 +2654,7 @@ class DeptStore:
     def add_submission(self, sub):
         with _LOCK:
             seq = max([int(k.rsplit("-", 1)[-1]) for k in self.b.keys(self._sprefix)], default=0) + 1
-            sid = f"{self.slug[:3].upper()}-{seq:04d}"
+            sid = f"{DEPT_CODES.get(self.slug, self.slug[:3].upper())}-{seq:04d}"
             sub = dict(sub)
             sub["submission_id"] = sid
             self.b.put(self._sprefix + sid, sub)
@@ -2963,8 +2975,9 @@ class DeptStore:
         s = dict(DEFAULT_LIBRARY_SETTINGS)
         stored = self.b.get(self._lib_key("settings"), {}) or {}
         s.update(stored)
-        if not s.get("accession_prefix"):
-            s["accession_prefix"] = self.slug.upper()[:6] + "-"
+        clash = self.slug in DEPT_CODES and s.get("accession_prefix") in ("PHY-", "PHYSIC-")
+        if not s.get("accession_prefix") or clash:
+            s["accession_prefix"] = DEPT_CODES.get(self.slug, self.slug.upper()[:6]) + "-"
         return s
 
     def save_library_settings(self, settings):
@@ -2984,7 +2997,7 @@ class DeptStore:
 
     def next_accession_no(self):
         settings = self.library_settings()
-        prefix = settings.get("accession_prefix") or (self.slug.upper()[:6] + "-")
+        prefix = settings["accession_prefix"]
         books = self.library_catalogue()
         nums = []
         for b in books:
@@ -5587,7 +5600,7 @@ def render_report_card(store):
         return
     banner(tr("🎓 My Report Card"), tr("Enter the Submission ID and PIN you received after submitting"))
     with st.form("card_lookup"):
-        sid = st.text_input(tr("Submission ID"), placeholder=trf("e.g. {0}-0001", store.slug[:3].upper())).strip().upper()
+        sid = st.text_input(tr("Submission ID"), placeholder=trf("e.g. {0}-0001", DEPT_CODES.get(store.slug, store.slug[:3].upper()))).strip().upper()
         pin = st.text_input(tr("Access PIN"), type="password", max_chars=6)
         go = st.form_submit_button(tr("🔎 Find My Report Card"), **STRETCH)
     if go:
@@ -10308,6 +10321,7 @@ def render_grievance(store, user):
         return
 
     stu = current_student(store.dept)
+    ref_key = f"stu_grv_ref_{store.slug}"      # "stu_" keys are cleared on student logout
     with st.form("grievance_form", clear_on_submit=True):
         anonymous = st.checkbox(tr("Submit anonymously"), value=not bool(stu), key="grv_anon")
         name = "" if anonymous or not stu else stu.get("name", "")
@@ -10327,9 +10341,30 @@ def render_grievance(store, user):
                    "name": _clean_text(name, 80), "roll": _clean_text(roll, 30),
                    "roll_key": norm_roll(roll) if roll else "", "created": now_str()}
             _grievance_put(store, key, doc)
-            audit("grievance_submitted", user.get("username", "") if user else (stu.get("roll", "") if stu else "guest"), f"{store.slug}/{key}")
-            st.success(trf("Grievance submitted. Reference: `{0}`", key.rsplit('/', 1)[-1]))
+            actor = "anonymous" if anonymous else user.get("username", "") if user else (stu.get("roll", "") if stu else "guest")
+            audit("grievance_submitted", actor, f"{store.slug}/{key}")
+            st.session_state[ref_key] = key.rsplit("/", 1)[-1]
             st.rerun()
+    if st.session_state.get(ref_key):
+        st.success(tr("Grievance submitted. Copy and keep this reference number:"))
+        st.code(st.session_state[ref_key], language=None)
+        if st.button(tr("I have saved it"), key="grv_ref_done"):
+            del st.session_state[ref_key]
+            st.rerun()
+    with st.expander(tr("🔎 Track a grievance by reference number")):
+        ref = st.text_input(tr("Reference number"), key="grv_lookup").strip().lower()
+        if ref:
+            found = None
+            if re.fullmatch(r"\d{20}-[0-9a-f]{6}", ref):
+                found = store.b.get(f"departments/{store.slug}/grievances/{ref}", None)
+            if not found:
+                st.error(tr("No grievance with this reference number in this department."))
+            else:
+                st.markdown(f"**{tr(found.get('category', 'Other'))}** · {found.get('created', '')[:10]} · {tr(found.get('status', 'New'))}")
+                if found.get("reply"):
+                    st.info(trf("**Department response:** {0}", found.get("reply")))
+                else:
+                    st.caption(tr("No response yet."))
     if stu:
         mine = _grievance_docs(store, norm_roll(stu.get("roll", "")))
         st.markdown(tr("### My grievances"))
@@ -10365,7 +10400,7 @@ def _ep_save_profile(store, rk, profile):
 def _ep_academic_rows(store, rk):
     """Academic record pulled from this department's assessment submissions."""
     rows = []
-    for sub in store.submissions:
+    for sub in store.submissions():
         if norm_roll(sub.get("roll_no", "")) != rk:
             continue
         finalised = sub.get("status") == "finalized"
@@ -10562,6 +10597,8 @@ def _ev_certificate_pdf(cert, event, qr_bytes):
     from reportlab.lib.units import mm
     from reportlab.lib.utils import ImageReader
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+    # Paragraph() reads its text as markup, so typed values must be escaped
+    cert = {k: html_escape(str(v), quote=False) for k, v in cert.items()}
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=18 * mm, rightMargin=18 * mm,
                             topMargin=14 * mm, bottomMargin=14 * mm, title=f"Certificate {cert['cert_id']}")
@@ -10636,16 +10673,9 @@ def _ev_event_card(store, ev, stu, user):
             st.success(tr("✅ Attendance marked."))
         elif registered:
             st.info(tr("You are registered for this event."))
-        open_now = True
-        try:
-            o = parsedt(ev.get("reg_open", ""))
-            c = parsedt(ev.get("reg_close", ""))
-            if o and now() < o:
-                open_now = False
-            if c and now() > c:
-                open_now = False
-        except Exception:
-            open_now = True
+        today = now().date().isoformat()
+        opens, closes = ev.get("reg_open") or "", ev.get("reg_close") or ""
+        open_now = not (opens and today < opens) and not (closes and today > closes)
         if stu:
             if registered:
                 st.button(tr("Registered"), disabled=True, key=f"ev_reg_done_{eid}")
@@ -10700,7 +10730,7 @@ def _ev_student_view(store, user):
                 st.caption(trf("Certificate ID: `{0}` · Issued: {1}", cert.get('cert_id', ''), (cert.get('issued_at') or '')[:10]))
                 if st.button(tr("⬇️ Download certificate PDF"), key=f"ev_cert_{key}", **STRETCH):
                     ev = _ev_get_event(store, cert.get("event_id", "")) or {}
-                    qr = _ev_qr_png(_ev_public_url(cert.get("base_url", ""), {"goto": "events", "verify": cert.get("cert_id", "")}))
+                    qr = _ev_qr_png(_ev_public_url(cert.get("base_url", ""), {"goto": "events", "dept": slugify(cert.get("department", "")), "verify": cert.get("cert_id", "")}))
                     st.download_button(tr("⬇️ Download certificate PDF"), _ev_certificate_pdf(cert, ev, qr),
                                        file_name=f"{cert.get('cert_id', 'certificate')}.pdf", mime="application/pdf",
                                        key=f"ev_cert_dl_{key}", **STRETCH)
@@ -10965,13 +10995,22 @@ if __name__ == "__main__":
             pages.append(P_ACCOUNT)
         return pages
 
-    pages = allowed_pages()
+    # QR deep links: choose the department BEFORE the page list is built, and apply each link only once
+    # (otherwise the visitor could never leave the Events page).
     qp = st.query_params
-    if qp.get("goto") == "events":
-        if not st.session_state.get("dept") and qp.get("dept") in DEPARTMENTS:
-            st.session_state["dept"] = qp.get("dept")
-        if P_EVENTS in pages:
-            st.session_state["nav"] = P_EVENTS
+    link = tuple(qp.get(k, "") for k in ("goto", "dept", "event", "token", "verify"))
+    new_link = link[0] == "events" and st.session_state.get("_qr_link") != link
+    if new_link:
+        wanted = link[1]
+        if not wanted and link[4]:      # certificates printed earlier carry no department
+            wanted = (_ev_get_certificate(link[4].strip().upper()) or {}).get("department", "")
+        match = next((d for d in DEPARTMENTS if wanted in (d, slugify(d))), None)
+        if match:
+            st.session_state["dept"] = dept = match
+    pages = allowed_pages()
+    if new_link and P_EVENTS in pages:
+        st.session_state["nav"] = P_EVENTS
+        st.session_state["_qr_link"] = link
     if user and user.get("must_change"):
         pages = [P_ACCOUNT]
 
