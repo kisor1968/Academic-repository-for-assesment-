@@ -1367,6 +1367,12 @@ BN.update({
     "No response yet.": "এখনও কোনো উত্তর দেওয়া হয়নি।",
 })
 
+BN.update({
+    "Full name (printed on report cards and certificates)": "পুরো নাম (রিপোর্ট কার্ড ও শংসাপত্রে ছাপা হবে)",
+    "💾 Save full name": "💾 পুরো নাম সংরক্ষণ করুন",
+    "Full name saved.": "পুরো নাম সংরক্ষিত হয়েছে।",
+})
+
 BN_PATTERNS = [
     (re.compile(r"Password must be at least (\d+) characters\."), "পাসওয়ার্ড কমপক্ষে \\1টি অক্ষরের হতে হবে।"),
     (re.compile(r"Too many failed attempts\. Try again in (\d+) minute\(s\)\."), "অনেকবার ভুল হয়েছে। \\1 মিনিট পরে আবার চেষ্টা করুন।"),
@@ -3637,7 +3643,7 @@ def list_teachers(dept):
 
 
 @locked
-def add_teacher(dept, username, password):
+def add_teacher(dept, username, password, full_name=""):
     username = username.strip().lower()
     if not username or username in RESERVED_USERNAMES:
         return "Choose a different username."
@@ -3649,7 +3655,8 @@ def add_teacher(dept, username, password):
     if username in dept_accounts:
         return "That username already exists in this department."
     rec = hash_secret(password)
-    rec.update({"must_change": True, "created": datetime.now().isoformat(timespec="seconds")})
+    rec.update({"must_change": True, "created": datetime.now().isoformat(timespec="seconds"),
+                "full_name": " ".join(full_name.split())[:80]})
     dept_accounts[username] = rec
     doc_put(K_ACCOUNTS, data)
     audit("teacher_created", "admin", f"{dept}/{username}")
@@ -3666,7 +3673,7 @@ def reset_teacher_password(dept, username, password):
     if not acct:
         return "Account not found."
     rec = hash_secret(password)
-    rec.update({"must_change": True, "created": acct.get("created", "")})
+    rec.update({"must_change": True, "created": acct.get("created", ""), "full_name": acct.get("full_name", "")})
     data["teachers"][slugify(dept)][username] = rec
     doc_put(K_ACCOUNTS, data)
     clear_failures(f"login:{slugify(dept)}:{username}")
@@ -3680,6 +3687,42 @@ def delete_teacher(dept, username):
     data["teachers"].get(slugify(dept), {}).pop(username, None)
     doc_put(K_ACCOUNTS, data)
     audit("teacher_deleted", "admin", f"{dept}/{username}")
+
+
+def _account_record(data, dept, username):
+    if username == "admin":
+        return data.get("admin")
+    return data["teachers"].get(slugify(dept or ""), {}).get(username)
+
+
+def full_name_of(dept, username):
+    return (_account_record(_load(), dept, username) or {}).get("full_name", "")
+
+
+def person_name(dept, username, saved=""):
+    """Name to print on documents: the one saved with the record, else the account's full name, else the username."""
+    return saved or full_name_of(dept, username) or username
+
+
+@locked
+def set_full_name(dept, username, full_name):
+    data = _load()
+    rec = _account_record(data, dept, username)
+    if not rec:
+        return "Account not found."
+    rec["full_name"] = " ".join(full_name.split())[:80]
+    doc_put(K_ACCOUNTS, data)
+    audit("full_name_changed", username, str(dept or "*"))
+    return None
+
+
+def full_name_form(dept, username):
+    with st.form(f"name_{dept}_{username}"):
+        name = st.text_input(tr("Full name (printed on report cards and certificates)"),
+                             value=full_name_of(dept, username), max_chars=80)
+        if st.form_submit_button(tr("💾 Save full name"), **STRETCH):
+            err = set_full_name(dept, username, name)
+            st.error(tr(err)) if err else st.success(tr("Full name saved."))
 
 
 # ---------------------------------------------------------------- session / RBAC
@@ -3766,6 +3809,7 @@ def change_password(user, old, new):
         return "New password must differ from the current one."
     new_rec = hash_secret(new)
     new_rec["created"] = rec.get("created", "")
+    new_rec["full_name"] = rec.get("full_name", "")
     if user["role"] == "admin":
         data["admin"] = new_rec
     else:
@@ -4152,7 +4196,7 @@ def build_report_pdf(sub, dept):
         ["Student Name", clean(sub["student_name"]), "Roll No.", clean(sub["roll_no"])],
         ["Submission ID", clean(sub["submission_id"]), "Report ID", f"RC-{clean(sub['submission_id'])}"],
         ["Submitted", clean(sub["timestamp"]), "Evaluated", clean(sub.get("evaluated_at", "-"))],
-        ["Evaluator", clean(sub.get("evaluated_by", "-")), "Department", clean(dept)],
+        ["Evaluator", clean(person_name(dept, sub.get("evaluated_by", "-"), sub.get("evaluated_by_name"))), "Department", clean(dept)],
         ["Assessment", clean(sub.get("test_title") or "-"), "", ""],
     ]
     it = Table([[Paragraph(f"<b>{a}</b>" if i % 2 == 0 else a, body) for i, a in enumerate(row)] for row in info],
@@ -4246,7 +4290,7 @@ def build_report_html(sub, dept):
         (lab("Student Name", "শিক্ষার্থীর নাম"), e(sub["student_name"]), lab("Roll No.", "রোল নং"), e(sub["roll_no"])),
         (lab("Submission ID", "জমার আইডি"), e(sub["submission_id"]), lab("Report ID", "রিপোর্ট আইডি"), "RC-" + e(sub["submission_id"])),
         (lab("Submitted", "জমা দেওয়ার সময়"), e(sub["timestamp"]), lab("Evaluated", "মূল্যায়নের সময়"), e(sub.get("evaluated_at", "-"))),
-        (lab("Evaluator", "মূল্যায়নকারী"), e(sub.get("evaluated_by", "-")), lab("Department", "বিভাগ"), e(dept) + (f" / {e(bn_dept)}" if bn_dept else "")),
+        (lab("Evaluator", "মূল্যায়নকারী"), e(person_name(dept, sub.get("evaluated_by", "-"), sub.get("evaluated_by_name"))), lab("Department", "বিভাগ"), e(dept) + (f" / {e(bn_dept)}" if bn_dept else "")),
         (lab("Assessment", "মূল্যায়নের নাম"), e(sub.get("test_title") or "-"), "", ""),
     ]
     info_rows = "".join(f"<tr><th>{a}</th><td>{b}</td><th>{c}</th><td>{d}</td></tr>" for a, b, c, d in info)
@@ -4802,6 +4846,8 @@ def render_account(user):
         st.success(tr(st.session_state.pop("pw_ok")))
     if user.get("must_change"):
         st.warning(tr("You are using a temporary password. Set a new one to unlock the dashboards."))
+    else:
+        full_name_form(user.get("dept"), user["username"])
     with st.form("pw_form", clear_on_submit=True):
         old = st.text_input(tr("Current password"), type="password")
         new = st.text_input(trf("New password (min {0} chars, letters + digits)", MIN_PASSWORD_LEN), type="password")
@@ -4839,10 +4885,11 @@ def render_admin(user):
         st.markdown(tr("#### ➕ Create faculty account"))
         with st.form(f"add_t_{dept}", clear_on_submit=True):
             u = st.text_input(tr("Username"))
+            full = st.text_input(tr("Full name (printed on report cards and certificates)"), max_chars=80)
             p = st.text_input(tr("Temporary password"), type="password",
                               help=tr("The teacher must change it at first login."))
             if st.form_submit_button(tr("Create account"), **STRETCH):
-                err = add_teacher(dept, u, p)
+                err = add_teacher(dept, u, p, full)
                 st.error(tr(err)) if err else st.success(trf("Created `{0}`.", u.strip().lower()))
                 if not err:
                     st.rerun()
@@ -4850,6 +4897,7 @@ def render_admin(user):
         if teachers:
             st.markdown(tr("#### 🔄 Reset password / remove"))
             who = st.selectbox(tr("Account"), teachers, key=f"adm_who_{dept}")
+            full_name_form(dept, who)
             with st.form(f"reset_{dept}_{who}", clear_on_submit=True):
                 newp = st.text_input(tr("New temporary password"), type="password")
                 c1, c2 = st.columns(2)
@@ -8184,7 +8232,8 @@ def _save(store, sub, finalize, user):
     marks, remarks, feedback = _collect_marks(sub)
     updates = {"marks": marks, "remarks": remarks, "overall_feedback": feedback, "status": "in_review"}
     if finalize:
-        updates.update(status="finalized", evaluated_by=user["username"], evaluated_at=now_str())
+        updates.update(status="finalized", evaluated_by=user["username"], evaluated_at=now_str(),
+                       evaluated_by_name=full_name_of(store.dept, user["username"]))
     new = store.update_submission(sub["submission_id"], updates)
     if finalize:
         audit("evaluation_finalized", user["username"], f"{store.dept}/{sub['submission_id']}")
@@ -8271,7 +8320,7 @@ def render_evaluation(store, user):
 
     if finalized:
         st.markdown(trf("**Overall feedback:** {0}", sub.get('overall_feedback') or '—'))
-        st.caption(trf("Finalised by {0} on {1}", sub.get('evaluated_by'), sub.get('evaluated_at')))
+        st.caption(trf("Finalised by {0} on {1}", person_name(store.dept, sub.get('evaluated_by'), sub.get('evaluated_by_name')), sub.get('evaluated_at')))
         _report_download(store, sub)
         if st.button(tr("🔓 Re-open for editing"), **STRETCH):
             store.update_submission(sid, {"status": "in_review"})
@@ -10648,6 +10697,7 @@ def _ev_certificate_pdf(cert, event, qr_bytes):
     from reportlab.lib.units import mm
     from reportlab.lib.utils import ImageReader
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
+    cert = dict(cert, issued_by=person_name(cert.get("department"), cert.get("issued_by", ""), cert.get("issued_by_name")))
     # Paragraph() reads its text as markup, so typed values must be escaped
     cert = {k: html_escape(str(v), quote=False) for k, v in cert.items()}
     base_paragraph = Paragraph
@@ -10923,6 +10973,7 @@ def _ev_faculty_view(store, user):
                            "roll_key": rk, "roll": att[rk].get("roll", ""), "name": att[rk].get("name", ""),
                            "department": store.dept, "certificate_type": ctype, "remarks": _clean_text(remarks, 500),
                            "base_url": ev.get("base_url", ""), "issued_at": now_str(), "issued_by": user.get("username", ""),
+                           "issued_by_name": full_name_of(store.dept, user.get("username", "")),
                            "status": "active"}
                     _ev_save_certificate(cert_id, doc)
                     audit("certificate_issued", user.get("username", ""), f"{store.slug}/{pick}/{cert_id}")
