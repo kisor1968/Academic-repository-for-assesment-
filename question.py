@@ -1290,7 +1290,8 @@ BN = {
     "Copying…": "কপি করা হচ্ছে…",
     "Copied {0} files ({1:.1f} MB). {2} more files are waiting.": "{0}টি ফাইল কপি হয়েছে ({1:.1f} MB)। আরও {2}টি ফাইল অপেক্ষায়।",
     "Recent problems copying to Google Drive": "Google Drive-এ কপি করার সাম্প্রতিক সমস্যা",
-    "👁️ Visitors: {0} · Today: {1}": "👁️ দর্শনার্থী: {0} · আজ: {1}",
+    "VISITORS": "দর্শনার্থী",
+    "Thank you for visiting Academia!": "Academia-তে আসার জন্য ধন্যবাদ!",
 }
 
 # Guide and FAQ strings that were still showing in English
@@ -3994,14 +3995,37 @@ def visitor_stats():
         return None                                                 # the counter must never break a page
 
 
+_VISITOR_CSS = """<style>
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@900&family=Source+Sans+3:wght@600;700&display=swap');
+.visitor-card{max-width:520px;margin:18px auto 10px;padding:17px 12px 14px;text-align:center;border-radius:22px;
+background:linear-gradient(135deg,#07291c 0%,#0b3d27 50%,#115336 100%);border:1px solid #2f6b4c;
+box-shadow:0 12px 28px rgba(0,0,0,.28);font-family:'Source Sans 3','Source Sans Pro',sans-serif}
+.visitor-title{color:#f4e29a;font-size:14px;font-weight:700;letter-spacing:2.5px;line-height:1.2}
+.visitor-digits{display:flex;justify-content:center;gap:5px;margin:12px 0 10px;direction:ltr}
+.visitor-digit{width:37px;height:54px;line-height:50px;border-radius:8px;color:#f7c93e;
+font-family:'Playfair Display',Georgia,serif;font-size:32px;font-weight:900;
+background:linear-gradient(180deg,#14482f 0%,#10402a 49%,#061d13 50%,#0a2c1d 100%);
+border-top:1px solid #2c6648;box-shadow:inset 0 -4px 0 #03150d,0 3px 6px rgba(0,0,0,.3)}
+.visitor-thanks{color:#e8f0ea;font-size:14px;font-weight:600;line-height:1.4}
+</style>"""
+
+
+def _visitor_card(total):
+    """The total number of visits as a green card with one tile per digit (at least six)."""
+    digits = "".join(f"<span class='visitor-digit'>{d}</span>" for d in f"{total:06d}")
+    return (f"{_VISITOR_CSS}<div class='visitor-card'><div class='visitor-title'>👁️ {tr('VISITORS')}</div>"
+            f"<div class='visitor-digits' role='img' aria-label='{total}'>{digits}</div>"
+            f"<div class='visitor-thanks'>{tr('Thank you for visiting Academia!')}</div></div>")
+
+
 def render_footer():
-    """Copyright line and the visitor counter, shown at the bottom of every page."""
+    """The visitor counter card and the copyright line, shown at the bottom of every page."""
     stats = visitor_stats()
-    counter = trf("👁️ Visitors: {0} · Today: {1}", f"{stats[0]:,}", f"{stats[1]:,}") if stats else ""
+    if stats:
+        st.markdown(_visitor_card(stats[0]), unsafe_allow_html=True)
     st.markdown(
         "<div class='site-footer'>"
         + trf("© {0} {1}. All rights reserved.", COPYRIGHT_YEAR, DEVELOPER_NAME, DEVELOPER_ROLE, )
-        + ("<br>" + counter if counter else "")
         + "</div>",
         unsafe_allow_html=True,
     )
