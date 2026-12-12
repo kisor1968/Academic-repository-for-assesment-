@@ -10462,7 +10462,11 @@ def _ep_profile_panel(store, rk, stu, user, can_edit):
         email = e4.text_input(tr("Email"), value=profile.get("email", ""), max_chars=120)
         e5, e6 = st.columns(2)
         phone = e5.text_input(tr("Phone"), value=profile.get("phone", ""), max_chars=20)
-        dob = e6.date_input(tr("Date of birth"), value=None, min_value=None)
+        # without explicit limits Streamlit only offers about 10 years either side of today
+        first_dob, today = datetime(1940, 1, 1).date(), now().date()
+        saved = parse_dt(f"{profile.get('dob', '')} 00:00")
+        saved = saved.date() if saved and first_dob <= saved.date() <= today else None
+        dob = e6.date_input(tr("Date of birth"), value=saved, min_value=first_dob, max_value=today)
         bio = st.text_area(tr("About me"), value=profile.get("bio", ""), max_chars=1000, height=140)
         photo = st.file_uploader(tr("Profile photo (PNG or JPG)"), type=["png", "jpg", "jpeg"], key=f"ep_photo_{rk}")
         save = st.form_submit_button(tr("💾 Save profile"), type="primary", **STRETCH)
@@ -10590,6 +10594,25 @@ def _ev_public_url(base_url, params):
     return f"{base}/?{query}"
 
 
+_BENGALI = re.compile("[\u0980-\u09ff]")
+
+
+def _ev_bengali_fonts():
+    """Register FreeSans (Latin + Bengali) for certificates. Bengali also needs uharfbuzz to join letters correctly."""
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    folder = "/usr/share/fonts/truetype/freefont/"
+    try:
+        import uharfbuzz  # noqa: F401
+        if "CertBn" not in pdfmetrics.getRegisteredFontNames():
+            pdfmetrics.registerFont(TTFont("CertBn", folder + "FreeSans.ttf", shapable=True))
+            # FreeSansBold has no Bengali letters, so "bold" also maps to the regular face
+            pdfmetrics.registerFontFamily("CertBn", normal="CertBn", bold="CertBn", italic="CertBn", boldItalic="CertBn")
+    except Exception as exc:
+        raise RuntimeError("Bengali certificates need `uharfbuzz` in requirements.txt and "
+                           "`fonts-freefont-ttf` in packages.txt. Add them and reboot the app.") from exc
+
+
 def _ev_certificate_pdf(cert, event, qr_bytes):
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import A4, landscape
@@ -10599,6 +10622,14 @@ def _ev_certificate_pdf(cert, event, qr_bytes):
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, Image
     # Paragraph() reads its text as markup, so typed values must be escaped
     cert = {k: html_escape(str(v), quote=False) for k, v in cert.items()}
+    base_paragraph = Paragraph
+
+    def Paragraph(text, style):          # switch to the Bengali font only where the text needs it
+        if _BENGALI.search(text):
+            _ev_bengali_fonts()
+            style = ParagraphStyle(style.name + "-bn", parent=style, fontName="CertBn", shaping=1)
+        return base_paragraph(text, style)
+
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=18 * mm, rightMargin=18 * mm,
                             topMargin=14 * mm, bottomMargin=14 * mm, title=f"Certificate {cert['cert_id']}")
@@ -10638,7 +10669,7 @@ def _ev_certificate_pdf(cert, event, qr_bytes):
     story.append(info)
     story += [Spacer(1, 6 * mm)]
     if qr_bytes:
-        story.append(Image(ImageReader(io.BytesIO(qr_bytes)), width=28 * mm, height=28 * mm))
+        story.append(Image(io.BytesIO(qr_bytes), width=28 * mm, height=28 * mm))
         story.append(Paragraph("Scan this QR code to verify this certificate.", small))
     story += [Spacer(1, 6 * mm),
               Paragraph("This certificate is computer-generated and can be verified using the QR code or Certificate ID.", small)]
@@ -10731,9 +10762,14 @@ def _ev_student_view(store, user):
                 if st.button(tr("⬇️ Download certificate PDF"), key=f"ev_cert_{key}", **STRETCH):
                     ev = _ev_get_event(store, cert.get("event_id", "")) or {}
                     qr = _ev_qr_png(_ev_public_url(cert.get("base_url", ""), {"goto": "events", "dept": slugify(cert.get("department", "")), "verify": cert.get("cert_id", "")}))
-                    st.download_button(tr("⬇️ Download certificate PDF"), _ev_certificate_pdf(cert, ev, qr),
-                                       file_name=f"{cert.get('cert_id', 'certificate')}.pdf", mime="application/pdf",
-                                       key=f"ev_cert_dl_{key}", **STRETCH)
+                    try:
+                        pdf = _ev_certificate_pdf(cert, ev, qr)
+                    except RuntimeError as exc:
+                        st.error(str(exc))
+                    else:
+                        st.download_button(tr("⬇️ Download certificate PDF"), pdf,
+                                           file_name=f"{cert.get('cert_id', 'certificate')}.pdf", mime="application/pdf",
+                                           key=f"ev_cert_dl_{key}", **STRETCH)
 
 
 def _ev_faculty_view(store, user):
