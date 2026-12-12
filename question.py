@@ -1292,6 +1292,71 @@ BN = {
     "👁️ Visitors: {0} · Today: {1}": "👁️ দর্শনার্থী: {0} · আজ: {1}",
 }
 
+# Guide and FAQ strings that were still showing in English
+BN.update({
+    'In **Study Materials**, use the filters and search box to find materials, then open **🔍 Preview Material** to read supported files without downloading them first.':
+        '**অধ্যয়ন সামগ্রী** পাতায় ফিল্টার ও সার্চ বক্স দিয়ে সামগ্রী খুঁজুন, তারপর **🔍 সামগ্রী প্রিভিউ দেখুন** খুলে সমর্থিত ফাইল ডাউনলোড না করেই পড়ুন।',
+    'In the PDF preview, use **📸 Save page screenshot(s)** to select one or more pages and save them as PNG images. A single page downloads as a PNG; multiple pages are provided in a ZIP file.':
+        'PDF প্রিভিউতে **📸 Save page screenshot(s)** দিয়ে এক বা একাধিক পৃষ্ঠা বেছে PNG ছবি হিসেবে সংরক্ষণ করুন। একটি পৃষ্ঠা PNG হিসেবে ডাউনলোড হয়; একাধিক পৃষ্ঠা ZIP ফাইলে পাওয়া যায়।',
+    'Use **🔎 Find a Chapter or Topic Inside Books & Materials** to search indexed books and notes by keyword and jump to a matching page.':
+        '**🔎 Find a Chapter or Topic Inside Books & Materials** দিয়ে ইনডেক্স করা বই ও নোটে কিওয়ার্ড লিখে খুঁজুন এবং মিল পাওয়া পৃষ্ঠায় সরাসরি যান।',
+    'Open **✨ Summarise, Illustrate & Examples** on a material, choose a chapter or page range, and generate a summary, conceptual illustration and worked examples. You can download the study guide as a Markdown file.':
+        'কোনো সামগ্রীতে **✨ সারসংক্ষেপ, চিত্র ও উদাহরণ** খুলুন, একটি অধ্যায় বা পৃষ্ঠার পরিসর বেছে নিন এবং সারসংক্ষেপ, ধারণাভিত্তিক চিত্র ও সমাধান করা উদাহরণ তৈরি করুন। স্টাডি গাইডটি Markdown ফাইল হিসেবে ডাউনলোড করা যায়।',
+    'If a book is marked **Digital Copy** in the Department Library, use its chapter-search option to explore the linked digital material.':
+        'বিভাগীয় গ্রন্থাগারে কোনো বইয়ে **Digital Copy** লেখা থাকলে, অধ্যায় খোঁজার বিকল্পটি দিয়ে সংযুক্ত ডিজিটাল সামগ্রীটি দেখুন।',
+    '**Question Creator:** add questions with a number, marks, type, question prompt and answer key. Marks can be entered in half-mark steps; the portal displays marks to one decimal place.':
+        '**প্রশ্ন তৈরি:** নম্বর (question number), পূর্ণমান, ধরন, প্রশ্ন ও উত্তরসূত্র দিয়ে প্রশ্ন যোগ করুন। আধ নম্বরের ধাপে মান দেওয়া যায়; পোর্টালে নম্বর এক দশমিক স্থান পর্যন্ত দেখানো হয়।',
+    'For scanned or text-based question papers, use **📄 Smart PDF / Scanned Image Importer**. Upload a PDF, PNG or JPG and press **🚀 Process & Import Questions**.':
+        'স্ক্যান করা বা টেক্সট-ভিত্তিক প্রশ্নপত্রের জন্য **📄 Smart PDF / Scanned Image Importer** ব্যবহার করুন। PDF, PNG বা JPG আপলোড করে **🚀 প্রক্রিয়া করে প্রশ্ন আমদানি করুন** চাপুন।',
+    'OCR is not always accurate, especially for mathematical expressions. Compare the extracted text with the original page images, correct the editable text, and write important equations in LaTeX before previewing and importing the detected questions.':
+        'OCR সবসময় নির্ভুল হয় না, বিশেষ করে গাণিতিক রাশির ক্ষেত্রে। প্রশ্ন আমদানির আগে নিষ্কাশিত লেখা মূল পৃষ্ঠার ছবির সঙ্গে মিলিয়ে নিন, ভুল সংশোধন করুন এবং গুরুত্বপূর্ণ সমীকরণ LaTeX-এ লিখুন; তারপর শনাক্ত প্রশ্নগুলি প্রিভিউ করে আমদানি করুন।',
+    'Use **Preview questions detected** to check the question and subquestion divisions before adding them to the question bank. Do not rely on OCR output without checking the original scan.':
+        'প্রশ্ন ভান্ডারে যোগ করার আগে **Preview questions detected** দিয়ে প্রশ্ন ও উপ-প্রশ্নের বিভাজন যাচাই করুন। মূল স্ক্যান না মিলিয়ে OCR-এর ফলের উপর ভরসা করবেন না।',
+    '**Tests:** create a test — choose its questions, opening and closing time, and time limit — and publish it.':
+        '**পরীক্ষা:** প্রশ্ন বেছে নিন, শুরু ও শেষের সময় এবং সময়সীমা ঠিক করে পরীক্ষা তৈরি করুন, তারপর প্রকাশ করুন।',
+    'Use the **Feedback Survey → Results & Action Taken** page to review student feedback and record departmental action. Use **NAAC Evidence** for the academic-year summary and **Evidence Locker** to organise supporting documents by attribute and year.':
+        'প্রতিটি প্রশ্নে **Course Outcome(s)** (যেমন CO1, CO2) যোগ করুন। তাহলে **বিশ্লেষণ → 🎯 CO অর্জন** দেখাবে প্রতিটি আউটকাম কতটা অর্জিত হয়েছে।',
+    'Yes. In the preview of a material, open **📸 Save page screenshot(s)**, choose one or more pages and save them. One page downloads as a PNG; multiple pages are packaged in a ZIP file.':
+        'হ্যাঁ। সামগ্রীর প্রিভিউতে **📸 Save page screenshot(s)** খুলে এক বা একাধিক পৃষ্ঠা বেছে সংরক্ষণ করুন। একটি পৃষ্ঠা PNG হিসেবে ডাউনলোড হয়; একাধিক পৃষ্ঠা ZIP ফাইলে দেওয়া হয়।',
+    'Do I need to download a study material before reading it?':
+        'অধ্যয়ন সামগ্রী পড়ার আগে কি ডাউনলোড করতেই হবে?',
+    'No. Open **🔍 Preview Material** to view supported PDFs, images and other previewable files in the portal. If a file type cannot be previewed, use its download option.':
+        'না। **🔍 সামগ্রী প্রিভিউ দেখুন** খুলে সমর্থিত PDF, ছবি ও অন্যান্য প্রিভিউযোগ্য ফাইল পোর্টালেই দেখুন। কোনো ধরনের ফাইল প্রিভিউ না হলে ডাউনলোড বিকল্পটি ব্যবহার করুন।',
+    'Why can I not find a chapter in a book?':
+        'বইয়ের কোনো অধ্যায় খুঁজে পাচ্ছি না কেন?',
+    'Chapter search works on indexed materials. Ask your teacher to index the uploaded material or add a chapter outline to a Google Drive book. Search with a short topic or keyword.':
+        'অধ্যায় খোঁজা কেবল ইনডেক্স করা সামগ্রীতে কাজ করে। আপনার শিক্ষককে আপলোড করা সামগ্রীটি ইনডেক্স করতে বা Google Drive-এর বইয়ে অধ্যায়ের রূপরেখা যোগ করতে বলুন। ছোট বিষয়নাম বা কিওয়ার্ড দিয়ে খুঁজুন।',
+    'Can I use the AI study guide for any chapter?':
+        'যে কোনো অধ্যায়ের জন্য কি AI স্টাডি গাইড ব্যবহার করা যায়?',
+    "Open a material and choose **✨ Summarise, Illustrate & Examples**. Select a chapter or page range and generate the guide. Availability and the level of AI assistance depend on the portal's AI configuration; without the AI key, a basic text extract may be shown.":
+        'কোনো সামগ্রী খুলে **✨ সারসংক্ষেপ, চিত্র ও উদাহরণ** বেছে নিন। অধ্যায় বা পৃষ্ঠার পরিসর বেছে গাইড তৈরি করুন। গাইড পাওয়া যাবে কি না এবং AI কতটা সাহায্য করবে, তা পোর্টালের AI ব্যবস্থার উপর নির্ভর করে; AI কী না থাকলে শুধু মূল লেখার সাধারণ অংশবিশেষ দেখানো হতে পারে।',
+    'How do I import questions from a scanned question paper?':
+        'স্ক্যান করা প্রশ্নপত্র থেকে প্রশ্ন কীভাবে আমদানি করব?',
+    'Open **Question Creator → Smart PDF / Scanned Image Importer**, upload a text-based or scanned PDF, PNG or JPG, set the default marks and question type, and press **🚀 Process & Import Questions**. Review the extracted text and original page images, correct errors, then use **Preview questions detected** before importing.':
+        '**প্রশ্ন তৈরি → Smart PDF / Scanned Image Importer** খুলুন, টেক্সট-ভিত্তিক বা স্ক্যান করা PDF, PNG বা JPG আপলোড করুন, ডিফল্ট নম্বর ও প্রশ্নের ধরন ঠিক করে **🚀 প্রক্রিয়া করে প্রশ্ন আমদানি করুন** চাপুন। নিষ্কাশিত লেখা ও মূল পৃষ্ঠার ছবি মিলিয়ে ভুল সংশোধন করুন, তারপর আমদানির আগে **Preview questions detected** ব্যবহার করুন।',
+    'Why are mathematical symbols or equations incorrect after OCR?':
+        'OCR করার পর গাণিতিক চিহ্ন বা সমীকরণ ভুল আসে কেন?',
+    'OCR may misread mathematical notation, especially in scanned or low-quality papers. The original uploaded page image is the authoritative reference. Correct the extracted text before importing and write important expressions in LaTeX, for example `\\(\\sin^2 x\\)`, `\\(\\frac{x^3}{3!}\\)` or `$$\\frac{dy}{dx}=x^2$$`. Always verify equations against the scan.':
+        'OCR গাণিতিক সংকেত ভুল পড়তে পারে, বিশেষ করে স্ক্যান করা বা নিম্নমানের প্রশ্নপত্রে। আপলোড করা মূল পৃষ্ঠার ছবিটিই নির্ভরযোগ্য সূত্র। আমদানির আগে নিষ্কাশিত লেখা সংশোধন করুন এবং গুরুত্বপূর্ণ রাশি LaTeX-এ লিখুন, যেমন `\\(\\sin^2 x\\)`, `\\(\\frac{x^3}{3!}\\)` বা `$$\\frac{dy}{dx}=x^2$$`। সমীকরণ সবসময় স্ক্যানের সঙ্গে মিলিয়ে নিন।',
+    'Can I edit the questions detected by the importer?':
+        'ইমপোর্টারে শনাক্ত হওয়া প্রশ্নগুলি কি সংশোধন করা যায়?',
+    'Yes. Correct the editable extracted question-paper text, then press **Preview questions detected** to inspect the question and subquestion divisions. Make corrections before importing them into the question bank.':
+        'হ্যাঁ। নিষ্কাশিত প্রশ্নপত্রের সম্পাদনযোগ্য লেখাটি সংশোধন করুন, তারপর **Preview questions detected** চেপে প্রশ্ন ও উপ-প্রশ্নের বিভাজন দেখে নিন। প্রশ্ন ভান্ডারে আমদানির আগেই সংশোধন সেরে ফেলুন।',
+    'Why are marks displayed with one decimal place?':
+        'নম্বর এক দশমিক স্থান পর্যন্ত দেখানো হয় কেন?',
+    'The portal displays marks to one decimal place (for example 1.0, 1.5 or 2.0) for clarity. This is a display format; it does not change the stored marks or assessment calculations.':
+        'স্পষ্টতার জন্য পোর্টালে নম্বর এক দশমিক স্থান পর্যন্ত দেখানো হয় (যেমন 1.0, 1.5 বা 2.0)। এটি শুধু দেখানোর ধরন; সংরক্ষিত নম্বর বা মূল্যায়নের হিসাব এতে বদলায় না।',
+    'How do I save selected pages from an uploaded PDF?':
+        'আপলোড করা PDF থেকে নির্বাচিত পৃষ্ঠাগুলি আমি কীভাবে সংরক্ষণ করব?',
+    'Open **Study Materials & Syllabus**, preview the PDF, then expand **📸 Save page screenshot(s)**. Select the required page or pages and download the PNG image or ZIP file.':
+        '**Study Materials & Syllabus** খুলে PDF-টি প্রিভিউ করুন, তারপর **📸 Save page screenshot(s)** প্রসারিত করুন। প্রয়োজনীয় পৃষ্ঠা বেছে PNG ছবি বা ZIP ফাইল ডাউনলোড করুন।',
+    'What is the difference between NAAC Evidence and the Evidence Locker?':
+        'NAAC প্রমাণ এবং প্রমাণ ভান্ডারের মধ্যে পার্থক্য কী?',
+    '**NAAC Evidence** compiles a year-wise summary from records already held in the portal and can be downloaded as a PDF or CSV ZIP. **Evidence Locker** is where faculty store supporting documents such as minutes, circulars, reports, certificates and photographs, tagged by attribute and academic year.':
+        '**NAAC প্রমাণ** পোর্টালে আগে থেকে থাকা রেকর্ড থেকে বছরভিত্তিক সারসংক্ষেপ তৈরি করে, যা PDF বা CSV ZIP হিসেবে ডাউনলোড করা যায়। **প্রমাণ ভান্ডার**-এ শিক্ষকেরা সভার কার্যবিবরণী, বিজ্ঞপ্তি, প্রতিবেদন, শংসাপত্র ও আলোকচিত্রের মতো সহায়ক নথি NAAC অ্যাট্রিবিউট ও শিক্ষাবর্ষ অনুযায়ী ট্যাগ করে রাখেন।',
+})
+
+
 BN_PATTERNS = [
     (re.compile(r"Password must be at least (\d+) characters\."), "পাসওয়ার্ড কমপক্ষে \\1টি অক্ষরের হতে হবে।"),
     (re.compile(r"Too many failed attempts\. Try again in (\d+) minute\(s\)\."), "অনেকবার ভুল হয়েছে। \\1 মিনিট পরে আবার চেষ্টা করুন।"),
