@@ -12,5 +12,5 @@ pix2text
 boto3
 qrcode[pil]
 uharfbuzz
-
-
+psycopg2-binary
+openpyxl
