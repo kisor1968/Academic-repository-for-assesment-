@@ -40,6 +40,7 @@ from portal.ui import (
     P_LOGIN,
     P_MATERIALS,
     P_NAAC,
+    P_NOTICES,
     P_REVIEWS,
     P_ROSTER,
     P_SURVEY,
@@ -74,6 +75,7 @@ from portal.views.events import _ev_get_certificate, render_events
 from portal.views.lab import _lab, render_lab
 from portal.views.faculty_profile_page import render_faculty_profile
 from portal.views.erp_page import render_erp
+from portal.views.notices import render_notices
 
 
 def main():
@@ -102,7 +104,7 @@ def main():
     def allowed_pages():
         pages = [P_HOME, P_FAQ, P_REVIEWS]
         if dept:
-            pages += [P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY, P_SURVEY, P_MENTOR, P_GRIEVANCE, P_EPORTFOLIO, P_EVENTS]
+            pages += [P_NOTICES, P_TAKE, P_MATERIALS, P_CARD, P_LIBRARY, P_SURVEY, P_MENTOR, P_GRIEVANCE, P_EPORTFOLIO, P_EVENTS]
         if user is None:
             pages.append(P_LOGIN)
         else:
@@ -162,12 +164,12 @@ def main():
         nav_groups = []
         if user is None:
             nav_groups.append((tr("🎓 Student Zone"), "student", [
-                P_TAKE, P_CARD, P_MATERIALS, P_LIBRARY, P_SURVEY,
+                P_NOTICES, P_TAKE, P_CARD, P_MATERIALS, P_LIBRARY, P_SURVEY,
                 P_MENTOR, P_GRIEVANCE, P_EPORTFOLIO, P_EVENTS,
             ]))
         if user is not None and can_manage(user, dept):
             nav_groups.append((tr("👨‍🏫 Faculty Workspace"), "faculty", [
-                P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS, P_LAB, P_FACULTY, P_ERP,
+                P_NOTICES, P_CREATOR, P_TESTS, P_ROSTER, P_UPLOAD, P_EVAL, P_ANALYTICS, P_LAB, P_FACULTY, P_ERP,
             ]))
             nav_groups.append((tr("🏢 Department Management"), "department", [
                 P_LIBRARY, P_STOCK, P_MENTOR, P_GRIEVANCE, P_SURVEY, P_EPORTFOLIO, P_EVENTS,
@@ -289,6 +291,8 @@ def main():
                 render_lab(user, dept)
             elif page == P_FACULTY:
                 render_faculty_profile(user, dept)
+            elif page == P_NOTICES:
+                render_notices(store, user)
             elif page == P_ERP:
                 render_erp(user, dept)
     except StorageError as e:

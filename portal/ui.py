@@ -116,6 +116,26 @@ P_FACULTY = "👤 Faculty Profile"
 TEACHER_PAGES.add(P_FACULTY)
 P_ERP = "🏫 College ERP"
 TEACHER_PAGES.add(P_ERP)
+P_NOTICES = "📌 Notice Board"
+for _en, _bn in {
+    "📌 Notice Board": "📌 নোটিশ বোর্ড",
+    "Announcements, exam dates and deadlines": "ঘোষণা, পরীক্ষার তারিখ ও শেষ সময়সীমা",
+    "➕ Post a notice": "➕ নোটিশ দিন",
+    "Title": "শিরোনাম",
+    "Notice": "নোটিশ",
+    "Show until (optional)": "কবে পর্যন্ত দেখাবে (ঐচ্ছিক)",
+    "Pin to the top": "সবার উপরে রাখুন",
+    "Post notice": "নোটিশ প্রকাশ করুন",
+    "Enter both a title and the notice.": "শিরোনাম ও নোটিশ দুটিই লিখুন।",
+    "Notice posted.": "নোটিশ প্রকাশিত হয়েছে।",
+    "No notices at present.": "এখন কোনো নোটিশ নেই।",
+    "Posted": "প্রকাশিত",
+    "Show until": "দেখানো হবে",
+    "Expired": "মেয়াদ শেষ",
+    "Confirm deletion": "মুছে ফেলা নিশ্চিত করুন",
+    "🗑️ Delete": "🗑️ মুছুন",
+}.items():
+    BN.setdefault(_en, _bn)
 BN.update({
     "🏫 College ERP": "🏫 কলেজ ইআরপি",
     "UG/PG enrolment and CBCS/NEP results": "ইউজি/পিজি ভর্তি এবং CBCS/NEP ফলাফল",
