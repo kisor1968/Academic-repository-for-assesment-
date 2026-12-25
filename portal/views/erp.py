@@ -1,0 +1,376 @@
+"""College ERP module: UG/PG enrolment, CBCS/NEP results, view / edit / export.
+
+Used by question.py, which calls render(ctx). This file has no login, page set-up or database of its
+own: the portal hands it the signed-in user, the department and the portal's storage.
+"""
+import io
+import re
+from datetime import date
+from xml.sax.saxutils import escape
+
+import pandas as pd
+import streamlit as st
+
+ENROLLMENT_COLUMNS = [
+    "Student ID", "Full Name", "UG/PG", "Date of Birth", "Gender", "Aadhaar Number", "Category",
+    "Mobile Number", "Email Address", "Father's Name", "Mother's Name", "Program / Course",
+    "Entry Year", "Permanent Address", "Hs School Board Name", "Hs Overall Percentage",
+]
+SEMESTERS = [f"SEM-{i}" for i in range(1, 7)]
+# Starting paper names only. Each department can change them on screen ("Paper names").
+DEFAULT_PAPERS = {
+    "cbcs": {
+        "SEM-1": ["CC-1", "CC-2", "GE-1", "AECC-1"], "SEM-2": ["CC-3", "CC-4", "GE-2", "AECC-2"],
+        "SEM-3": ["CC-5", "CC-6", "CC-7", "GE-3", "SEC-1"], "SEM-4": ["CC-8", "CC-9", "CC-10", "GE-4", "SEC-2"],
+        "SEM-5": ["CC-11", "CC-12", "DSE-1", "DSE-2"], "SEM-6": ["CC-13", "CC-14", "DSE-3", "DSE-4"],
+    },
+    "nep": {s: ["Major", "Minor", "MDC", "AEC", "SEC", "VAC"] for s in SEMESTERS},
+}
+DATASETS = {"UG Enrollment": "ug_enrollment", "PG Enrollment": "pg_enrollment",
+            "CBCS Results": "cbcs_results", "NEP Results": "nep_results"}
+
+
+# ---------------------------------------------------------------- storage
+def _key(slug, name):
+    return f"departments/{slug}/erp/{name}"
+
+
+def _load(ctx, table, slug=None):
+    return ctx["backend"].get(_key(slug or ctx["slug"], table), []) or []
+
+
+def _add(ctx, table, records, identity):
+    """Append the records whose identity is not already stored. Returns (added, skipped)."""
+    with ctx["lock"]:
+        rows = _load(ctx, table)
+        seen = {identity(r) for r in rows}
+        next_id = max([r["id"] for r in rows], default=0) + 1
+        added = 0
+        for rec in records:
+            if identity(rec) in seen:
+                continue
+            seen.add(identity(rec))
+            rows.append({"id": next_id + added, **rec, "Department": ctx["dept"],
+                         "Updated At": ctx["now"](), "Updated By": ctx["username"]})
+            added += 1
+        if added:
+            ctx["backend"].put(_key(ctx["slug"], table), rows)
+            ctx["audit"]("erp_add", ctx["username"], f"{ctx['slug']}/{table}: {added}")
+    return added, len(records) - added
+
+
+def _student_identity(r):
+    return str(r["Student ID"]).strip().upper()
+
+
+def _result_identity(r):
+    return (r["Semester"], r["Session"].strip(), r["Roll No."].strip().upper())
+
+
+def _scope(ctx, all_departments):
+    """[(department name, slug)] to read from. Only an admin can ask for all of them."""
+    if all_departments and ctx["is_admin"]:
+        return [(d, ctx["slugify"](d)) for d in ctx["departments"]]
+    return [(ctx["dept"], ctx["slug"])]
+
+
+def _frame(ctx, table, all_departments=False):
+    rows = [r for _, slug in _scope(ctx, all_departments) for r in _load(ctx, table, slug)]
+    return pd.DataFrame(rows)
+
+
+def _papers(ctx, scheme):
+    saved = ctx["backend"].get(_key(ctx["slug"], f"{scheme}_papers"), {}) or {}
+    return {**DEFAULT_PAPERS[scheme], **saved}
+
+
+# ---------------------------------------------------------------- exports
+def _excel(df, title):
+    buf = io.BytesIO()
+    with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+        df.to_excel(writer, index=False, sheet_name=title[:31])
+        for row in writer.sheets[title[:31]].iter_rows():
+            for cell in row:
+                if cell.data_type == "f":      # typed text must never run as a formula
+                    cell.data_type = "s"
+    return buf.getvalue()
+
+
+def _pdf(df, title, dept, font):
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4, landscape
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.platypus import PageBreak, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
+
+    cell = ParagraphStyle("cell", fontName=font, fontSize=7, leading=9)
+    head = ParagraphStyle("head", fontName=font, fontSize=12, leading=15)
+    fixed = [c for c in ("Student ID", "Roll No.", "Full Name", "Student Name") if c in df.columns]
+    other = [c for c in df.columns if c not in fixed and c != "id"]
+    story = []
+    # Too many columns for one page: print them in groups, repeating the ID and name each time.
+    for start in range(0, len(other), 7):
+        cols = fixed + other[start:start + 7]
+        data = [[Paragraph(escape(str(c)), cell) for c in cols]]
+        data += [[Paragraph(escape("" if pd.isna(v) else str(v)), cell) for v in row]
+                 for row in df[cols].itertuples(index=False)]
+        table = Table(data, colWidths=[780 / len(cols)] * len(cols), repeatRows=1)
+        table.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.4, colors.grey),
+                                   ("BACKGROUND", (0, 0), (-1, 0), colors.lightgrey),
+                                   ("VALIGN", (0, 0), (-1, -1), "TOP")]))
+        if story:
+            story.append(PageBreak())
+        story += [Paragraph(escape(f"{title} — {dept}"), head), Spacer(1, 8), table]
+    buf = io.BytesIO()
+    SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=30, rightMargin=30).build(story)
+    return buf.getvalue()
+
+
+def _downloads(ctx, df, dataset, label):
+    name = re.sub(r"\W+", "_", f"{dataset}_{label}")
+    left, right = st.columns(2)
+    left.download_button("Download Excel (.xlsx)", _excel(df, dataset), f"{name}.xlsx",
+                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                         **ctx["stretch"])
+    try:
+        right.download_button("Download PDF (.pdf)", _pdf(df, dataset, label, ctx["font"]()), f"{name}.pdf",
+                              "application/pdf", **ctx["stretch"])
+    except Exception as e:
+        right.warning(f"PDF could not be made: {e}")
+
+
+# ---------------------------------------------------------------- screens
+def _dashboard(ctx):
+    all_depts = ctx["is_admin"] and st.checkbox("All departments", key="erp_dash_all")
+    cols = st.columns(4)
+    for col, (label, table) in zip(cols, DATASETS.items()):
+        count = sum(len(_load(ctx, table, slug)) for _, slug in _scope(ctx, all_depts))
+        col.metric(label, count)
+
+
+def _enrollment(ctx):
+    slug = ctx["slug"]
+    level = st.radio("Select Programme Level", ["UG", "PG"], horizontal=True, key="erp_level")
+    table = f"{level.lower()}_enrollment"
+    single, bulk = st.tabs(["Single Student Entry", "Bulk Excel Upload"])
+
+    with single:
+        with st.form(f"erp_enroll_{slug}_{level}", clear_on_submit=True):
+            st.subheader("Core Details")
+            c = st.columns(4)
+            sid = c[0].text_input("Student ID *")
+            name = c[1].text_input("Full Name *")
+            dob = c[2].date_input("Date of Birth", value=None, min_value=date(1950, 1, 1), max_value=date.today())
+            gender = c[3].selectbox("Gender", ["Female", "Male", "Other"])
+            c = st.columns(4)
+            aadhaar = c[0].text_input("Aadhaar Number")
+            category = c[1].selectbox("Category", ["General", "SC", "ST", "OBC-A", "OBC-B", "EWS"])
+            mobile = c[2].text_input("Mobile Number")
+            email = c[3].text_input("Email Address")
+            st.subheader("Family, Academic & Programme Details")
+            c = st.columns(4)
+            father = c[0].text_input("Father's Name")
+            mother = c[1].text_input("Mother's Name")
+            program = c[2].text_input("Program / Course")
+            entry_year = c[3].text_input("Entry Year", value=str(date.today().year))
+            c = st.columns(3)
+            address = c[0].text_input("Permanent Address")
+            board = c[1].text_input("Hs School Board Name")
+            percent = c[2].text_input("Hs Overall Percentage")
+            if st.form_submit_button(f"Save {level} Student", **ctx["stretch"]):
+                if not sid.strip() or not name.strip():
+                    st.error("Student ID and Full Name are required.")
+                else:
+                    values = [sid.strip(), name.strip(), level, str(dob or ""), gender, aadhaar, category,
+                              mobile, email, father, mother, program, entry_year, address, board, percent]
+                    added, _ = _add(ctx, table, [dict(zip(ENROLLMENT_COLUMNS, values))], _student_identity)
+                    if added:
+                        st.success("Student saved.")
+                    else:
+                        st.error("This Student ID already exists.")
+
+    with bulk:
+        uploaded = st.file_uploader("Upload Enrollment Excel (.xlsx)", type=["xlsx"], key=f"erp_up_{slug}_{level}")
+        if not uploaded:
+            return
+        try:
+            xls = pd.ExcelFile(uploaded)
+            sheet = st.selectbox("Select Sheet", xls.sheet_names)
+            header = st.number_input("Header row number (1 = first row)", min_value=1, value=1, step=1)
+            df = pd.read_excel(xls, sheet_name=sheet, header=header - 1, dtype=str).fillna("")
+        except Exception as e:
+            st.error(f"Could not read this file: {e}")
+            return
+        df.columns = [str(col).strip() for col in df.columns]
+        st.write(f"Loaded **{len(df)}** rows and **{len(df.columns)}** columns.")
+        st.dataframe(df.head(5), **ctx["stretch"])
+        cols = list(df.columns)
+        if not cols:
+            return
+        left, right = st.columns(2)
+        sid_col = left.selectbox("Map column for Student ID *", cols,
+                                 index=cols.index("Student ID") if "Student ID" in cols else 0)
+        name_col = right.selectbox("Map column for Full Name *", cols,
+                                   index=cols.index("Full Name") if "Full Name" in cols else min(1, len(cols) - 1))
+        if st.button("Import Rows into Database"):
+            records = []
+            for _, row in df.iterrows():
+                sid, name = row[sid_col].strip(), row[name_col].strip()
+                if sid and name:
+                    rec = {col: str(row.get(col, "")).strip() for col in ENROLLMENT_COLUMNS}
+                    rec.update({"Student ID": sid, "Full Name": name, "UG/PG": level})
+                    records.append(rec)
+            added, skipped = _add(ctx, table, records, _student_identity)
+            st.success(f"Imported {added} records. Skipped {skipped} duplicates and "
+                       f"{len(df) - len(records)} rows without an ID or name.")
+
+
+def _results(ctx, scheme):
+    slug = ctx["slug"]
+    c1, c2 = st.columns(2)
+    semester = c1.selectbox("Semester", SEMESTERS, key=f"erp_{scheme}_sem")
+    session = c2.text_input("Academic Session", value="2025-2026", key=f"erp_{scheme}_session")
+    papers = _papers(ctx, scheme)
+
+    with st.expander("Paper names"):
+        text = st.text_area("One paper per line", "\n".join(papers[semester]),
+                            key=f"erp_names_{slug}_{scheme}_{semester}")
+        if st.button("Save paper names", key=f"erp_names_save_{scheme}"):
+            names = list(dict.fromkeys(n.strip() for n in text.splitlines() if n.strip()))
+            if not names:
+                st.error("Enter at least one paper.")
+            else:
+                with ctx["lock"]:
+                    saved = ctx["backend"].get(_key(slug, f"{scheme}_papers"), {}) or {}
+                    saved[semester] = names
+                    ctx["backend"].put(_key(slug, f"{scheme}_papers"), saved)
+                st.rerun()
+
+    enrolled = {f"{r['Student ID']} | {r['Full Name']}": r
+                for table in ("ug_enrollment", "pg_enrollment") for r in _load(ctx, table)}
+    picked = st.selectbox("Select Enrolled Student (optional auto-fill)",
+                          ["-- Manual Entry --", *enrolled], key=f"erp_{scheme}_{slug}_pick")
+    student = enrolled.get(picked, {})
+
+    # Not a st.form: the grand total has to follow the marks as they are typed.
+    # A new "version" after each save gives empty boxes for the next student.
+    version = st.session_state.get("erp_version", 0)
+    base = f"erp_{scheme}_{slug}_{semester}_{version}"
+    c = st.columns(3)
+    roll = c[0].text_input("Roll No. *", value=str(student.get("Student ID", "")), key=f"{base}_roll_{picked}")
+    reg = c[1].text_input("Registration No.", key=f"{base}_reg_{picked}")
+    name = c[2].text_input("Student Name *", value=str(student.get("Full Name", "")), key=f"{base}_name_{picked}")
+
+    st.subheader(f"Paper Marks — {semester}")
+    marks, cols = {}, st.columns(4)
+    for i, paper in enumerate(papers[semester]):
+        marks[paper] = cols[i % 4].number_input(f"{paper} (Total)", min_value=0.0, max_value=100.0,
+                                                step=1.0, key=f"{base}_mark_{paper}")
+    total = float(sum(marks.values()))
+    c = st.columns(4)
+    grand = c[0].number_input("Grand Total", min_value=0.0, value=total, key=f"{base}_total_{total}")
+    sgpa = c[1].number_input("SGPA", min_value=0.0, max_value=10.0, step=0.01, key=f"{base}_sgpa")
+    cgpa = c[2].number_input("CGPA (SEM-6)", min_value=0.0, max_value=10.0, step=0.01,
+                             key=f"{base}_cgpa") if semester == "SEM-6" else 0.0
+    remarks = c[3].text_input("Remarks", key=f"{base}_remarks")
+
+    if st.session_state.pop("erp_saved", False):
+        st.success("Result record saved.")
+    if st.button("Save Result Record", **ctx["stretch"], key=f"erp_{scheme}_save"):
+        if not roll.strip() or not name.strip() or not session.strip():
+            st.error("Roll No., Student Name and Academic Session are required.")
+            return
+        rec = {"Semester": semester, "Session": session.strip(), "Roll No.": roll.strip(),
+               "Registration No.": reg.strip(), "Student Name": name.strip(), **marks,
+               "Grand Total": grand, "SGPA": sgpa, "CGPA": cgpa, "Remarks": remarks}
+        added, _ = _add(ctx, f"{scheme}_results", [rec], _result_identity)
+        if added:
+            st.session_state["erp_version"] = version + 1
+            st.session_state["erp_saved"] = True
+            st.rerun()
+        else:
+            st.error("A result for this roll number, semester and session already exists.")
+
+
+def _save_edits(ctx, table, edited):
+    """Write edited enrolment rows back to their own department. Returns an error message or None."""
+    changed = {}
+    for row in edited.fillna("").to_dict("records"):
+        changed.setdefault(row["Department"], {})[int(row["id"])] = row
+    with ctx["lock"]:
+        writes = []
+        for dept, by_id in changed.items():
+            if not ctx["is_admin"] and dept != ctx["dept"]:
+                return "You can edit only your own department."
+            slug = ctx["slugify"](dept)
+            rows = _load(ctx, table, slug)
+            for i, old in enumerate(rows):
+                new = by_id.get(old["id"])
+                if new and any(str(new[c]) != str(old.get(c, "")) for c in ENROLLMENT_COLUMNS):
+                    rows[i] = {**old, **{c: str(new[c]).strip() for c in ENROLLMENT_COLUMNS},
+                               "Updated At": ctx["now"](), "Updated By": ctx["username"]}
+            ids = [_student_identity(r) for r in rows]
+            if "" in ids or len(ids) != len(set(ids)) or any(not r["Full Name"] for r in rows):
+                return "Not saved: every student needs a name and a unique Student ID."
+            writes.append((slug, rows))
+        for slug, rows in writes:
+            ctx["backend"].put(_key(slug, table), rows)
+            ctx["audit"]("erp_edit", ctx["username"], f"{slug}/{table}")
+    return None
+
+
+def _view(ctx):
+    dataset = st.selectbox("Select Dataset", list(DATASETS), key="erp_dataset")
+    table = DATASETS[dataset]
+    all_depts = ctx["is_admin"] and st.checkbox("All departments", key="erp_view_all")
+    label = "All departments" if all_depts else ctx["dept"]
+    df = _frame(ctx, table, all_depts)
+    if df.empty:
+        st.warning("No records found.")
+        return
+
+    if table.endswith("enrollment"):
+        search = st.text_input("Search by Student ID or Name", key="erp_search")
+        if search:
+            mask = (df["Student ID"].astype(str).str.contains(search, case=False, regex=False)
+                    | df["Full Name"].astype(str).str.contains(search, case=False, regex=False))
+            df = df[mask]
+        edited = st.data_editor(df, num_rows="fixed", **ctx["stretch"], hide_index=True,
+                                disabled=["id", "UG/PG", "Department", "Updated At", "Updated By"],
+                                key=f"erp_edit_{table}_{label}_{search}")
+        if st.button("Save Edits to Database"):
+            error = _save_edits(ctx, table, edited)
+            if error:
+                st.error(error)
+                return
+            st.success("Changes saved.")
+        df = edited
+    else:
+        c1, c2 = st.columns(2)
+        semester = c1.selectbox("Filter Semester", ["All", *SEMESTERS], key="erp_filter_sem")
+        session = c2.text_input("Filter Session (e.g., 2025-2026)", key="erp_filter_session").strip()
+        if semester != "All":
+            df = df[df["Semester"] == semester]
+        if session:
+            df = df[df["Session"] == session]
+        df = df.dropna(axis=1, how="all")       # papers of other semesters
+        if df.empty:
+            st.warning("No result records found for the selected filters.")
+            return
+        st.dataframe(df, **ctx["stretch"], hide_index=True)
+    if not df.empty:
+        _downloads(ctx, df, dataset, label)
+
+
+def render(ctx):
+    """Entry point. ctx keys: username, is_admin, dept, slug, departments, slugify, backend, lock,
+    now (returns a time string), audit, stretch (full-width arguments), font (returns a ReportLab font name)."""
+    screens = {
+        "Dashboard": _dashboard,
+        "UG / PG Enrollment Entry": _enrollment,
+        "ERP Results Entry (CBCS)": lambda c: _results(c, "cbcs"),
+        "ERP Results Entry (NEP)": lambda c: _results(c, "nep"),
+        "View, Edit & Export Data": _view,
+    }
+    choice = st.radio("ERP section", list(screens), horizontal=True, key="erp_section")
+    st.divider()
+    screens[choice](ctx)
