@@ -3735,7 +3735,10 @@ def full_name_form(dept, username):
                              value=full_name_of(dept, username), max_chars=80)
         if st.form_submit_button(tr("💾 Save full name"), **STRETCH):
             err = set_full_name(dept, username, name)
-            st.error(tr(err)) if err else st.success(tr("Full name saved."))
+            if err:
+                st.error(tr(err))
+            else:
+                st.success(tr("Full name saved."))
 
 
 # ---------------------------------------------------------------- session / RBAC
@@ -4937,7 +4940,10 @@ def render_admin(user):
                               help=tr("The teacher must change it at first login."))
             if st.form_submit_button(tr("Create account"), **STRETCH):
                 err = add_teacher(dept, u, p, full)
-                st.error(tr(err)) if err else st.success(trf("Created `{0}`.", u.strip().lower()))
+                if err:
+                    st.error(tr(err))
+                else:
+                    st.success(trf("Created `{0}`.", u.strip().lower()))
                 if not err:
                     st.rerun()
 
@@ -4952,7 +4958,10 @@ def render_admin(user):
                 remove = c2.form_submit_button(tr("🗑️ Delete account"), **STRETCH)
             if reset:
                 err = reset_teacher_password(dept, who, newp)
-                st.error(tr(err)) if err else st.success(tr("Password reset; teacher must change it at next login."))
+                if err:
+                    st.error(tr(err))
+                else:
+                    st.success(tr("Password reset; teacher must change it at next login."))
             if remove:
                 delete_teacher(dept, who)
                 st.rerun()
@@ -9275,7 +9284,10 @@ def _department_view(store):
         show_df(df.nlargest(5, "Percent")[["Roll", "Student", "Percent", "Grade"]], c1)
         c2.markdown(tr("**🚨 Needs attention (below pass mark)**"))
         low = df[df["Percent"] < PASS_PERCENT].sort_values("Percent")[["Roll", "Student", "Percent", "Grade"]]
-        show_df(low, c2) if len(low) else c2.success(tr("Everyone has passed 🎉"))
+        if len(low):
+            show_df(low, c2)
+        else:
+            c2.success(tr("Everyone has passed 🎉"))
         st.markdown(tr("**All finalised results**"))
         show_df(df.sort_values("Percent", ascending=False))
         st.download_button(tr("📥 Download results (CSV)"), df.to_csv(index=False).encode("utf-8-sig"),
