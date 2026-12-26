@@ -187,6 +187,127 @@ def _downloads(ctx, df, dataset, label):
         right.warning(_tr(ctx, "PDF could not be made: {0}", e))
 
 
+# ---------------------------------------------------------------- bulk marks
+def _marks_records(ctx, df, papers, semester, session):
+    """(records, error messages) from an uploaded marks sheet."""
+    records, errors = [], []
+    for number, row in enumerate(df.to_dict("records"), start=2):
+        get = lambda c: str(row.get(c, "")).strip()
+        roll, name = get("Roll No."), get("Student Name")
+        if not any(str(v).strip() for v in row.values()):
+            continue
+        bad, values = [], {}
+        if not roll or not name:
+            bad.append("Roll No. / Student Name")
+        for c in [*papers, "SGPA", "CGPA"]:
+            top = 10 if c in ("SGPA", "CGPA") else 100
+            try:
+                v = float(get(c)) if get(c) or c in papers else 0.0
+                if not 0 <= v <= top:
+                    raise ValueError
+                values[c] = v
+            except ValueError:
+                bad.append(c)
+        if bad:
+            errors.append(_tr(ctx, "Row {0}: check {1}", number, ", ".join(bad)))
+            continue
+        marks = {c: values[c] for c in papers}
+        records.append({"Semester": semester, "Session": session, "Roll No.": roll,
+                        "Registration No.": get("Registration No."), "Student Name": name, **marks,
+                        "Grand Total": float(sum(marks.values())), "SGPA": values["SGPA"],
+                        "CGPA": values["CGPA"], "Remarks": get("Remarks")})
+    return records, errors
+
+
+def _bulk_marks(ctx, scheme, semester, session, papers):
+    columns = ["Roll No.", "Registration No.", "Student Name", *papers, "SGPA", "CGPA", "Remarks"]
+    template = io.BytesIO()
+    pd.DataFrame(columns=columns).to_excel(template, index=False)
+    st.download_button(_tr(ctx, "Download marks template"), template.getvalue(),
+                       file_name=f"{scheme}_{semester}_marks.xlsx", key=f"erp_tpl_{scheme}_{semester}")
+    st.caption(_tr(ctx, "Semester and session are taken from the boxes above. Every paper needs a mark."))
+    uploaded = st.file_uploader(_tr(ctx, "Upload filled template (.xlsx)"), type=["xlsx"],
+                                key=f"erp_marks_{ctx['slug']}_{scheme}_{semester}")
+    if not uploaded:
+        return
+    try:
+        df = pd.read_excel(uploaded, dtype=str).fillna("")
+    except Exception as e:
+        st.error(_tr(ctx, "Could not read this file: {0}", e))
+        return
+    df.columns = [str(c).strip() for c in df.columns]
+    missing = [c for c in ["Roll No.", "Student Name", *papers] if c not in df.columns]
+    if missing:
+        st.error(_tr(ctx, "Missing columns: {0}", ", ".join(missing)))
+        return
+    records, errors = _marks_records(ctx, df, papers, semester, session)
+    st.dataframe(df.head(5), **ctx["stretch"], hide_index=True)
+    if errors:
+        st.warning(_tr(ctx, "{0} rows have problems and will not be imported.", len(errors)))
+        st.write(errors[:50])
+    if records and st.button(_tr(ctx, "Import {0} results", len(records)), key=f"erp_import_{scheme}"):
+        if not session:
+            st.error(_tr(ctx, "Enter the Academic Session."))
+            return
+        added, skipped = _add(ctx, f"{scheme}_results", records, _result_identity)
+        st.success(_tr(ctx, "Imported {0} results. Skipped {1} already saved.", added, skipped))
+
+
+# ---------------------------------------------------------------- admin tools
+def _clean_aadhaar(ctx):
+    """Cut every stored Aadhaar number to its last four digits. Returns how many records changed."""
+    total = 0
+    with ctx["lock"]:
+        for _, slug in _scope(ctx, True):
+            for table in ("ug_enrollment", "pg_enrollment"):
+                rows, changed = _load(ctx, table, slug), 0
+                for r in rows:
+                    old = str(r.get("Aadhaar Number", "") or "")
+                    if old and old != _mask_aadhaar(old):
+                        r["Aadhaar Number"] = _mask_aadhaar(old)
+                        changed += 1
+                if changed:
+                    ctx["backend"].put(_key(slug, table), rows)
+                    total += changed
+        ctx["audit"]("erp_aadhaar_cleanup", ctx["username"], str(total))
+    return total
+
+
+def _storage_test(ctx):
+    """Upload three dummy files, see which stores hold each, then delete them."""
+    be = ctx["backend"]
+    stores = {"Supabase": "primary", "Backblaze": "second", "Drive offsite-copy": "mirror",
+              "Drive large-files": "vault", "Drive large-backup": "vault_copy"}
+    if any(getattr(be, a, None) is None for a in stores.values()):
+        st.error("Not all five storage places are connected. Install the new storage_backends.py and reboot.")
+        return
+    cases = [("small 200 KB", 200 * 1024, {"Supabase", "Drive offsite-copy"}),
+             ("medium 3 MB", 3 * 1024 * 1024, {"Backblaze", "Drive offsite-copy"}),
+             ("large 15 MB", 15 * 1024 * 1024, {"Drive large-files", "Drive large-backup"})]
+    for label, size, expected in cases:
+        key = f"departments/{ctx['slug']}/_storage_test/{label.split()[0]}.bin"
+        data = b"A" * size
+        try:
+            be.put_file(key, data, "application/octet-stream")
+            found = set()
+            for place, attr in stores.items():
+                try:
+                    if getattr(be, attr).get_file(key) is not None:
+                        found.add(place)
+                except Exception as e:
+                    st.warning(f"{label}: could not check {place}: {e}")
+            opens = be.get_file(key) == data
+            text = f"{label}: found in {', '.join(sorted(found)) or 'nowhere'}; download {'OK' if opens else 'FAILED'}"
+            if found == expected and opens:
+                st.success("PASS. " + text)
+            else:
+                st.error(f"FAIL. {text}. Expected {', '.join(sorted(expected))}.")
+        except Exception as e:
+            st.error(f"{label}: {e}")
+        finally:
+            be.delete_file(key)
+
+
 # ---------------------------------------------------------------- screens
 def _dashboard(ctx):
     all_depts = ctx["is_admin"] and st.checkbox(_tr(ctx, "All departments"), key="erp_dash_all")
@@ -194,6 +315,15 @@ def _dashboard(ctx):
     for col, (label, table) in zip(cols, DATASETS.items()):
         count = sum(len(_load(ctx, table, slug)) for _, slug in _scope(ctx, all_depts))
         col.metric(_tr(ctx, label), count)
+    if not ctx["is_admin"]:
+        return
+    with st.expander(_tr(ctx, "Admin tools")):
+        sure = st.checkbox(_tr(ctx, "I understand full Aadhaar numbers will be removed permanently"), key="erp_aad_sure")
+        if st.button(_tr(ctx, "Clean stored Aadhaar numbers"), disabled=not sure):
+            st.success(_tr(ctx, "{0} records cleaned.", _clean_aadhaar(ctx)))
+        if st.button(_tr(ctx, "Run three-file storage test")):
+            with st.spinner(_tr(ctx, "Testing storage...")):
+                _storage_test(ctx)
 
 
 def _enrollment(ctx):
@@ -305,6 +435,9 @@ def _results(ctx, scheme):
                     saved[semester] = names
                     ctx["backend"].put(_key(slug, f"{scheme}_papers"), saved)
                 st.rerun()
+
+    with st.expander(_tr(ctx, "Bulk marks upload (Excel)")):
+        _bulk_marks(ctx, scheme, semester, session.strip(), papers[semester])
 
     enrolled = {f"{r['Student ID']} | {r['Full Name']}": r
                 for table in ("ug_enrollment", "pg_enrollment") for r in _load(ctx, table)}
