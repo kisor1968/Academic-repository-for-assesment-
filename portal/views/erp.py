@@ -16,13 +16,14 @@ ENROLLMENT_COLUMNS = [
     "Mobile Number", "Email Address", "Father's Name", "Mother's Name", "Program / Course",
     "Entry Year", "Permanent Address", "Hs School Board Name", "Hs Overall Percentage",
 ]
-SEMESTERS = [f"SEM-{i}" for i in range(1, 7)]
+SEMESTERS = [f"SEM-{i}" for i in range(1, 9)]
 # Starting paper names only. Each department can change them on screen ("Paper names").
 DEFAULT_PAPERS = {
     "cbcs": {
         "SEM-1": ["CC-1", "CC-2", "GE-1", "AECC-1"], "SEM-2": ["CC-3", "CC-4", "GE-2", "AECC-2"],
         "SEM-3": ["CC-5", "CC-6", "CC-7", "GE-3", "SEC-1"], "SEM-4": ["CC-8", "CC-9", "CC-10", "GE-4", "SEC-2"],
         "SEM-5": ["CC-11", "CC-12", "DSE-1", "DSE-2"], "SEM-6": ["CC-13", "CC-14", "DSE-3", "DSE-4"],
+        "SEM-7": ["Paper-1", "Paper-2", "Paper-3", "Paper-4"], "SEM-8": ["Paper-1", "Paper-2", "Paper-3", "Paper-4"],
     },
     "nep": {s: ["Major", "Minor", "MDC", "AEC", "SEC", "VAC"] for s in SEMESTERS},
 }
@@ -39,6 +40,40 @@ def _tr(ctx, text, *args):
 def _headers(ctx, df):
     """Translated column headings; the data and its column names are not changed."""
     return {c: _tr(ctx, str(c)) for c in df.columns}
+
+
+# ---------------------------------------------------------------- checks
+def _mask_aadhaar(value):
+    """Keep only the last four digits."""
+    digits = re.sub(r"[^0-9]", "", str(value or ""))
+    return "XXXX-XXXX-" + digits[-4:] if len(digits) >= 4 else ""
+
+
+def _problems(ctx, r):
+    """Messages for badly formed optional fields. Blank fields are allowed."""
+    get = lambda c: str(r.get(c, "") or "").strip()
+    out = []
+    aadhaar = get("Aadhaar Number")
+    if aadhaar and not re.fullmatch(r"(XXXX-XXXX-)?[0-9]{4}|[0-9]{4}[ -]?[0-9]{4}[ -]?[0-9]{4}", aadhaar):
+        out.append(_tr(ctx, "Aadhaar: enter 12 digits or the last 4."))
+    mobile = re.sub(r"[ -]", "", get("Mobile Number"))
+    if mobile and not re.fullmatch(r"(\+91|91|0)?[6-9][0-9]{9}", mobile):
+        out.append(_tr(ctx, "Mobile number is not valid."))
+    email = get("Email Address")
+    if email and not re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email):
+        out.append(_tr(ctx, "Email address is not valid."))
+    percent = get("Hs Overall Percentage").rstrip("%").strip()
+    if percent:
+        try:
+            ok = 0 <= float(percent) <= 100
+        except ValueError:
+            ok = False
+        if not ok:
+            out.append(_tr(ctx, "Percentage must be between 0 and 100."))
+    year = get("Entry Year")
+    if year and not (re.fullmatch(r"[0-9]{4}", year) and 1950 <= int(year) <= date.today().year + 1):
+        out.append(_tr(ctx, "Entry year is not valid."))
+    return out
 
 
 # ---------------------------------------------------------------- storage
@@ -87,7 +122,10 @@ def _scope(ctx, all_departments):
 
 def _frame(ctx, table, all_departments=False):
     rows = [r for _, slug in _scope(ctx, all_departments) for r in _load(ctx, table, slug)]
-    return pd.DataFrame(rows)
+    df = pd.DataFrame(rows)
+    if "Aadhaar Number" in df.columns:
+        df["Aadhaar Number"] = df["Aadhaar Number"].map(_mask_aadhaar)
+    return df
 
 
 def _papers(ctx, scheme):
@@ -191,8 +229,11 @@ def _enrollment(ctx):
             if st.form_submit_button(_tr(ctx, "Save {0} Student", level), **ctx["stretch"]):
                 if not sid.strip() or not name.strip():
                     st.error(_tr(ctx, "Student ID and Full Name are required."))
+                elif errors := _problems(ctx, {"Aadhaar Number": aadhaar, "Mobile Number": mobile, "Email Address": email,
+                                              "Hs Overall Percentage": percent, "Entry Year": entry_year}):
+                    st.error(" ".join(errors) + " " + _tr(ctx, "Not saved. Please enter the form again."))
                 else:
-                    values = [sid.strip(), name.strip(), level, str(dob or ""), gender, aadhaar, category,
+                    values = [sid.strip(), name.strip(), level, str(dob or ""), gender, _mask_aadhaar(aadhaar), category,
                               mobile, email, father, mother, program, entry_year, address, board, percent]
                     added, _ = _add(ctx, table, [dict(zip(ENROLLMENT_COLUMNS, values))], _student_identity)
                     if added:
@@ -224,16 +265,24 @@ def _enrollment(ctx):
         name_col = right.selectbox(_tr(ctx, "Map column for Full Name *"), cols,
                                    index=cols.index("Full Name") if "Full Name" in cols else min(1, len(cols) - 1))
         if st.button(_tr(ctx, "Import Rows into Database")):
-            records = []
-            for _, row in df.iterrows():
+            records, invalid = [], []
+            for number, row in df.iterrows():
                 sid, name = row[sid_col].strip(), row[name_col].strip()
                 if sid and name:
                     rec = {col: str(row.get(col, "")).strip() for col in ENROLLMENT_COLUMNS}
                     rec.update({"Student ID": sid, "Full Name": name, "UG/PG": level})
+                    errors = _problems(ctx, rec)
+                    if errors:
+                        invalid.append(f"{sid}: {' '.join(errors)}")
+                        continue
+                    rec["Aadhaar Number"] = _mask_aadhaar(rec["Aadhaar Number"])
                     records.append(rec)
             added, skipped = _add(ctx, table, records, _student_identity)
             st.success(_tr(ctx, "Imported {0} records. Skipped {1} duplicates and {2} rows without an ID or name.",
-                           added, skipped, len(df) - len(records)))
+                           added, skipped, len(df) - len(records) - len(invalid)))
+            if invalid:
+                st.warning(_tr(ctx, "{0} rows had invalid details and were not imported.", len(invalid)))
+                st.write(invalid[:50])
 
 
 def _results(ctx, scheme):
@@ -282,8 +331,8 @@ def _results(ctx, scheme):
     c = st.columns(4)
     grand = c[0].number_input(_tr(ctx, "Grand Total"), min_value=0.0, value=total, key=f"{base}_total_{total}")
     sgpa = c[1].number_input(_tr(ctx, "SGPA"), min_value=0.0, max_value=10.0, step=0.01, key=f"{base}_sgpa")
-    cgpa = c[2].number_input(_tr(ctx, "CGPA (SEM-6)"), min_value=0.0, max_value=10.0, step=0.01,
-                             key=f"{base}_cgpa") if semester == "SEM-6" else 0.0
+    cgpa = c[2].number_input(_tr(ctx, "CGPA (final semester)"), min_value=0.0, max_value=10.0, step=0.01,
+                             key=f"{base}_cgpa") if semester in ("SEM-4", "SEM-6", "SEM-8") else 0.0
     remarks = c[3].text_input(_tr(ctx, "Remarks"), key=f"{base}_remarks")
 
     if st.session_state.pop("erp_saved", False):
@@ -318,7 +367,12 @@ def _save_edits(ctx, table, edited):
             rows = _load(ctx, table, slug)
             for i, old in enumerate(rows):
                 new = by_id.get(old["id"])
-                if new and any(str(new[c]) != str(old.get(c, "")) for c in ENROLLMENT_COLUMNS):
+                shown = {**old, "Aadhaar Number": _mask_aadhaar(old.get("Aadhaar Number"))}
+                if new and any(str(new[c]) != str(shown.get(c, "")) for c in ENROLLMENT_COLUMNS):
+                    errors = _problems(ctx, {c: new[c] for c in ENROLLMENT_COLUMNS if str(new[c]) != str(shown.get(c, ""))})
+                    if errors:
+                        return f"{new['Student ID']}: {' '.join(errors)}"
+                    new = {**new, "Aadhaar Number": _mask_aadhaar(new["Aadhaar Number"])}
                     rows[i] = {**old, **{c: str(new[c]).strip() for c in ENROLLMENT_COLUMNS},
                                "Updated At": ctx["now"](), "Updated By": ctx["username"]}
             ids = [_student_identity(r) for r in rows]
@@ -331,12 +385,75 @@ def _save_edits(ctx, table, edited):
     return None
 
 
+def _save_results(ctx, table, shown, edited):
+    """Apply corrections and deletions to result records. Returns an error message or None."""
+    before = {(r["Department"], int(r["id"])): r for r in shown.to_dict("records")}
+    after = {(r["Department"], int(r["id"])): r for r in edited.to_dict("records")}
+    fixed = {"id", "Semester", "Session", "Department", "Updated At", "Updated By", "Delete"}
+    blank = lambda v: v is None or (not isinstance(v, str) and pd.isna(v)) or str(v).strip() == ""
+    with ctx["lock"]:
+        writes = []
+        for dept in sorted({d for d, _ in after}):
+            if not ctx["is_admin"] and dept != ctx["dept"]:
+                return _tr(ctx, "You can edit only your own department.")
+            slug = ctx["slugify"](dept)
+            rows, kept, changed = _load(ctx, table, slug), [], 0
+            for old in rows:
+                key = (dept, int(old["id"]))
+                new = after.get(key)
+                if new is None:
+                    kept.append(old)
+                    continue
+                if new.get("Delete"):
+                    changed += 1
+                    continue
+                diff = {}
+                for c, v in new.items():
+                    if c in fixed or c not in old:
+                        continue
+                    was = before[key].get(c)
+                    if (blank(v) and blank(was)) or v == was:
+                        continue
+                    if isinstance(old[c], str):
+                        diff[c] = "" if blank(v) else str(v).strip()
+                    else:
+                        if blank(v):
+                            return _tr(ctx, "Not saved: a mark or grade point is empty.")
+                        top = 10 if c in ("SGPA", "CGPA") else None if c == "Grand Total" else 100
+                        if v < 0 or (top and v > top):
+                            return _tr(ctx, "Not saved: {0} is out of range.", c)
+                        diff[c] = float(v)
+                if not diff:
+                    kept.append(old)
+                    continue
+                rec = {**old, **diff, "Updated At": ctx["now"](), "Updated By": ctx["username"]}
+                marks = [c for c in old if c not in fixed and c not in
+                         ("Roll No.", "Registration No.", "Student Name", "Grand Total", "SGPA", "CGPA", "Remarks")]
+                if "Grand Total" not in diff and any(c in diff for c in marks):
+                    rec["Grand Total"] = float(sum(rec[c] for c in marks))
+                if not rec["Roll No."] or not rec["Student Name"]:
+                    return _tr(ctx, "Not saved: Roll No. and Student Name are required.")
+                kept.append(rec)
+                changed += 1
+            ids = [_result_identity(r) for r in kept]
+            if len(ids) != len(set(ids)):
+                return _tr(ctx, "A result for this roll number, semester and session already exists.")
+            if changed:
+                writes.append((slug, kept, changed))
+        for slug, kept, changed in writes:
+            ctx["backend"].put(_key(slug, table), kept)
+            ctx["audit"]("erp_edit", ctx["username"], f"{slug}/{table}: {changed}")
+    return None
+
+
 def _view(ctx):
     dataset = st.selectbox(_tr(ctx, "Select Dataset"), list(DATASETS), key="erp_dataset",
                            format_func=ctx.get("tr", str))
     table = DATASETS[dataset]
     all_depts = ctx["is_admin"] and st.checkbox(_tr(ctx, "All departments"), key="erp_view_all")
     label = "All departments" if all_depts else ctx["dept"]
+    if st.session_state.pop("erp_changed", False):
+        st.success(_tr(ctx, "Changes saved."))
     df = _frame(ctx, table, all_depts)
     if df.empty:
         st.warning(_tr(ctx, "No records found."))
@@ -372,7 +489,21 @@ def _view(ctx):
         if df.empty:
             st.warning(_tr(ctx, "No result records found for the selected filters."))
             return
-        st.dataframe(df, **ctx["stretch"], hide_index=True, column_config=_headers(ctx, df))
+        table_view = df.assign(Delete=False)
+        edited = st.data_editor(table_view, num_rows="fixed", **ctx["stretch"], hide_index=True,
+                                disabled=["id", "Semester", "Session", "Department", "Updated At", "Updated By"],
+                                column_config=_headers(ctx, table_view),
+                                key=f"erp_redit_{table}_{label}_{semester}_{session}_{st.session_state.get('erp_rev', 0)}")
+        doomed = int(edited["Delete"].sum())
+        sure = not doomed or st.checkbox(_tr(ctx, "Yes, permanently delete {0} record(s)", doomed))
+        if st.button(_tr(ctx, "Save Corrections")):
+            error = _save_results(ctx, table, df, edited) if sure else _tr(ctx, "Tick the box to confirm deletion.")
+            if error:
+                st.error(error)
+                return
+            st.session_state["erp_changed"] = True
+            st.session_state["erp_rev"] = st.session_state.get("erp_rev", 0) + 1
+            st.rerun()
     if not df.empty:
         _downloads(ctx, df, dataset, label)
 
