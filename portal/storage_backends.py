@@ -815,6 +815,9 @@ STORAGE_SETTINGS_KEY = "settings/storage"
 SECOND_DEFAULT_THRESHOLD_KB = 1024
 STORE_MODES = ("large", "all", "off")
 MIRROR_MODES = ("off", "backups", "evidence", "all")
+LARGE_FOLDER = "ACADEMIA-large-files"                    # main home of large files (Google Drive)
+LARGE_COPY_FOLDER = "ACADEMIA-large-files-backup"        # second copy of the same files
+LARGE_DEFAULT_MB = 10
 
 
 class TieredBackend:
@@ -825,12 +828,13 @@ class TieredBackend:
     file is removed from the other stores so only one live copy exists. Nothing here may ever stop the portal from working:
     problems with the second store or the mirror are absorbed (and noted for the admin)."""
 
-    def __init__(self, primary, second=None, mirror=None):
+    def __init__(self, primary, second=None, mirror=None, vault=None, vault_copy=None, large_bytes=LARGE_DEFAULT_MB * 1024 * 1024):
         self.primary, self.second, self.mirror = primary, second, mirror
+        self.vault, self.vault_copy, self.large_bytes = vault, vault_copy, large_bytes
         self._pol, self.mirror_errors = None, []
 
     def __getattr__(self, name):
-        if name in ("primary", "second", "mirror", "_pol", "mirror_errors"):
+        if name in ("primary", "second", "mirror", "vault", "vault_copy", "large_bytes", "_pol", "mirror_errors"):
             raise AttributeError(name)
         return getattr(self.primary, name)
 
@@ -885,6 +889,21 @@ class TieredBackend:
 
     # ---- files
     def put_file(self, key, data, content_type=None):
+        if self.vault is not None and len(data) >= self.large_bytes and not key.startswith("backups/"):
+            try:
+                self.vault.put_file(key, data, content_type)
+            except Exception as e:
+                self._mirror_note("large file", key, e)             # Drive unavailable: fall back to the usual stores
+            else:
+                try:
+                    self.vault_copy.put_file(key, data, content_type)
+                except Exception as e:
+                    self._quiet(self.vault_copy.delete_file, key)   # never leave an outdated copy
+                    self._mirror_note("large file copy", key, e)
+                for store in (self.primary, self.second, self.mirror):
+                    if store is not None:
+                        self._quiet(store.delete_file, key)
+                return
         placed = False
         if self._use_second(len(data)):
             try:
@@ -902,10 +921,16 @@ class TieredBackend:
                 self.mirror.put_file(key, data, content_type)
             except Exception as e:
                 self._mirror_note("copy", key, e)
+        for store in (self.vault, self.vault_copy):                 # drop an older large version of this file
+            if store is not None:
+                self._quiet(store.delete_file, key)
 
     def get_file(self, key):
-        data = self.primary.get_file(key)
         err = None
+        try:
+            data = self.primary.get_file(key)
+        except Exception as e:
+            data, err = None, e
         if data is None and self.second is not None:
             try:
                 data = self.second.get_file(key)
@@ -916,13 +941,19 @@ class TieredBackend:
                 data = self.mirror.get_file(key)                    # last resort: the off-site copy
             except Exception:
                 data = None
+        for store in (self.vault, self.vault_copy):                 # large files, then their second copy
+            if data is None and store is not None:
+                try:
+                    data = store.get_file(key)
+                except Exception as e:
+                    err = e
         if data is None and err is not None:
             raise err
         return data
 
     def delete_file(self, key):
         self._quiet(self.primary.delete_file, key)
-        for store in (self.second, self.mirror):
+        for store in (self.second, self.mirror, self.vault, self.vault_copy):
             if store is not None:
                 self._quiet(store.delete_file, key)
 
@@ -945,7 +976,7 @@ class TieredBackend:
 
     def check(self):
         ok, msgs = True, []
-        for store in (self.primary, self.second, self.mirror):
+        for store in (self.primary, self.second, self.mirror, self.vault, self.vault_copy):
             if store is not None:
                 o, m = store.check()
                 ok, msgs = ok and o, msgs + [m]
@@ -976,6 +1007,21 @@ def migrate_files_to_second(be, min_bytes, limit=25):
 def mirror_sync(be, limit=20):
     """Copy the files that the off-site mirror should hold but does not yet (smallest first).
     -> (files copied, bytes copied, error messages, files still waiting)"""
+    fixed, fixed_bytes, fix_errors, fix_waiting = 0, 0, [], 0
+    if getattr(be, "vault", None) is not None:                      # repair missing second copies of large files
+        kept = dict(be.vault_copy.list_files())
+        missing = [(k, sz) for k, sz in be.vault.list_files() if not k.startswith("_") and kept.get(k) != sz]
+        for key, _ in missing[:limit]:
+            try:
+                data = be.vault.get_file(key)
+                if data is None:
+                    continue
+                be.vault_copy.put_file(key, data, mimetypes.guess_type(key)[0] or "application/octet-stream")
+                fixed += 1
+                fixed_bytes += len(data)
+            except Exception as e:
+                fix_errors.append(f"{key}: {e}")
+        fix_waiting = max(0, len(missing) - fixed)
     have = dict(be.mirror.list_files())
     cand = {k: sz for k, sz in be.primary.list_files()}
     if be.second is not None:
@@ -992,7 +1038,7 @@ def mirror_sync(be, limit=20):
             nbytes += len(data)
         except Exception as e:
             errors.append(f"{key}: {e}")
-    return copied, nbytes, errors, max(0, len(todo) - copied)
+    return copied + fixed, nbytes + fixed_bytes, fix_errors + errors, max(0, len(todo) - copied) + fix_waiting
 
 
 def storage_report(be):
@@ -1007,6 +1053,10 @@ def storage_report(be):
     files = [(prim.name, k, sz) for k, sz in prim.list_files()]
     if second is not None:
         files += [(second.name, k, sz) for k, sz in second.list_files()]
+    for attr, label in (("vault", "Google Drive (large files)"), ("vault_copy", "Google Drive (large-file backup)")):
+        store = getattr(be, attr, None)
+        if store is not None:
+            files += [(label, k, sz) for k, sz in store.list_files()]
     return db, files
 
 
@@ -1015,7 +1065,14 @@ def _make_backend():
     url, key = _secret("SUPABASE_URL"), _secret("SUPABASE_SERVICE_KEY")
     primary = SupabaseBackend(str(url), str(key)) if url and key else LocalBackend(DATA_DIR)
     second, mirror = second_store_from_secrets(), drive_store_from_secrets()
-    return TieredBackend(primary, second, mirror) if (second is not None or mirror is not None) else primary
+    vault = vault_copy = None
+    if mirror is not None:
+        creds = (mirror.client_id, mirror.client_secret, mirror.refresh_token)
+        vault, vault_copy = GoogleDriveStore(*creds, LARGE_FOLDER), GoogleDriveStore(*creds, LARGE_COPY_FOLDER)
+    large = int(float(_secret("GDRIVE_LARGE_MB") or LARGE_DEFAULT_MB) * 1024 * 1024)
+    if second is None and mirror is None:
+        return primary
+    return TieredBackend(primary, second, mirror, vault, vault_copy, large)
 
 
 def backend():
