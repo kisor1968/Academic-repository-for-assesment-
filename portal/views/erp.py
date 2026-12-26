@@ -308,12 +308,200 @@ def _storage_test(ctx):
             be.delete_file(key)
 
 
+# ---------------------------------------------------------------- student status
+STATUSES = ["Active", "Promoted", "Passed Out", "Discontinued"]
+DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+ROUTINE_COLUMNS = ["Day", "Start", "End", "Semester", "Paper", "Teacher", "Room"]
+
+
+def _change_students(ctx, table, ids, action, value=None):
+    """action: status / archive / restore / delete (archived records only, admin only). Returns count."""
+    with ctx["lock"]:
+        rows, kept, n = _load(ctx, table), [], 0
+        for r in rows:
+            if r["id"] in ids:
+                if action == "delete" and ctx["is_admin"] and r.get("Archived"):
+                    n += 1
+                    continue
+                if action != "delete":
+                    change = {"Status": value} if action == "status" else {"Archived": action == "archive"}
+                    r = {**r, **change, "Updated At": ctx["now"](), "Updated By": ctx["username"]}
+                    n += 1
+            kept.append(r)
+        if n:
+            ctx["backend"].put(_key(ctx["slug"], table), kept)
+            ctx["audit"]("erp_" + action, ctx["username"], f"{ctx['slug']}/{table}: {n}")
+    return n
+
+
+def _status(ctx):
+    level = st.radio(_tr(ctx, "Select Programme Level"), ["UG", "PG"], horizontal=True, key="erp_st_level")
+    table = f"{level.lower()}_enrollment"
+    archived = st.checkbox(_tr(ctx, "Show archived students"), key="erp_st_arch")
+    year = st.text_input(_tr(ctx, "Filter by Entry Year"), key="erp_st_year").strip()
+    rows = [r for r in _load(ctx, table) if bool(r.get("Archived")) == archived
+            and (not year or str(r.get("Entry Year", "")) == year)]
+    if st.session_state.get("erp_st_msg"):
+        st.success(st.session_state.pop("erp_st_msg"))
+    if not rows:
+        st.info(_tr(ctx, "No records found."))
+        return
+    everyone = st.checkbox(_tr(ctx, "Select all shown"), key="erp_st_all")
+    view = pd.DataFrame([{"Select": everyone, "id": r["id"], "Student ID": r["Student ID"], "Full Name": r["Full Name"],
+                          "Entry Year": r.get("Entry Year", ""), "Status": r.get("Status") or "Active"} for r in rows])
+    rev = st.session_state.get("erp_st_rev", 0)
+    edited = st.data_editor(view, hide_index=True, **ctx["stretch"], disabled=[c for c in view.columns if c != "Select"],
+                            column_config=_headers(ctx, view), key=f"erp_st_{table}_{archived}_{year}_{everyone}_{rev}")
+    ids = set(edited.loc[edited["Select"], "id"])
+
+    def done(n):
+        st.session_state["erp_st_msg"] = _tr(ctx, "{0} records updated.", n)
+        st.session_state["erp_st_rev"] = rev + 1
+        st.rerun()
+
+    if not archived:
+        status = st.selectbox(_tr(ctx, "New status"), STATUSES, key="erp_st_new")
+        if st.button(_tr(ctx, "Apply status"), disabled=not ids):
+            done(_change_students(ctx, table, ids, "status", status))
+        if st.button(_tr(ctx, "Archive selected"), disabled=not ids):
+            done(_change_students(ctx, table, ids, "archive"))
+    else:
+        if st.button(_tr(ctx, "Restore selected"), disabled=not ids):
+            done(_change_students(ctx, table, ids, "restore"))
+        if ctx["is_admin"]:
+            sure = st.checkbox(_tr(ctx, "Yes, permanently delete the selected records"), key=f"erp_st_sure_{rev}")
+            if st.button(_tr(ctx, "Delete permanently"), disabled=not (ids and sure)):
+                done(_change_students(ctx, table, ids, "delete"))
+
+
+# ---------------------------------------------------------------- teaching routine
+def _minutes(text):
+    m = re.fullmatch(r"([01]?[0-9]|2[0-3]):([0-5][0-9])", str(text or "").strip())
+    return int(m[1]) * 60 + int(m[2]) if m else None
+
+
+def _overlap(a, b):
+    return a["Day"] == b["Day"] and _minutes(a["Start"]) < _minutes(b["End"]) and _minutes(b["Start"]) < _minutes(a["End"])
+
+
+def _same(a, b, column):
+    return a[column].strip().lower() == b[column].strip().lower() != ""
+
+
+def _check_routine(rows, others=()):
+    """(errors, warnings). others: rows of other departments, for shared rooms and teachers."""
+    errors, warnings = [], []
+    for i, r in enumerate(rows, 1):
+        start, end = _minutes(r["Start"]), _minutes(r["End"])
+        if r["Day"] not in DAYS or start is None or end is None or start >= end or not r["Paper"]:
+            errors.append(f"Row {i}: check Day, Start, End (24-hour HH:MM) and Paper.")
+    if errors:
+        return errors, warnings
+    for i, a in enumerate(rows):
+        for j in range(i + 1, len(rows)):
+            b = rows[j]
+            if not _overlap(a, b):
+                continue
+            for column in ("Teacher", "Room"):
+                if _same(a, b, column):
+                    errors.append(f"Rows {i + 1} and {j + 1}: {column} clash.")
+            if _same(a, b, "Semester"):
+                warnings.append(f"Rows {i + 1} and {j + 1}: same semester at the same time.")
+        for dept, b in others:
+            if _overlap(a, b):
+                for column in ("Teacher", "Room"):
+                    if _same(a, b, column):
+                        warnings.append(f"Row {i + 1}: {column} also booked by {dept}.")
+    return errors, warnings
+
+
+def _routine(ctx):
+    rows = _load(ctx, "routine")
+    view = pd.DataFrame(rows, columns=ROUTINE_COLUMNS)
+    st.caption(_tr(ctx, "Add rows at the bottom. Times use the 24-hour clock, such as 10:45 or 14:00."))
+    config = _headers(ctx, view)
+    config["Day"] = st.column_config.SelectboxColumn(_tr(ctx, "Day"), options=DAYS)
+    config["Semester"] = st.column_config.SelectboxColumn(_tr(ctx, "Semester"), options=SEMESTERS)
+    edited = st.data_editor(view.astype(object).fillna(""), num_rows="dynamic", hide_index=True, column_config=config,
+                            key=f"erp_routine_{ctx['slug']}", **ctx["stretch"])
+    if st.button(_tr(ctx, "Save routine")):
+        new = [{c: "" if pd.isna(r.get(c)) else str(r.get(c)).strip() for c in ROUTINE_COLUMNS}
+               for r in edited.to_dict("records")]
+        new = [r for r in new if any(r.values())]
+        others = [(d, r) for d in ctx["departments"] if d != ctx["dept"]
+                  for r in _load(ctx, "routine", ctx["slugify"](d))]
+        errors, warnings = _check_routine(new, others)
+        for w in warnings:
+            st.warning(w)
+        if errors:
+            for e in errors:
+                st.error(e)
+        else:
+            new.sort(key=lambda r: (DAYS.index(r["Day"]), _minutes(r["Start"])))
+            with ctx["lock"]:
+                ctx["backend"].put(_key(ctx["slug"], "routine"), new)
+                ctx["audit"]("erp_routine", ctx["username"], f"{ctx['slug']}: {len(new)}")
+            st.success(_tr(ctx, "Routine saved."))
+            rows = new
+    if rows:
+        _downloads(ctx, pd.DataFrame(rows, columns=ROUTINE_COLUMNS), "Teaching Routine", ctx["dept"])
+
+
+# ---------------------------------------------------------------- NAAC reports
+def _gender_category(df):
+    cols = {c: df[c].fillna("").astype(str).str.strip().replace("", "Not stated") for c in ("Category", "Gender")}
+    return pd.crosstab(cols["Category"], cols["Gender"], margins=True, margins_name="Total").reset_index()
+
+
+def _pass_table(df, pass_mark):
+    other = {"id", "Semester", "Session", "Roll No.", "Registration No.", "Student Name", "Grand Total", "SGPA",
+             "CGPA", "Remarks", "Department", "Updated At", "Updated By"}
+    papers = [c for c in df.columns if c not in other]
+    marks = df[papers].apply(pd.to_numeric, errors="coerce")
+    passed = marks.notna().any(axis=1) & ((marks >= pass_mark) | marks.isna()).all(axis=1)
+    out = (df.assign(Passed=passed).groupby(["Department", "Session", "Semester"])["Passed"]
+           .agg(["size", "sum"]).reset_index().rename(columns={"size": "Appeared", "sum": "Passed"}))
+    out["Pass %"] = (100 * out["Passed"] / out["Appeared"]).round(2)
+    return out
+
+
+def _reports(ctx):
+    all_depts = ctx["is_admin"] and st.checkbox(_tr(ctx, "All departments"), key="erp_rep_all")
+    label = "All departments" if all_depts else ctx["dept"]
+    enrolment, results = st.tabs([_tr(ctx, "Enrolment"), _tr(ctx, "Pass percentage")])
+    with enrolment:
+        level = st.radio(_tr(ctx, "Select Programme Level"), ["UG", "PG"], horizontal=True, key="erp_rep_level")
+        df = _frame(ctx, f"{level.lower()}_enrollment", all_depts)
+        year = st.text_input(_tr(ctx, "Entry Year (blank for all)"), key="erp_rep_year").strip()
+        if year and not df.empty:
+            df = df[df["Entry Year"].astype(str) == year]
+        if df.empty:
+            st.info(_tr(ctx, "No records found."))
+        else:
+            table = _gender_category(df)
+            st.dataframe(table, hide_index=True, **ctx["stretch"])
+            _downloads(ctx, table, f"{level} Enrolment by Gender and Category {year}".strip(), label)
+    with results:
+        scheme = st.radio("CBCS / NEP", ["CBCS", "NEP"], horizontal=True, key="erp_rep_scheme")
+        pass_mark = st.number_input(_tr(ctx, "Pass mark in each paper (out of 100)"), min_value=1.0, max_value=100.0,
+                                    value=None, key="erp_rep_pass")
+        df = _frame(ctx, f"{scheme.lower()}_results", all_depts)
+        if df.empty:
+            st.info(_tr(ctx, "No records found."))
+        elif pass_mark is None:
+            st.info(_tr(ctx, "Enter the pass mark from your university regulations."))
+        else:
+            table = _pass_table(df, pass_mark)
+            st.dataframe(table, hide_index=True, **ctx["stretch"])
+            _downloads(ctx, table, f"{scheme} Pass Percentage", label)
+
+
 # ---------------------------------------------------------------- screens
 def _dashboard(ctx):
     all_depts = ctx["is_admin"] and st.checkbox(_tr(ctx, "All departments"), key="erp_dash_all")
     cols = st.columns(4)
     for col, (label, table) in zip(cols, DATASETS.items()):
-        count = sum(len(_load(ctx, table, slug)) for _, slug in _scope(ctx, all_depts))
+        count = sum(not r.get("Archived") for _, slug in _scope(ctx, all_depts) for r in _load(ctx, table, slug))
         col.metric(_tr(ctx, label), count)
     if not ctx["is_admin"]:
         return
@@ -440,7 +628,7 @@ def _results(ctx, scheme):
         _bulk_marks(ctx, scheme, semester, session.strip(), papers[semester])
 
     enrolled = {f"{r['Student ID']} | {r['Full Name']}": r
-                for table in ("ug_enrollment", "pg_enrollment") for r in _load(ctx, table)}
+                for table in ("ug_enrollment", "pg_enrollment") for r in _load(ctx, table) if not r.get("Archived")}
     picked = st.selectbox(_tr(ctx, "Select Enrolled Student (optional auto-fill)"),
                           ["-- Manual Entry --", *enrolled], key=f"erp_{scheme}_{slug}_pick",
                           format_func=ctx.get("tr", str))
@@ -599,7 +787,7 @@ def _view(ctx):
                     | df["Full Name"].astype(str).str.contains(search, case=False, regex=False))
             df = df[mask]
         edited = st.data_editor(df, num_rows="fixed", **ctx["stretch"], hide_index=True,
-                                disabled=["id", "UG/PG", "Department", "Updated At", "Updated By"],
+                                disabled=["id", "UG/PG", "Department", "Updated At", "Updated By", "Status", "Archived"],
                                 column_config=_headers(ctx, df),
                                 key=f"erp_edit_{table}_{label}_{search}")
         if st.button(_tr(ctx, "Save Edits to Database")):
@@ -650,6 +838,9 @@ def render(ctx):
         "ERP Results Entry (CBCS)": lambda c: _results(c, "cbcs"),
         "ERP Results Entry (NEP)": lambda c: _results(c, "nep"),
         "View, Edit & Export Data": _view,
+        "Student Status": _status,
+        "Teaching Routine": _routine,
+        "NAAC Reports": _reports,
     }
     choice = st.radio(_tr(ctx, "ERP section"), list(screens), horizontal=True, key="erp_section",
                       format_func=ctx.get("tr", str))
